@@ -22,7 +22,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,co
 const cfg={apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"};
 const app=initializeApp(cfg),auth=getAuth(app);
 const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-const clean=v=>JSON.parse(JSON.stringify(v));
+const pack=v=>({id:String(v.id),kind:v.kind||'',j:JSON.stringify(v)});const unpack=d=>{const x=d.data();if(x&&typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){}}return x};const did=id=>encodeURIComponent(String(id)).replace(/\./g,'%2E');
 const $l=id=>document.getElementById(id);
 function showLogin(msg){const o=$l('fbLogin');if(o){o.hidden=false;if(msg)$l('fbMsg').textContent=msg}}
 function hideLogin(){const o=$l('fbLogin');if(o)o.hidden=true}
@@ -36,9 +36,9 @@ onAuthStateChanged(auth,u=>{
   hideLogin();const ui=$l('fbUser');if(ui)ui.textContent=u.email||'';
   const base='users/'+u.uid+'/';
   const api={
-    collection:p=>({onSnapshot:(ok,err)=>onSnapshot(collection(fs,base+p),ok,err)}),
-    doc:p=>({set:async v=>{setDoc(doc(fs,base+p),clean(v)).catch(e=>console.error(e))},delete:async()=>{deleteDoc(doc(fs,base+p)).catch(e=>console.error(e))}}),
-    importAll:async arr=>{let n=0;for(let i=0;i<arr.length;i+=400){const b=writeBatch(fs);arr.slice(i,i+400).forEach(it=>{if(it&&it.id){b.set(doc(fs,base+'items/'+it.id),clean(it));n++}});await b.commit()}return n}
+    collection:p=>({onSnapshot:(ok,err)=>onSnapshot(collection(fs,base+p),snap=>ok({metadata:snap.metadata,docs:snap.docs.map(d=>({id:d.id,data:()=>unpack(d)}))}),err)}),
+    doc:p=>{const [c,...rest]=p.split('/'),ref=doc(fs,base+c,did(rest.join('/')));return{set:async v=>{setDoc(ref,pack(v)).catch(e=>console.error(e))},delete:async()=>{deleteDoc(ref).catch(e=>console.error(e))}}},
+    importAll:async arr=>{let n=0;for(let i=0;i<arr.length;i+=400){const b=writeBatch(fs);arr.slice(i,i+400).forEach(it=>{if(it&&it.id){b.set(doc(fs,base+'items',did(it.id)),pack(it));n++}});await b.commit()}return n}
   };
   window.fbApi=api;
   if(!resolved){resolved=true;window.__fbResolve(api)}
@@ -928,7 +928,7 @@ setInterval(render,60000);{let rt;addEventListener('resize',()=>{clearTimeout(rt
 
 {const parseBk=t=>{let d=JSON.parse(t);if(d&&!Array.isArray(d))d=d.items?Object.values(d.items):Object.values(d);return d.filter(x=>x&&x.id)};
  $('#fbImp').addEventListener('click',async()=>{try{let txt=$('#fbPaste').value.trim();const f=$('#fbFile').files[0];if(f)txt=await f.text();if(!txt){toast('Choisis un fichier ou colle la sauvegarde');return}
-   const arr=parseBk(txt);if(!window.fbApi){toast('Connecte-toi d’abord');return}toast('Import de '+arr.length+' éléments…');const n=await window.fbApi.importAll(arr);toast(n+' éléments importés');$('#fbPaste').value='';$('#fbFile').value=''}catch(e){toast('Sauvegarde illisible')}});
+   const arr=parseBk(txt);if(!window.fbApi){toast('Connecte-toi d’abord');return}toast('Import de '+arr.length+' éléments…');const n=await window.fbApi.importAll(arr);toast(n+' éléments importés');$('#fbPaste').value='';$('#fbFile').value=''}catch(e){console.error(e);toast('Erreur : '+(e&&(e.code||e.message)||e))}});
  $('#fbExp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(Object.values(items))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='monapp-sauvegarde-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});}
 (async()=>{
   const timer=setTimeout(()=>{},1);
