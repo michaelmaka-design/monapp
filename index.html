@@ -70,6 +70,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .fbl{position:fixed;inset:0;z-index:500;background:var(--bg,#0f1320);display:grid;place-items:center;padding:24px}.fbl[hidden]{display:none}.fblc{max-width:360px;text-align:center;display:grid;gap:14px;justify-items:center}.fbi{font-size:56px}.fblc h1{margin:0;font:700 34px "Barlow Condensed",sans-serif}
 .cdnew{margin:-2px 0 12px}.cdnew summary{cursor:pointer;color:var(--brand-d);font-weight:700;font-size:15px;list-style:none;padding:4px 2px}.cdnew summary::-webkit-details-marker{display:none}.cdnew form{margin-top:8px}.bkl{display:grid;gap:8px;margin:6px 0}.bkr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px}.bkr input,.bkr select{min-height:42px;padding:8px 10px;font-size:15px}.bkr .bn{flex:2 1 160px}.bkr .bd{flex:0 0 92px}.bkr .bw{flex:1 1 180px}.bkr .bt{flex:0 0 118px}.bkr .lnk{flex:0 0 auto}.bkadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.bkadd .btn{flex:1 1 150px;min-height:44px;font-size:17px}.bkdt{display:flex;gap:6px;align-items:center;flex:1 1 100%}.bkdt input{flex:1 1 0}.bkn{border-left:5px solid #0ea5e9!important}.bkn .bkb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.psave{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;margin-top:16px}.psave .btn{width:100%;box-shadow:0 6px 18px rgba(0,0,0,.18)}@media (min-width:1000px){.psave{bottom:16px}}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -396,6 +397,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
     <button class="lnk" type="button" onclick="fbLogout()">Se déconnecter</button>
   </div>
 </details></div>
+  <div class="psave"><button class="btn hv" type="button" id="pSaveAll">✔ Enregistrer et revenir à l’accueil</button></div>
 </section>
 <section id="v-adresses" hidden>
 <style>
@@ -960,6 +962,7 @@ function renderParam(force){const host=$('#v-param');if(!host||host.hidden)retur
     Object.values(items).filter(o=>o.kind==='finop'&&(o.group||'mb')===b.id&&o.cat===g.label).forEach(o=>save({...o,cat:nl}));g.label=nl;saveCfg({finBoxes:c.finBoxes});return}
   if(t.dataset.rsub!==undefined){const[bi,gi]=t.dataset.rsub.split('.').map(Number),g=c.finBoxes[bi]&&c.finBoxes[bi].rubrics[gi];if(!g)return;g.subs=t.value.split(',').map(x=>x.trim()).filter(Boolean);saveCfg({finBoxes:c.finBoxes});return}});
  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CFG();
+  if(b.id==='pSaveAll'){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();const ha=$('#pHomeA').value.trim(),hc=$('#pHomeC').value.trim(),c0=CFG().home;if(ha!==(c0.address||'')||hc!==(c0.commune||''))saveCfg({home:{address:ha,commune:hc}});setTimeout(()=>{toast('Paramètres enregistrés');location.hash='#jour';scrollTo(0,0)},120);return}
   if(b.id==='pHomeS'){saveCfg({home:{address:$('#pHomeA').value.trim(),commune:$('#pHomeC').value.trim()}});toast('Maison enregistrée');return}
   if(b.id==='pFinAdd'){c.finBoxes.push({id:'fb-'+Date.now().toString(36),title:'Nouvel encadré',rubrics:[]});saveCfg({finBoxes:c.finBoxes});setTimeout(()=>renderParam(true),50);return}
   if(b.id==='pTh'){location.hash='#jour';setTimeout(()=>{$('#newBox').open=true;$('#thMgr').open=true;$('#thMgr').scrollIntoView({block:'start'})},150);return}
