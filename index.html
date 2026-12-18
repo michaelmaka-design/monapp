@@ -12,13 +12,14 @@
 <link rel="icon" href="icon-192.png">
 <script>
 window.__fbReady=new Promise(r=>{window.__fbResolve=r});
+try{const m=location.hash.match(/rejoindre=([a-z0-9]+)/i);if(m){localStorage.setItem('agenda.joinCode',m[1]);history.replaceState(null,'',location.pathname+'#parametres')}}catch(e){}
 window.claude={use:async n=>n==='db'?await window.__fbReady:null};
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!window.__hadSW)return;rl=true;location.reload()});window.__hadSW=!!navigator.serviceWorker.controller});
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,indexedDBLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const cfg={apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"};
 const app=initializeApp(cfg),auth=getAuth(app);
 const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -56,7 +57,20 @@ onAuthStateChanged(auth,u=>{
     invSet:(id,d)=>setDoc(doc(fs,'invites',id),{...d,owner:u.uid}),
     invDel:id=>deleteDoc(doc(fs,'invites',id)).catch(e=>console.warn(e)),
     invResp:(id,cb)=>onSnapshot(collection(fs,'invites',id,'resp'),sn=>cb(sn.docs.map(d=>({id:d.id,...d.data()}))),e=>console.warn('inv',e)),
-    invRespDel:(id,r)=>deleteDoc(doc(fs,'invites',id,'resp',r)).catch(e=>console.warn(e))};
+    invRespDel:(id,r)=>deleteDoc(doc(fs,'invites',id,'resp',r)).catch(e=>console.warn(e)),
+    teamCreate:async(name,color)=>{const tid=doc(collection(fs,'teams')).id,code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');const b=writeBatch(fs);
+      b.set(doc(fs,'teams',tid),{name,color,owner:u.uid,code,created:Date.now()});b.set(doc(fs,'teams',tid,'members',u.uid),{name:u.displayName||u.email||'',email:u.email||'',code:'owner',joined:Date.now()});b.set(doc(fs,'teamJoin',code),{tid,name});await b.commit();return{tid,code}},
+    teamJoinGet:code=>getDoc(doc(fs,'teamJoin',code)).then(d=>d.exists()?d.data():null),
+    teamJoin:(tid,code)=>setDoc(doc(fs,'teams',tid,'members',u.uid),{name:u.displayName||u.email||'',email:u.email||'',code,joined:Date.now()}),
+    teamDoc:(tid,ok,err)=>onSnapshot(doc(fs,'teams',tid),d=>ok(d.exists()?d.data():null),err),
+    teamMembers:(tid,cb)=>onSnapshot(collection(fs,'teams',tid,'members'),sn=>cb(sn.docs.map(d=>({uid:d.id,...d.data()}))),e=>console.warn('tm',e)),
+    teamEvents:(tid,cb,err)=>onSnapshot(collection(fs,'teams',tid,'events'),sn=>cb(sn.docs.map(d=>({eid:d.id,...d.data()}))),err),
+    teamEvSet:(tid,eid,d)=>setDoc(doc(fs,'teams',tid,'events',eid),d).catch(e=>console.warn('tev',e)),
+    teamEvDel:(tid,eid)=>deleteDoc(doc(fs,'teams',tid,'events',eid)).catch(e=>console.warn('tevd',e)),
+    teamLeave:tid=>deleteDoc(doc(fs,'teams',tid,'members',u.uid)),
+    teamKick:(tid,m)=>deleteDoc(doc(fs,'teams',tid,'members',m)),
+    teamUpd:(tid,p)=>updateDoc(doc(fs,'teams',tid),p),
+    teamDelete:async(tid,code)=>{if(code)await deleteDoc(doc(fs,'teamJoin',code)).catch(()=>{});await deleteDoc(doc(fs,'teams',tid))}};
   window.dispatchEvent(new Event('fbpub'));
   if(!resolved){resolved=true;window.__fbResolve(api)}
 });
@@ -87,6 +101,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .homes{display:grid;gap:10px;margin-top:12px}.pwk{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:8px}.homes.two{grid-template-columns:1fr 1fr}.homes.three{grid-template-columns:1fr 1fr 1fr}.homes.three .home{padding:10px 8px}.homes.three .hh{gap:6px}.homes.three .hh svg{width:20px;height:20px;flex:none}.homes.three .hh b{white-space:nowrap;font-size:15px}@media (max-width:600px){.homes.three .hb{flex-direction:column}.homes.three .hb .btn{min-height:36px}}.homes .home{margin:0;display:grid;gap:8px;align-content:space-between}.homes .hh{display:flex;gap:10px;align-items:center;min-width:0}.homes .hh span{min-width:0}.homes .hh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.homes .hb{display:flex;gap:6px}.homes .hb .btn{flex:1;min-height:40px;font-size:16px;padding:0 8px}.homes.two .hh small{display:none}@media (min-width:700px){.homes.two .hh small{display:block}}
 #v-admin .seg{display:flex;flex-wrap:wrap}#v-admin .seg button{flex:1 1 auto;font-size:15px;padding:0 8px;min-width:0}
 .invl.pol li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--panel2)}.invl.pol li.best{outline:2px solid #16a34a}.invl.pol .btn{min-height:36px;font-size:15px;padding:0 10px;flex:0 0 auto}.invl.pol small{color:var(--mute)}
+.tmr{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.tmh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmh i{width:14px;height:14px;border-radius:50%;flex:none}.tmh small{color:var(--mute);margin-left:auto}.tmb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmb .btn{min-height:42px;font-size:16px}.tmj{border:2px solid var(--brand)}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -263,6 +278,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
     <form id="fNew" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
       <div class="seg" id="kindSeg"><button type="button" data-k="rdv" aria-pressed="true">Rendez-vous</button><button type="button" data-k="tache" aria-pressed="false">Tâche</button><button type="button" data-k="anniv" aria-pressed="false">Anniversaire</button></div>
       <input type="text" name="title" id="fTitle" placeholder="Titre : dentiste, réunion, appeler Marc…" required>
+      <div id="calBox" hidden><label for="fCal">Dans quel agenda ?</label><select id="fCal"><option value="">👤 Mon agenda personnel</option></select></div>
       <div class="inl" id="dateRow"><div><label for="fDate">Date</label><input type="date" name="date" id="fDate"><small class="meta" id="fDay" style="display:block;font-weight:600;color:var(--brand-d)"></small></div><label class="tog" id="adBox" style="flex:0 0 100%"><input type="checkbox" name="allday" id="fAllDay" style="accent-color:var(--brand)"> Toute la journée</label><div id="timeBox"><label for="fTime">Heure</label><input type="time" name="time" id="fTime"></div><div id="endBox"><label for="fEnd">Fin</label><input type="time" name="end" id="fEnd"></div></div>
       <div class="inl" id="remBox"><div><label for="fRem">Rappel</label><select name="rem" id="fRem"><option value="">Pas de rappel</option><option value="0">À l’heure de début</option><option value="5">5 min avant</option><option value="15">15 min avant</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="1440">La veille (même heure)</option><option value="at">À une heure précise…</option></select></div><div id="remAtBox" hidden><label for="fRemAt">Heure du rappel</label><input type="time" name="remat" id="fRemAt"></div></div>
       <div class="inl" id="recBox"><div><label for="fRec">Répétition</label><select name="rec" id="fRec"><option value="">Ne se répète pas</option><option value="day">Tous les jours</option><option value="wd">Du lundi au vendredi</option><option value="week">Toutes les semaines</option><option value="2week">Toutes les 2 semaines</option><option value="month">Tous les mois</option><option value="mlast">Tous les mois, le dernier jour</option><option value="year">Tous les ans</option></select></div><div id="untilBox" hidden><label for="fUntil">Jusqu'au (facultatif)</label><input type="date" name="until" id="fUntil"></div></div>
@@ -279,7 +295,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
       <div class="inl"><label class="tog" id="urgBox"><input type="checkbox" name="urgent"> Important</label><button class="btn hv" type="submit" id="fBtn">Ajouter</button></div>
       <button type="button" class="lnk" id="fCancel" hidden>Annuler la modification</button>
     </form>
-    <details id="thMgr"><summary>Gérer les thèmes et leurs couleurs</summary>
+    <div id="thHome"></div><details id="thMgr"><summary>Gérer les thèmes et leurs couleurs</summary>
       <div id="thList"></div>
       <form id="fTh" class="inl" autocomplete="off" style="margin-top:10px"><input type="text" id="thName" placeholder="Nouveau thème : famille, travail…" required><input type="color" id="thColor" value="#f9a8d4" aria-label="Couleur"><button class="btn hv" type="submit" style="flex:0 0 auto">Ajouter</button></form>
     </details></details>
@@ -404,6 +420,10 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
       <div class="bklink"><label>Ton lien à partager</label><div class="inl"><input type="text" id="bkUrl" readonly><button class="btn hv" type="button" id="bkCopy" style="flex:0 0 auto">Copier</button></div><p class="hint" id="bkSt"></p></div>
     </div></div>
   <div class="card pc" data-mod="euro"><h3>Encadrés de dépenses (onglet €)</h3><p class="hint">Chaque encadré a ses propres rubriques. Sous-lignes : sépare-les par des virgules.</p><div id="pFin"></div><button class="btn" type="button" id="pFinAdd" style="margin-top:8px">＋ Nouvel encadré</button></div>
+  <div class="card pc" id="pTeam"><h3>👥 Mes équipes</h3><p class="hint">Un agenda commun à plusieurs personnes : tous les membres voient et ajoutent les événements de l’équipe, en plus de leur agenda personnel.</p>
+    <div id="tmJoin"></div><div id="tmList"></div>
+    <form id="fTm" class="inl" autocomplete="off" style="margin-top:8px"><input type="text" id="tmName" placeholder="Nouvelle équipe : club, collègues, famille…" required maxlength="40"><input type="color" id="tmColor" value="#0ea5e9" aria-label="Couleur" style="flex:0 0 56px;padding:4px"><button class="btn hv" type="submit" style="flex:0 0 auto">Créer</button></form>
+  </div>
   <div class="card pc" id="pFb"><h3>💬 Message au développeur</h3><p class="hint">Une idée, un problème, une question ? Écris-le ici, tu recevras la réponse dans cette carte.</p>
     <form id="fFb" style="display:grid;gap:8px" autocomplete="off">
       <div class="seg" id="fbType"><button type="button" data-t="idee" aria-pressed="true">💡 Idée</button><button type="button" data-t="bug" aria-pressed="false">🐞 Problème</button><button type="button" data-t="question" aria-pressed="false">❓ Question</button></div>
@@ -415,7 +435,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
     <div id="fbMineL"></div>
     <a class="btn" href="#admin" id="pAdm" hidden style="margin-top:10px">🛠 Messages reçus <span id="admN"></span></a>
   </div>
-  <div class="card pc"><h3>Thèmes et couleurs</h3><p class="hint">Les thèmes colorent tes rendez-vous et tâches.</p><button class="btn" type="button" id="pTh">Gérer les thèmes</button></div>
+  <div class="card pc" id="pThC"><h3>🎨 Mes thèmes et couleurs</h3><p class="hint">Crée tes propres thèmes (travail, sport, famille…) et choisis leur couleur. Ils sont personnels : chaque utilisateur a les siens.</p><div id="pThSlot"></div></div>
   <div id="pAcc"><details class="card" id="fbTools" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">⚙️ Compte et données</summary>
   <p class="hint" style="margin:8px 0">Connecté : <b id="fbUser"></b></p>
   <div style="display:grid;gap:8px">
@@ -507,7 +527,8 @@ let items={},db=null,kind='rdv',editId=null,wOff=0,selTh='',selP='';
 function setP(v){selP=v;document.querySelectorAll('#partSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v))}
 const DEF=[['travail','Travail','#fca5a5'],['perso','Perso','#c4b5fd'],['famille','Famille','#86efac'],['sport','Sport','#93c5fd']].map(([id,name,color],i)=>({id:'th-'+id,kind:'theme',name,color,order:i}));
 const okC=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#98a2b3';
-const themes=()=>{const t=Object.values(items).filter(i=>i.kind==='theme');return (t.length?t:DEF).slice().sort((a,b)=>(a.order||0)-(b.order||0))};
+const themes=()=>{const t=Object.values(items).filter(i=>i.kind==='theme'&&!String(i.id).startsWith('T:')),tt=Object.values(items).filter(i=>i.kind==='theme'&&String(i.id).startsWith('T:'));return (t.length?t:DEF).slice().sort((a,b)=>(a.order||0)-(b.order||0)).concat(tt)};
+const myThemes=()=>themes().filter(t=>!String(t.id).startsWith('T:'));
 const thOf=it=>it&&it.theme?themes().find(t=>t.id===it.theme):null;
 const thAttr=it=>{const t=thOf(it);return t?{cls:' th',st:` style="--tc:${okC(t.color)}"`,pill:`<span class="pill tp" style="--tc:${okC(t.color)}"><i></i>${esc(t.name)}</span>`}:{cls:'',st:'',pill:''}};
 const REC={day:'Tous les jours',wd:'Du lundi au vendredi',week:'Toutes les semaines','2week':'Toutes les 2 semaines',month:'Tous les mois',mlast:'Tous les mois, le dernier jour',year:'Tous les ans'};
@@ -540,10 +561,10 @@ const gm=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURICompo
 const wz=p=>'https://waze.com/ul?q='+encodeURIComponent(p)+'&navigate=yes';
 const navBtns=p=>`<a class="btn nav" href="${gm(p)}" target="_blank" rel="noopener">Maps</a><a class="btn wz" href="${wz(p)}" target="_blank" rel="noopener">Waze</a>`;
 function setOcc(src,d,patch){const s0=items[src];if(!s0)return;const occ={...(s0.occ||{})};occ[d]={...(occ[d]||{}),...patch};save({...s0,occ})}
-function ensureThemes(){if(!Object.values(items).some(i=>i.kind==='theme'))DEF.forEach(t=>save({...t}))}
+function ensureThemes(){if(!Object.values(items).some(i=>i.kind==='theme'&&!String(i.id).startsWith('T:')))DEF.forEach(t=>save({...t}))}
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
-function cache(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function cache(){try{const o={};for(const k in items)if(!k.startsWith('T:'))o[k]=items[k];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 try{items=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){items={}}
 
 const PKEY='agenda.pending.v1';let PEND={};try{PEND=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){PEND={}}
@@ -551,8 +572,8 @@ function savePend(){try{localStorage.setItem(PKEY,JSON.stringify(PEND))}catch(e)
 function offBadge(){const n=Object.keys(PEND).length,el=document.getElementById('offB');if(!el)return;el.hidden=navigator.onLine&&(!n||!db);el.textContent=!navigator.onLine?(n?`Hors connexion · ${n} modif. en attente`:'Hors connexion'):`Synchronisation… (${n})`}
 let flushing=false;
 async function flush(){if(!db||flushing)return;flushing=true;try{for(const id of Object.keys(PEND)){const o=PEND[id];try{if(o.op==='del')await db.doc('items/'+id).delete();else await db.doc('items/'+id).set(o.data);if(PEND[id]===o)delete PEND[id];savePend()}catch(e){break}}}finally{flushing=false;offBadge()}}
-async function save(it){items[it.id]=it;cache();render();PEND[it.id]={op:'set',data:it};savePend();flush()}
-async function del(id){delete items[id];cache();render();PEND[id]={op:'del'};savePend();flush()}
+async function save(it){if(it.team){teamSave(it);return}items[it.id]=it;cache();render();PEND[it.id]={op:'set',data:it};savePend();flush()}
+async function del(id){if(String(id).startsWith('T:')){teamDel(id);return}delete items[id];cache();render();PEND[id]={op:'del'};savePend();flush()}
 addEventListener('online',()=>{offBadge();flush()});addEventListener('offline',offBadge);setInterval(flush,30000);
 
 const list=()=>Object.values(items);
@@ -569,13 +590,13 @@ function card(it){
   const partBtns=`<div class="part"><button data-act="part" data-v="oui" data-id="${esc(it.id)}" class="${P==='oui'?'y':''}">Je participe</button><button data-act="part" data-v="non" data-id="${esc(it.id)}">Je ne participe pas</button></div>`;
   return `<article class="visit${T.cls}${it.urgent?' urg':''}${(it.status==='done'||it.date<today())?' isdone':''}${pc}"${T.st}><div class="vh"><span class="num">${esc(it.time||'—')}</span><div>
     <h3>${esc(it.title)} ${it.urgent?'<span class="tag">IMPORTANT</span>':''}</h3>
-    <p class="meta">${esc(when)}${RS?'<span class="rcx"> · ↻ '+esc(REC[RS.rec]||'')+'</span>':''} ${T.pill} ${ppill}</p>
+    <p class="meta">${esc(when)}${RS?'<span class="rcx"> · ↻ '+esc(REC[RS.rec]||'')+'</span>':''} ${T.pill} ${it.team?'':ppill}</p>
     ${it.place?`<p class="note pl">${esc(it.place)}</p>`:''}${it.note?`<p class="note">${esc(it.note)}</p>`:''}${it.poll?pollBlock(it,false):it.inv?invBlock(it.inv,false):''}</div>${maps&&P!=='non'?`<div class="navs">${maps}</div>`:''}</div>
     ${P?'':partBtns}
-    <div class="minor">${P?`<button class="lnk" data-act="part" data-v="" data-id="${esc(it.id)}">Changer ma réponse</button>`:''}<button class="lnk" data-act="edit" data-id="${esc(it.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(it.id)}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${esc(it.id)}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div></article>`;
+    <div class="minor">${P&&!it.team?`<button class="lnk" data-act="part" data-v="" data-id="${esc(it.id)}">Changer ma réponse</button>`:''}<button class="lnk" data-act="edit" data-id="${esc(it.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(it.id)}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${esc(it.id)}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div></article>`;
 }
 
-function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();renderBkToday();bkPublish();invSync()}catch(e){console.error(e)}
+function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();renderBkToday();bkPublish();invSync();teamWatch()}catch(e){console.error(e)}
   const t=today(),all=list();
   {const x=new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#today').textContent=x.charAt(0).toUpperCase()+x.slice(1)}
   const rdv=expand(ymd(addD(new Date(),-14)),ymd(addD(new Date(),120))).filter(vis).sort(sortT);
@@ -620,7 +641,7 @@ function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch
 }
 
 function renderThemes(){
-  const ts=themes();
+  const ts=myThemes();
   $('#thChips').innerHTML=`<button type="button" class="thc" data-th="" aria-pressed="${!selTh}" style="--tc:#667085"><i></i>Aucun</button>`+ts.map(t=>`<button type="button" class="thc" data-th="${esc(t.id)}" aria-pressed="${selTh===t.id}" style="--tc:${okC(t.color)}"><i></i>${esc(t.name)}</button>`).join('');
   const sel=$('#tkTh'),cur=sel.value;sel.innerHTML='<option value="">Sans thème</option>'+ts.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');sel.value=ts.some(t=>t.id===cur)?cur:'';
   const L=$('#thList');if(L.contains(document.activeElement))return;
@@ -765,14 +786,14 @@ function renderRev(){const box=$('#bdRev');if(box.contains(document.activeElemen
     <button class="lnk" data-act="bdLater">Plus tard</button></section>`}
 function applyAD(){const on=$('#fAllDay').checked;if(kind==='anniv')return;$('#timeBox').hidden=on;$('#endBox').hidden=on||kind!=='rdv'}
 function setKind(k){kind=k;document.querySelectorAll('#kindSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const A=k==='anniv';
-  $('#endBox').hidden=$('#partBox').hidden=$('#invBox').hidden=k!=='rdv';$('#timeBox').hidden=$('#recBox').hidden=$('#fPlace').hidden=$('#urgBox').hidden=$('#adBox').hidden=A;if(!A)applyAD();$('#nyBox').hidden=!A;$('#remBox').hidden=A;if(!editId){$('#fRem').value=k==='tache'?'0':'';$('#remAtBox').hidden=true}if(A)$('#untilBox').hidden=true;
+  $('#endBox').hidden=$('#partBox').hidden=$('#invBox').hidden=k!=='rdv';try{calUI()}catch(e){}$('#timeBox').hidden=$('#recBox').hidden=$('#fPlace').hidden=$('#urgBox').hidden=$('#adBox').hidden=A;if(!A)applyAD();$('#nyBox').hidden=!A;$('#remBox').hidden=A;if(!editId){$('#fRem').value=k==='tache'?'0':'';$('#remAtBox').hidden=true}if(A)$('#untilBox').hidden=true;
   document.querySelector('label[for=fDate]').textContent=A?'Date de naissance':'Date';
   $('#fTitle').placeholder=k==='tache'?'Tâche : payer la facture, appeler Marc…':A?'Nom : Marie Dupont':'Titre : dentiste, réunion…'}
 function resetForm(){const f=$('#fNew');f.reset();POLLF=[];try{pollUI()}catch(e){}editId=null;editOcc=null;$('#scopeBox').hidden=true;$('#nsBox').hidden=true;selTh='';setP('');$('#untilBox').hidden=true;$('#recHint').hidden=true;renderThemes();$('#fBtn').textContent='Ajouter';$('#fCancel').hidden=true;$('#fDate').value=today();showDay();setKind('rdv')}
 let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 function openEdit(id){const R=id&&id.includes('@')?id.split('@'):null,src=R?items[R[0]]:items[id];if(!src)return;const it=R?inst(src,R[1]):src;location.hash='#jour';const f=$('#fNew');editId=R?R[0]:id;editOcc=R?R[1]:null;setKind(it.kind);
-  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;$('#fPoll').checked=false;pollUI();if(it.poll)$('#invBox').hidden=true;selTh=it.theme||'';renderThemes();
+  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;$('#fPoll').checked=false;$('#fCal').value=it.team||'';calUI();pollUI();if(it.poll||it.team)$('#invBox').hidden=true;selTh=it.theme||'';renderThemes();
   applyAD();$('#scopeBox').hidden=!editOcc;if(editOcc)setScope('one');
   $('#fBtn').textContent='Enregistrer';$('#fCancel').hidden=false;$('#newBox').open=true;$('#newBox').scrollIntoView({behavior:'smooth',block:'start'});$('#fTitle').focus()}
 
@@ -787,6 +808,7 @@ $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old
   if(!old&&kind==='rdv'&&f.invite.checked&&$('#fPoll').checked){pollCreate(f);return}
   const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
   if(!it.title)return;
+  if(!old&&kind==='rdv'&&$('#fCal').value){it.team=$('#fCal').value;it.part='oui';delete it.inv;f.invite.checked=false}
   {const wantInv=kind==='rdv'&&f.invite.checked;if(wantInv){if(!it.inv)it.inv=invNewId()}else if(it.inv){if(!(old&&editOcc&&scope==='one'))invGone(it.inv);delete it.inv}}
   if(old&&editOcc&&scope==='one'){const one={...it,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),rec:'',until:'',occ:undefined,from:old.id,status:((old.occ||{})[editOcc]||{}).status||'todo'};delete one.occ;if(one.inv)one.inv=invNewId();if(old.inv)it.inv=old.inv;else delete it.inv;
     setOcc(old.id,editOcc,{skip:true});save(one);toast('Modifié pour ce jour seulement');resetForm();$('#newBox').open=false;return}
@@ -816,11 +838,11 @@ function drawPeek(){const P=$('#pop');if(!peekId)return;
   P.style.setProperty('--pc',th?okC(th.color):'#e8743b');
   const dl=i.date?fmtDay(i.date):'Sans date',when=dl.charAt(0).toUpperCase()+dl.slice(1)+(i.time?' · '+i.time+(i.end&&i.kind==='rdv'?' – '+i.end:''):'');
   let acts='';
-  if(i.kind==='tache')acts=`<button class="btn${i.status==='done'?' nav':''}" data-act="tick" data-id="${id}">${i.status==='done'?'Rouvrir':'Clôturer'}</button>`;
+  if(i.team)acts='';else if(i.kind==='tache')acts=`<button class="btn${i.status==='done'?' nav':''}" data-act="tick" data-id="${id}">${i.status==='done'?'Rouvrir':'Clôturer'}</button>`;
   else if(!i.part)acts=`<button class="btn" style="background:#16a34a;color:#fff" data-act="part" data-v="oui" data-id="${id}">Je participe</button><button class="btn nav" data-act="part" data-v="non" data-id="${id}">Je ne participe pas</button>`;
   else acts=`<span class="pill ${i.part==='oui'?'yes':'no'}" style="flex:0 0 auto;align-self:center">${i.part==='oui'?'Je participe':'Je ne participe pas'}</span><button class="lnk" data-act="part" data-v="" data-id="${id}" style="flex:0 0 auto">Changer ma réponse</button>`;
   P.innerHTML=`<div class="ph"><h3 class="pt${i.status==='done'&&i.kind==='tache'?' done':''}">${i.kind==='tache'?'☐ ':''}${esc(i.title)}</h3><button class="px" data-act="peekX" aria-label="Fermer">×</button></div>
-    <p class="pm">${esc(when)}${RS?' · ↻ '+esc(REC[RS.rec]||''):''}</p>
+    <p class="pm">${esc(when)}${RS?' · ↻ '+esc(REC[RS.rec]||''):''}</p>${i.team?`<p class="pm">👥 Agenda d’équipe : <b>${esc((TEAMS[i.team]||{}).name||'')}</b>${i.byName?' · ajouté par '+esc(i.byName):''}</p>`:''}
     ${th?`<p><span class="pill tp" style="--tc:${okC(th.color)}"><i></i>${esc(th.name)}</span>${i.urgent?' <span class="tag">IMPORTANT</span>':''}</p>`:i.urgent?'<p><span class="tag">IMPORTANT</span></p>':''}
     ${i.rem?`<p class="pm">🔔 Rappel : ${esc(remTxt(i))}</p>`:''}${i.place?`<p><b>${esc(i.place)}</b></p><div class="pa">${navBtns(i.place)}</div>`:''}
     ${i.note?`<p style="white-space:pre-wrap">${esc(i.note)}</p>`:''}${i.poll?pollBlock(i,true):i.inv?invBlock(i.inv,true):''}
@@ -1045,7 +1067,7 @@ function renderBk(force){const host=$('#pBk');if(!host||host.offsetParent===null
   else return;saveCfg({bk:b});setTimeout(()=>renderBk(true),50)});}
 let bkPubAt=0,bkTimer=null,bkSig=null,bkSub=null;
 function bkBusy(days){const t=today(),end=ymd(addD(parse(t),days+1)),out=[];
-  expand(t,end).filter(i=>i.time&&i.part!=='non'&&i.status!=='done').forEach(i=>{const s=tmin(i.time);let e=i.end?tmin(i.end):s+60;
+  expand(t,end).filter(i=>i.time&&i.part!=='non'&&i.status!=='done'&&!i.team).forEach(i=>{const s=tmin(i.time);let e=i.end?tmin(i.end):s+60;
     if(e<=s){out.push([i.date,i.time,'24:00']);if(e>0)out.push([ymd(addD(parse(i.date),1)),'00:00',hm(e)])}else out.push([i.date,i.time,hm(Math.min(e,1440))])});
   return out.sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1]))}
 function bkAvail(b){const t=today();return b.avail.filter(a=>a.to>a.from&&(!a.date||(a.dateTo||a.date)>=t)).map(a=>a.date?{date:a.date,dateTo:a.dateTo&&a.dateTo>a.date?a.dateTo:a.date,from:a.from,to:a.to}:{wd:+a.wd,from:a.from,to:a.to})}
@@ -1147,6 +1169,58 @@ function pollSync(P,sig){const G={};Object.values(items).forEach(i=>{if(i.kind==
     if(sig[pid]!==kk)P.invSet(pid,{...d,upd:Date.now()}).then(()=>{sig[pid]=kk;try{localStorage.setItem('agenda.invsig',JSON.stringify(sig))}catch(e){}},e=>console.warn('poll',e));
     if(!invSubs[pid])invSubs[pid]=P.invResp(pid,R=>{INVR[pid]=R;invRefresh()})});
   Object.keys(sig).forEach(id=>{if(!G[id]&&!Object.values(items).some(i=>i.inv===id)){P.invDel(id);delete sig[id];try{localStorage.setItem('agenda.invsig',JSON.stringify(sig))}catch(e){}}})}
+
+/* ---------- Agenda d'équipe ---------- */
+const TEAMS={},TEAMEV={},TSUB={};
+function teamItems(){return Object.values(items).filter(i=>i.kind==='team'&&i.tid)}
+function mergeTeam(){for(const k in items)if(k.startsWith('T:'))delete items[k];Object.assign(items,TEAMEV)}
+function teamThemeItem(tid){const t=TEAMS[tid]||{},ti=items['team-'+tid]||{};return{id:'T:th:'+tid,kind:'theme',name:'👥 '+(t.name||ti.name||'Équipe'),color:okC(t.color||ti.color||'#0ea5e9'),order:900}}
+function teamRebuild(tid){for(const k in TEAMEV)if(k.startsWith('T:'+tid+':')||k==='T:th:'+tid)delete TEAMEV[k];const T=TEAMS[tid];if(!T||T.gone)return;
+  TEAMEV['T:th:'+tid]=teamThemeItem(tid);(T.ev||[]).forEach(e=>{const id='T:'+tid+':'+e.eid;TEAMEV[id]={...e,id,kind:'rdv',team:tid,theme:'T:th:'+tid,part:'oui',status:e.status||'todo'};delete TEAMEV[id].eid})}
+let tmRT=null;function teamRefresh(){clearTimeout(tmRT);tmRT=setTimeout(()=>{mergeTeam();try{render();drawPeek()}catch(e){}},120)}
+function teamWatch(){const P=window.fbPub;if(!P)return;const mine=new Set(teamItems().map(i=>i.tid));
+  mine.forEach(tid=>{if(TSUB[tid])return;TEAMS[tid]=TEAMS[tid]||{ev:[],members:[]};const ti=items['team-'+tid]||{};
+    const fail=()=>{TEAMS[tid].gone=true;teamRebuild(tid);teamRefresh();renderTeams()};
+    TSUB[tid]=[P.teamDoc(tid,d=>{if(!d){fail();return}Object.assign(TEAMS[tid],d,{gone:false});if(ti.name!==d.name||ti.color!==d.color)save({...ti,name:d.name,color:d.color});teamRebuild(tid);teamRefresh();renderTeams()},fail),
+      P.teamEvents(tid,L=>{TEAMS[tid].ev=L;teamRebuild(tid);teamRefresh()},fail),P.teamMembers(tid,L=>{TEAMS[tid].members=L;renderTeams()})]});
+  Object.keys(TSUB).forEach(tid=>{if(!mine.has(tid)){TSUB[tid].forEach(f=>{try{f()}catch(e){}});delete TSUB[tid];delete TEAMS[tid];teamRebuild(tid);teamRefresh()}})}
+function teamSave(it){const P=window.fbPub,tid=it.team;if(!P){toast('Connecte-toi pour l’agenda d’équipe');return}
+  let id=String(it.id);if(!id.startsWith('T:'+tid+':'))id='T:'+tid+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const eid=id.slice(('T:'+tid+':').length);
+  const d=JSON.parse(JSON.stringify({...it}));['id','kind','team','theme','part','inv','poll','pk','pollDone','booking','seen'].forEach(k=>delete d[k]);
+  const prev=TEAMEV[id];d.by=prev&&prev.by||P.uid;d.byName=prev&&prev.byName||P.name||P.email||'';d.upd=Date.now();
+  TEAMEV[id]={...d,id,kind:'rdv',team:tid,theme:'T:th:'+tid,part:'oui'};items[id]=TEAMEV[id];
+  const T=TEAMS[tid];if(T){T.ev=(T.ev||[]).filter(e=>e.eid!==eid).concat([{...d,eid}])}render();P.teamEvSet(tid,eid,d)}
+function teamDel(id){const P=window.fbPub,m=String(id).match(/^T:([^:]+):(.+)$/);if(!m||m[1]==='th')return;const[,tid,eid]=m;delete TEAMEV[id];delete items[id];const T=TEAMS[tid];if(T)T.ev=(T.ev||[]).filter(e=>e.eid!==eid);render();if(P)P.teamEvDel(tid,eid)}
+function calUI(){const sel=$('#fCal');if(!sel)return;const L=teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone),cur=sel.value;
+  sel.innerHTML='<option value="">👤 Mon agenda personnel</option>'+L.map(i=>`<option value="${esc(i.tid)}">👥 ${esc((TEAMS[i.tid]||{}).name||i.name)}</option>`).join('');sel.value=L.some(i=>i.tid===cur)?cur:'';
+  $('#calBox').hidden=kind!=='rdv'||!L.length;const tm=kind==='rdv'&&!!sel.value;sel.disabled=!!editId;
+  if(kind==='rdv'){$('#partBox').hidden=tm;$('#invBox').hidden=tm||!!(editId&&(items[editId]||{}).poll)}if(tm){$('#fInv').checked=false;try{pollUI()}catch(e){}}}
+$('#fCal').addEventListener('change',calUI);
+const TM_URL=code=>new URL('index.html#rejoindre='+code,location.href).href;
+function renderTeams(){const h=$('#tmList');if(!h)return;const P=window.fbPub,L=teamItems();
+  h.innerHTML=L.length?L.map(i=>{const T=TEAMS[i.tid]||{},own=P&&T.owner===P.uid,M=T.members||[];
+    if(T.gone)return `<div class="tmr"><div class="tmh"><i style="background:${okC(i.color)}"></i><b>${esc(i.name)}</b></div><p class="hint" style="margin:0">Tu n’as plus accès à cette équipe (supprimée ou tu as été retiré).</p><button type="button" class="lnk" data-tmforget="${esc(i.tid)}">Retirer de ma liste</button></div>`;
+    return `<div class="tmr"><div class="tmh"><i style="background:${okC(T.color||i.color)}"></i><b>${esc(T.name||i.name)}</b><small>${M.length} membre${M.length>1?'s':''}${own?' · tu es le créateur':''}</small></div>
+      <p class="hint" style="margin:0">${M.map(m=>esc(m.name||m.email)+(own&&m.uid!==P.uid?` <button type="button" class="lnk" data-tmkick="${esc(i.tid)}|${esc(m.uid)}" aria-label="Retirer ${esc(m.name)}">✕</button>`:'')).join(' · ')}</p>
+      <div class="tmb">${own&&T.code?`<button type="button" class="btn hv" data-tminv="${esc(i.tid)}">🔗 Inviter des membres</button>`:''}<button type="button" class="lnk" data-tmout="${esc(i.tid)}">${own?'Supprimer l’équipe':'Quitter l’équipe'}</button></div></div>`}).join(''):'<p class="hint">Aucune équipe pour l’instant.</p>';
+  renderJoin();calUI()}
+async function renderJoin(){const h=$('#tmJoin'),code=localStorage.getItem('agenda.joinCode'),P=window.fbPub;if(!h)return;if(!code||!P){h.innerHTML='';return}
+  if(h.dataset.code===code&&h.innerHTML)return;h.dataset.code=code;h.innerHTML='<p class="hint">Recherche de l’équipe…</p>';
+  try{const j=await P.teamJoinGet(code);if(!j){h.innerHTML='<div class="tmr"><b>Lien d’invitation invalide ou expiré.</b><button type="button" class="lnk" data-tmjx>Fermer</button></div>';return}
+    if(teamItems().some(i=>i.tid===j.tid)){localStorage.removeItem('agenda.joinCode');h.innerHTML='';toast('Tu fais déjà partie de « '+j.name+' »');return}
+    h.innerHTML=`<div class="tmr tmj"><b>Tu es invité(e) à rejoindre l’équipe « ${esc(j.name)} »</b><div class="tmb"><button type="button" class="btn hv" data-tmjoin="${esc(j.tid)}" data-name="${esc(j.name)}">Rejoindre</button><button type="button" class="lnk" data-tmjx>Ignorer</button></div></div>`}catch(e){h.innerHTML='<p class="hint">Impossible de vérifier l’invitation. Réessaie plus tard.</p>'}}
+$('#fTm').addEventListener('submit',async e=>{e.preventDefault();const P=window.fbPub,n=$('#tmName').value.trim(),c=okC($('#tmColor').value);if(!n)return;if(!P){toast('Connecte-toi pour créer une équipe');return}
+  const B=e.target.querySelector('button');B.disabled=true;try{const r=await P.teamCreate(n,c);save({id:'team-'+r.tid,kind:'team',tid:r.tid,name:n,color:c,created:Date.now()});$('#tmName').value='';toast('Équipe créée : invite tes membres avec le lien');setTimeout(()=>{teamWatch();renderTeams()},300)}catch(er){toast('Création impossible : '+(er.code||er))}B.disabled=false});
+$('#pTeam').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const P=window.fbPub;if(!P)return;
+  if(b.dataset.tminv){const T=TEAMS[b.dataset.tminv]||{},u=TM_URL(T.code),txt='Rejoins l’agenda d’équipe « '+(T.name||'')+' » sur Mon APP : '+u;if(navigator.share)navigator.share({title:T.name,text:txt}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Lien d’invitation copié'),()=>prompt('Copie ce lien :',u));return}
+  if(b.dataset.tmjoin){b.disabled=true;const tid=b.dataset.tmjoin,code=localStorage.getItem('agenda.joinCode');try{await P.teamJoin(tid,code);save({id:'team-'+tid,kind:'team',tid,name:b.dataset.name,color:'#0ea5e9',created:Date.now()});localStorage.removeItem('agenda.joinCode');$('#tmJoin').innerHTML='';toast('Bienvenue dans « '+b.dataset.name+' » !');setTimeout(()=>{teamWatch();renderTeams()},300)}catch(er){b.disabled=false;toast('Impossible de rejoindre : '+(er.code||er))}return}
+  if(b.dataset.tmjx!==undefined){localStorage.removeItem('agenda.joinCode');$('#tmJoin').innerHTML='';return}
+  if(b.dataset.tmforget){del('team-'+b.dataset.tmforget);return}
+  if(b.dataset.tmkick||b.dataset.tmout){if(!b.dataset.armed){const l=b.textContent;b.dataset.armed=1;b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=l}},3500);return}
+    if(b.dataset.tmkick){const[tid,m]=b.dataset.tmkick.split('|');P.teamKick(tid,m).then(()=>toast('Membre retiré'),er=>toast('Erreur : '+(er.code||er)));return}
+    const tid=b.dataset.tmout,T=TEAMS[tid]||{};try{if(T.owner===P.uid)await P.teamDelete(tid,T.code);else await P.teamLeave(tid)}catch(er){toast('Erreur : '+(er.code||er));return}
+    if(TSUB[tid]){TSUB[tid].forEach(f=>{try{f()}catch(x){}});delete TSUB[tid]}delete TEAMS[tid];teamRebuild(tid);del('team-'+tid);teamRefresh();toast(T.owner===P.uid?'Équipe supprimée':'Tu as quitté l’équipe')}});
+addEventListener('fbpub',()=>{teamWatch();renderTeams()});if(window.fbPub)setTimeout(()=>{teamWatch();renderTeams()},0);
 /* ---------- Dépenses (€) ---------- */
 let finWho=null;
 function renderFin(){const host=$('#finBoxes');if(!host)return;const B=CFG().finBoxes;if(!finWho||!B.find(b=>b.id===finWho))finWho=B[0]&&B[0].id;
@@ -1172,7 +1246,7 @@ $('#fFin').addEventListener('submit',e=>{e.preventDefault();const [cat,sub='']=$
 $('#finList').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Suppr. ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕'}},3000);return}del(b.dataset.fdel);toast('Montant supprimé')});
 
 function route(){closePeek();let h=(location.hash||'#jour').slice(1);const wantFs=h==='semaine-plein';if(wantFs)h='semaine';let v=['jour','semaine','taches','voiture','adresses','euro','param','admin'].includes(h==='parametres'?'param':h)?(h==='parametres'?'param':h):'jour';if(MODVIEW[v]&&!CFG().mods[MODVIEW[v]])v='jour';
-  if(v==='admin'&&!fbIsAdm())v='param';['jour','semaine','taches','voiture','adresses','euro','param','admin'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='param'){renderParam(true);try{renderBk(true)}catch(e){}}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
+  if(v==='admin'&&!fbIsAdm())v='param';['jour','semaine','taches','voiture','adresses','euro','param','admin'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='param'){renderParam(true);try{renderBk(true)}catch(e){}}{const tm=$('#thMgr'),dst=v==='param'?$('#pThSlot'):$('#thHome');if(tm&&dst&&tm.parentElement!==dst)dst.appendChild(tm);if(tm)tm.open=v==='param'}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);document.body.classList.toggle('wide',v==='semaine');if(v!=='semaine'&&document.body.classList.contains('fs'))setFs(false);if(v==='semaine'){gScrolled=false;renderWeek();if(wantFs)setFs(true)}}
 addEventListener('hashchange',route);
 
@@ -1194,7 +1268,7 @@ setInterval(render,60000);{let rt;addEventListener('resize',()=>{clearTimeout(rt
     db.collection('items').onSnapshot(snap=>{clearTimeout(timer);
       if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
       const next={};snap.docs.forEach(s=>{const v=s.data();if(v&&v.id)next[v.id]={...v}});
-      Object.entries(PEND).forEach(([id,o])=>{if(o.op==='del')delete next[id];else next[id]=o.data});items=next;cache();render();flush();$('#saveInfo').textContent='Synchronisé avec ton compte Google · fonctionne aussi hors connexion.'},
+      Object.entries(PEND).forEach(([id,o])=>{if(o.op==='del')delete next[id];else next[id]=o.data});items=next;try{mergeTeam()}catch(e){}cache();render();flush();$('#saveInfo').textContent='Synchronisé avec ton compte Google · fonctionne aussi hors connexion.'},
       ()=>{clearTimeout(timer);$('#saveInfo').textContent='Enregistrement en ligne indisponible : enregistré sur cet appareil.'});
   }catch(e){clearTimeout(timer);$('#saveInfo').textContent='Enregistré sur cet appareil seulement.'}
 })();
