@@ -102,6 +102,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 #v-admin .seg{display:flex;flex-wrap:wrap}#v-admin .seg button{flex:1 1 auto;font-size:15px;padding:0 8px;min-width:0}
 .invl.pol li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--panel2)}.invl.pol li.best{outline:2px solid #16a34a}.invl.pol .btn{min-height:36px;font-size:15px;padding:0 10px;flex:0 0 auto}.invl.pol small{color:var(--mute)}
 .tmr{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.tmh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmh i{width:14px;height:14px;border-radius:50%;flex:none}.tmh small{color:var(--mute);margin-left:auto}.tmb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmb .btn{min-height:42px;font-size:16px}.tmj{border:2px solid var(--brand)}
+.fpr{display:flex;align-items:center;gap:4px}.fpr .fro{flex:1}.fexp{flex:none;display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);cursor:pointer;padding:6px;border-radius:8px}.fexp:hover{background:var(--panel2)}.fexp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.fexp[aria-expanded=false] svg{transform:rotate(-90deg)}.fexp em{font-style:normal;font-size:11px}.fsub{margin:0 0 6px 14px;padding-left:10px;border-left:2px solid var(--line)}.fsub.off{opacity:.45}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -663,11 +664,14 @@ function renderShow(){const P=$('#fPan');if(P.contains(document.activeElement)&&
   const ck='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
   const row=(k,c,n,on)=>`<label class="fro" style="--tc:${c}"><input type="checkbox" data-f="${k}" ${on?'checked':''}><span class="sq">${ck}</span><span>${esc(n)}</span></label>`;
   P.innerHTML='<h3>Afficher</h3><small>Calendrier</small>'+row('s:hol','#d92d20','Jours fériés',SHOW.hol)+row('s:sch','#0d9488','Congés scolaires FWB',SHOW.sch)+row('s:bd','#db2777','Anniversaires',SHOW.bd)+row('s:ref','#111111','Refusés',SHOW.ref)
-    +'<small>Agendas</small>'+row('s:pers','#e8743b','👤 Mon agenda personnel',SHOW.pers!==false)
+    +'<small>Agendas</small>'+(()=>{let po=true;try{po=localStorage.getItem('agenda.persOpen')!=='0'}catch(e){}const nh=myThemes().filter(t=>HIDE[t.id]).length+(HIDE.none?1:0);
+      return `<div class="fpr">${row('s:pers','#e8743b','👤 Mon agenda',SHOW.pers!==false)}<button type="button" class="fexp" data-fexp aria-expanded="${po}" aria-label="Afficher les thèmes">${nh?`<em>${nh} masqué${nh>1?'s':''}</em>`:''}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`
+       +`<div class="fsub${SHOW.pers===false?' off':''}"${po?'':' hidden'}>`+myThemes().map(t=>row('t:'+t.id,okC(t.color),t.name,!HIDE[t.id])).join('')+row('t:none','#98a2b3','Sans thème',!HIDE.none)+'</div>'})()
     +(()=>{try{return teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone).map(i=>row('t:T:th:'+i.tid,okC((TEAMS[i.tid]||{}).color||i.color),'👥 '+((TEAMS[i.tid]||{}).name||i.name),!HIDE['T:th:'+i.tid])).join('')+(MODON('resa')?row('s:resa','#0ea5e9','🔗 Réservation en ligne',SHOW.resa!==false):'')}catch(e){return''}})()
-    +'<small>Thèmes</small>'+myThemes().map(t=>row('t:'+t.id,okC(t.color),t.name,!HIDE[t.id])).join('')+row('t:none','#98a2b3','Sans thème',!HIDE.none)
+
     +(Object.values(HIDE).some(Boolean)||!SHOW.hol||!SHOW.sch||!SHOW.bd||SHOW.pers===false||SHOW.resa===false?'<button class="lnk" data-act="fAll">Tout afficher</button>':'')}
 function saveF(){try{localStorage.setItem('agenda.show',JSON.stringify(SHOW));localStorage.setItem('agenda.hideTh',JSON.stringify(HIDE))}catch(x){}}
+$('#fPan').addEventListener('click',e=>{const b=e.target.closest('[data-fexp]');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';try{localStorage.setItem('agenda.persOpen',o?'1':'0')}catch(x){}renderShow()});
 $('#fPan').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=f.slice(0,1),v=f.slice(2);if(k==='s')SHOW[v]=e.target.checked;else HIDE[v]=!e.target.checked;saveF();render()});
 let zHP=null,fitV=48;
 function fitHP(){const gb=$('#gBody');const big=innerWidth>=1000&&matchMedia('(pointer:fine)').matches;
