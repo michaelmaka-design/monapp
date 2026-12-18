@@ -71,8 +71,8 @@ async function load(){if(!uid)return fail('Lien incomplet : demande à nouveau l
   if(P.types.length===1)pickType(0)}
 function busyFor(d){const B=[];(P.busy||[]).forEach(x=>{const[a,s,e]=x.split('|');if(a===d)B.push([tm(s),tm(e)])});taken.forEach(x=>{if(x.d===d)B.push([tm(x.s),tm(x.e)])});return B}
 function slotsFor(d,k,dur,minAbs){const w=parse(d).getDay(),B=busyFor(d),out=[],step=dur<30?15:30;
-  P.avail.filter(a=>+a.wd===w).forEach(a=>{for(let s=tm(a.from);s+dur<=tm(a.to);s+=step){if(k*1440+s<minAbs)continue;if(B.some(([x,y])=>s<y&&s+dur>x))continue;if(!out.includes(s))out.push(s)}});return out.sort((a,b)=>a-b)}
-function renderDays(){const nw=nowBxl(),dur=type.dur,res=[],start=parse(nw.d),lim=+P.days||30,minAbs=nw.m+(+P.notice||0)*60;
+  P.avail.filter(a=>a.date?(d>=a.date&&d<=(a.dateTo||a.date)):(+a.wd===w&&k<=(+P.days||30))).forEach(a=>{for(let s=tm(a.from);s+dur<=tm(a.to);s+=step){if(k*1440+s<minAbs)continue;if(B.some(([x,y])=>s<y&&s+dur>x))continue;if(!out.includes(s))out.push(s)}});return out.sort((a,b)=>a-b)}
+function renderDays(){const nw=nowBxl(),dur=type.dur,res=[],start=parse(nw.d),lim=Math.min(400,Math.max(+P.days||30,...P.avail.filter(a=>a.date).map(a=>Math.round((parse(a.dateTo||a.date)-start)/864e5)))),minAbs=nw.m+(+P.notice||0)*60;
   for(let k=0;k<=lim;k++){const d=ymd(new Date(start.getFullYear(),start.getMonth(),start.getDate()+k,12));const sl=slotsFor(d,k,dur,minAbs);if(sl.length)res.push([d,sl])}
   $('#days').innerHTML=res.length?res.slice(0,shown).map(([d,sl])=>`<div class="card day"><h3>${esc(fmtDay(d))}</h3><div class="sl">${sl.map(s=>`<button type="button" data-d="${d}" data-s="${s}" aria-pressed="${!!(slot&&slot.d===d&&slot.s===s)}">${hm(s)}</button>`).join('')}</div></div>`).join(''):'<div class="card msg">Plus aucun créneau libre pour ce type de rendez-vous. Réessaie plus tard.</div>';
   $('#more').hidden=res.length<=shown}
