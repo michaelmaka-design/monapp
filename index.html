@@ -548,7 +548,7 @@ function holidays(y){if(holCache[y])return holCache[y];const E=easter(y),o={};
   [['01-01','Nouvel An'],['05-01','Fête du Travail'],['07-21','Fête nationale'],['08-15','Assomption'],['09-27','Fête de la Fédération Wallonie-Bruxelles'],['11-01','Toussaint'],['11-11','Armistice'],['12-25','Noël']].forEach(([md,n])=>o[y+'-'+md]=n);
   o[ymd(E)]='Pâques';o[ymd(addD(E,1))]='Lundi de Pâques';o[ymd(addD(E,39))]='Ascension';o[ymd(addD(E,49))]='Pentecôte';o[ymd(addD(E,50))]='Lundi de Pentecôte';return holCache[y]=o}
 let HIDE={};try{HIDE=JSON.parse(localStorage.getItem('agenda.hideTh')||'{}')||{}}catch(e){}
-const vis=i=>!(i.kind==='rdv'&&i.part==='non'&&!SHOW.ref)&&!HIDE[(i.theme&&((items[i.theme]&&items[i.theme].kind==='theme')||DEF.some(t=>t.id===i.theme)))?i.theme:'none'];
+const vis=i=>!(SHOW.pers===false&&(i.kind==='rdv'||i.kind==='tache')&&!i.team&&!i.booking)&&!(i.booking&&SHOW.resa===false)&&!(i.kind==='rdv'&&i.part==='non'&&!SHOW.ref)&&!HIDE[(i.theme&&((items[i.theme]&&items[i.theme].kind==='theme')||DEF.some(t=>t.id===i.theme)))?i.theme:'none'];
 let SHOW={hol:true,sch:true,bd:true,ref:false};try{Object.assign(SHOW,JSON.parse(localStorage.getItem('agenda.show')||'{}'))}catch(e){}
 function dayInfo(d){if(!MODON('feries'))return{hol:'',sch:''};return{hol:SHOW.hol?holidays(+d.slice(0,4))[d]||'':'',sch:SHOW.sch?(SCHOOL.find(([a,b])=>d>=a&&d<=b)||[])[2]||'':''}}
 const CAKE='<svg class="ck" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 16c2 1 4-1 4-1s2 2 4 0 4 0 4 0 2 2 4 1M12 11V7M12 7c-1-1-1-2.5 0-4 1 1.5 1 3 0 4z"/></svg>';
@@ -663,10 +663,12 @@ function renderShow(){const P=$('#fPan');if(P.contains(document.activeElement)&&
   const ck='<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
   const row=(k,c,n,on)=>`<label class="fro" style="--tc:${c}"><input type="checkbox" data-f="${k}" ${on?'checked':''}><span class="sq">${ck}</span><span>${esc(n)}</span></label>`;
   P.innerHTML='<h3>Afficher</h3><small>Calendrier</small>'+row('s:hol','#d92d20','Jours fériés',SHOW.hol)+row('s:sch','#0d9488','Congés scolaires FWB',SHOW.sch)+row('s:bd','#db2777','Anniversaires',SHOW.bd)+row('s:ref','#111111','Refusés',SHOW.ref)
-    +'<small>Thèmes</small>'+themes().map(t=>row('t:'+t.id,okC(t.color),t.name,!HIDE[t.id])).join('')+row('t:none','#98a2b3','Sans thème',!HIDE.none)
-    +(Object.values(HIDE).some(Boolean)||!SHOW.hol||!SHOW.sch||!SHOW.bd?'<button class="lnk" data-act="fAll">Tout afficher</button>':'')}
+    +'<small>Agendas</small>'+row('s:pers','#e8743b','👤 Mon agenda personnel',SHOW.pers!==false)
+    +(()=>{try{return teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone).map(i=>row('t:T:th:'+i.tid,okC((TEAMS[i.tid]||{}).color||i.color),'👥 '+((TEAMS[i.tid]||{}).name||i.name),!HIDE['T:th:'+i.tid])).join('')+(MODON('resa')?row('s:resa','#0ea5e9','🔗 Réservation en ligne',SHOW.resa!==false):'')}catch(e){return''}})()
+    +'<small>Thèmes</small>'+myThemes().map(t=>row('t:'+t.id,okC(t.color),t.name,!HIDE[t.id])).join('')+row('t:none','#98a2b3','Sans thème',!HIDE.none)
+    +(Object.values(HIDE).some(Boolean)||!SHOW.hol||!SHOW.sch||!SHOW.bd||SHOW.pers===false||SHOW.resa===false?'<button class="lnk" data-act="fAll">Tout afficher</button>':'')}
 function saveF(){try{localStorage.setItem('agenda.show',JSON.stringify(SHOW));localStorage.setItem('agenda.hideTh',JSON.stringify(HIDE))}catch(x){}}
-$('#fPan').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const[k,v]=f.split(':');if(k==='s')SHOW[v]=e.target.checked;else HIDE[v]=!e.target.checked;saveF();render()});
+$('#fPan').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const k=f.slice(0,1),v=f.slice(2);if(k==='s')SHOW[v]=e.target.checked;else HIDE[v]=!e.target.checked;saveF();render()});
 let zHP=null,fitV=48;
 function fitHP(){const gb=$('#gBody');const big=innerWidth>=1000&&matchMedia('(pointer:fine)').matches;
   if(!big||!gb.offsetParent){if(HP!==48){HP=48;gb.style.height='';document.documentElement.style.setProperty('--hp','48px')}return}
@@ -875,7 +877,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if((a==='bdOk'||a==='bdNo')&&items['bdimport']){const imp=items['bdimport'],k=+id.slice(1),e=(imp.list||[])[k];if(!e)return;
     if(a==='bdOk'){const n=($('#bdName').value||'').trim()||e[1];save({id:'bd-g'+k,kind:'anniv',title:n,date:(e[2]||((items.bdyears||{}).y||{})[id]||2000)+'-'+e[0],noYear:!(e[2]||((items.bdyears||{}).y||{})[id]),note:'',status:'todo',created:Date.now()});toast(n+' ajouté')}
     save({...imp,decided:{...(imp.decided||{}),[id]:a==='bdOk'?'ok':'no'}});return}
-  if(a==='fAll'){HIDE={};SHOW.hol=SHOW.sch=SHOW.bd=SHOW.ref=true;saveF();render();return}
+  if(a==='fAll'){HIDE={};SHOW.hol=SHOW.sch=SHOW.bd=SHOW.ref=SHOW.pers=SHOW.resa=true;saveF();render();return}
   if(a==='edit')closePeek();
   if(a==='delSer'||a==='delFrom'){const lab=b.textContent;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=lab}},3000);return}
     closePeek();const kids=(sid,d)=>Object.values(items).filter(x=>x.from===sid&&(!d||x.date>=d)).forEach(x=>del(x.id));
@@ -1035,7 +1037,7 @@ function renderParam(force){const host=$('#v-param');if(!host||host.hidden)retur
 
 
 /* ---------- Rendez-vous en ligne ---------- */
-function bkDay(d){try{const c=CFG();if(c.mods.resa!==true)return[];const w=parse(d).getDay();return c.bk.avail.filter(a=>a.to>a.from&&(a.date?(d>=a.date&&d<=(a.dateTo||a.date)):+a.wd===w)).map(a=>[tmin(a.from),tmin(a.to)])}catch(e){return[]}}
+function bkDay(d){try{const c=CFG();if(c.mods.resa!==true||SHOW.resa===false)return[];const w=parse(d).getDay();return c.bk.avail.filter(a=>a.to>a.from&&(a.date?(d>=a.date&&d<=(a.dateTo||a.date)):+a.wd===w)).map(a=>[tmin(a.from),tmin(a.to)])}catch(e){return[]}}
 const WDN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function bkHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}const hm=bkHM;
 const BK_URL=()=>window.fbPub?new URL('rdv.html?u='+window.fbPub.uid,location.href).href:'';
