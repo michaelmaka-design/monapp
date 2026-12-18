@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prendre rendez-vous</title><meta name="theme-color" content="#e8743b"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0e1015);--panel:light-dark(#fff,#181b22);--panel2:light-dark(#f8f9fb,#1f232b);--line:light-dark(#e3e6ec,#2a2f39);--ink:light-dark(#1b2232,#eef0f4);--mute:light-dark(#667085,#9aa2b1);--brand:#e8743b;--brand-d:light-dark(#c95e28,#f08a55);--brand-soft:light-dark(#fdf0e8,#2b1d15);--r:16px}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.1}
+[hidden]{display:none!important}
+header{background:var(--panel);border-bottom:3px solid var(--brand);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+header .w,main{max-width:640px;margin:0 auto}header h1{font-size:30px}header p{margin:2px 0 0;color:var(--mute)}
+main{padding:18px 16px 60px}
+h2{font-size:22px;margin:20px 2px 10px;display:flex;gap:8px;align-items:center}h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:999px;background:var(--brand);color:#fff;font:700 15px Barlow,sans-serif}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}
+.types{display:grid;gap:10px}.ty{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.ty b{font-size:19px}.ty small{color:var(--mute);white-space:nowrap}.ty[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.days{display:grid;gap:10px}.day h3{font-size:18px;margin-bottom:8px}.day h3::first-letter{text-transform:uppercase}
+.sl{display:flex;flex-wrap:wrap;gap:8px}.sl button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:76px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.sl button:hover{border-color:var(--brand)}.sl button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);min-height:50px}
+input:focus,textarea:focus{border-color:var(--brand);outline:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 21px "Barlow Condensed",sans-serif;cursor:pointer}.btn:disabled{opacity:.6}
+.sum{background:var(--brand-soft);border-radius:12px;padding:10px 12px;font-weight:600}
+.msg{text-align:center;padding:40px 16px;color:var(--mute)}.ok{text-align:center}.ok .big{font-size:60px}.ok h2{justify-content:center;font-size:30px}
+.more{background:none;border:0;color:var(--brand-d);font:700 16px Barlow,sans-serif;cursor:pointer;padding:8px 0}
+.err{color:#d92d20;font-weight:600;margin-top:8px}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+</style></head><body>
+<header><div class="w"><h1 id="hName">Prendre rendez-vous</h1><p id="hSub">Chargement des disponibilités…</p></div></header>
+<main>
+  <div id="load" class="msg">Chargement…</div>
+  <div id="app" hidden>
+    <section id="s1"><h2><span class="n">1</span>Type de rendez-vous</h2><div class="types" id="types"></div></section>
+    <section id="s2" hidden><h2><span class="n">2</span>Choisis un créneau</h2><div class="days" id="days"></div><button class="more" id="more" type="button" hidden>Voir plus de jours</button></section>
+    <section id="s3" hidden><h2><span class="n">3</span>Tes coordonnées</h2>
+      <form class="card" id="f" autocomplete="on">
+        <div class="sum" id="sum"></div>
+        <label for="nm">Nom et prénom</label><input id="nm" name="name" required maxlength="80" autocomplete="name">
+        <label for="ct">Téléphone ou e-mail</label><input id="ct" name="contact" required maxlength="120" autocomplete="tel">
+        <label for="ms">Message (facultatif)</label><textarea id="ms" rows="3" maxlength="500"></textarea>
+        <button class="btn" id="go" type="submit">Confirmer le rendez-vous</button>
+        <div class="err" id="err" hidden></div>
+      </form></section>
+  </div>
+  <div id="done" class="ok" hidden><div class="big">✅</div><h2>Rendez-vous confirmé</h2><p id="doneTxt"></p><p class="foot">Tu peux fermer cette page.</p></div>
+  <p class="foot">Réservation en ligne · Mon APP</p>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,doc,getDoc,collection,getDocs,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"});
+const db=getFirestore(app),$=s=>document.querySelector(s),uid=new URLSearchParams(location.search).get('u')||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=h=>{const[a,b]=h.split(':').map(Number);return a*60+(b||0)},hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+function nowBxl(){const p=Object.fromEntries(new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}}
+const fmtDay=d=>parse(d).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'});
+let P=null,taken=[],type=null,slot=null,shown=7;
+function fail(t){$('#load').textContent=t;$('#hSub').textContent=''}
+async function load(){if(!uid)return fail('Lien incomplet : demande à nouveau le lien de réservation.');
+  try{const s=await getDoc(doc(db,'public',uid));if(!s.exists()||!s.data().on)return fail('La prise de rendez-vous en ligne n’est pas disponible pour le moment.');P=s.data();
+    try{taken=(await getDocs(collection(db,'public',uid,'slots'))).docs.map(x=>x.data())}catch(e){taken=[]}}
+  catch(e){return fail('Impossible de charger les disponibilités. Vérifie ta connexion et réessaie.')}
+  $('#hName').textContent=P.name||'Prendre rendez-vous';document.title='Rendez-vous'+(P.name?' – '+P.name:'');$('#hSub').textContent='Choisis le type de rendez-vous puis un créneau libre.';
+  if(!P.types||!P.types.length||!P.avail||!P.avail.length)return fail('Aucun créneau n’est proposé pour le moment.');
+  $('#load').hidden=true;$('#app').hidden=false;
+  $('#types').innerHTML=P.types.map((t,i)=>`<button class="ty" type="button" data-i="${i}" aria-pressed="false"><b>${esc(t.name)}</b><small>${t.dur>=60?Math.floor(t.dur/60)+' h'+(t.dur%60?' '+String(t.dur%60).padStart(2,'0'):''):t.dur+' min'}</small></button>`).join('');
+  if(P.types.length===1)pickType(0)}
+function busyFor(d){const B=[];(P.busy||[]).forEach(x=>{const[a,s,e]=x.split('|');if(a===d)B.push([tm(s),tm(e)])});taken.forEach(x=>{if(x.d===d)B.push([tm(x.s),tm(x.e)])});return B}
+function slotsFor(d,k,dur,minAbs){const w=parse(d).getDay(),B=busyFor(d),out=[],step=dur<30?15:30;
+  P.avail.filter(a=>+a.wd===w).forEach(a=>{for(let s=tm(a.from);s+dur<=tm(a.to);s+=step){if(k*1440+s<minAbs)continue;if(B.some(([x,y])=>s<y&&s+dur>x))continue;if(!out.includes(s))out.push(s)}});return out.sort((a,b)=>a-b)}
+function renderDays(){const nw=nowBxl(),dur=type.dur,res=[],start=parse(nw.d),lim=+P.days||30,minAbs=nw.m+(+P.notice||0)*60;
+  for(let k=0;k<=lim;k++){const d=ymd(new Date(start.getFullYear(),start.getMonth(),start.getDate()+k,12));const sl=slotsFor(d,k,dur,minAbs);if(sl.length)res.push([d,sl])}
+  $('#days').innerHTML=res.length?res.slice(0,shown).map(([d,sl])=>`<div class="card day"><h3>${esc(fmtDay(d))}</h3><div class="sl">${sl.map(s=>`<button type="button" data-d="${d}" data-s="${s}" aria-pressed="${!!(slot&&slot.d===d&&slot.s===s)}">${hm(s)}</button>`).join('')}</div></div>`).join(''):'<div class="card msg">Plus aucun créneau libre pour ce type de rendez-vous. Réessaie plus tard.</div>';
+  $('#more').hidden=res.length<=shown}
+function pickType(i){type=P.types[i];slot=null;shown=7;document.querySelectorAll('.ty').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('#s2').hidden=false;$('#s3').hidden=true;renderDays();$('#s2').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#types').addEventListener('click',e=>{const b=e.target.closest('.ty');if(b)pickType(+b.dataset.i)});
+$('#more').addEventListener('click',()=>{shown+=7;renderDays()});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;slot={d:b.dataset.d,s:+b.dataset.s};renderDays();
+  $('#sum').textContent=`${type.name} · ${fmtDay(slot.d)} · ${hm(slot.s)} – ${hm(slot.s+type.dur)}`;$('#s3').hidden=false;$('#err').hidden=true;$('#s3').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#f').addEventListener('submit',async e=>{e.preventDefault();if(!slot)return;const name=$('#nm').value.trim(),contact=$('#ct').value.trim(),msg=$('#ms').value.trim();if(!name||!contact)return;
+  const go=$('#go');go.disabled=true;go.textContent='Envoi…';const s=hm(slot.s),en=hm(Math.min(1440,slot.s+type.dur)),key=slot.d+'_'+s.replace(':','');
+  try{const b=writeBatch(db);b.set(doc(db,'public',uid,'slots',key),{d:slot.d,s,e:en});b.set(doc(db,'public',uid,'bookings',key),{type:type.name,d:slot.d,s,e:en,name,contact,msg,created:Date.now()});await b.commit();
+    $('#app').hidden=true;$('#done').hidden=false;$('#doneTxt').innerHTML=`<b>${esc(type.name)}</b><br>${esc(fmtDay(slot.d))} de ${s} à ${en}<br>au nom de ${esc(name)}.`;scrollTo(0,0)}
+  catch(err){go.disabled=false;go.textContent='Confirmer le rendez-vous';$('#err').hidden=false;$('#err').textContent='Ce créneau vient d’être pris ou n’est plus disponible. Choisis-en un autre.';
+    try{taken=(await getDocs(collection(db,'public',uid,'slots'))).docs.map(x=>x.data())}catch(_){}slot=null;$('#s3').hidden=true;renderDays()}});
+load();
+</script>
+</body></html>
