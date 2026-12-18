@@ -71,6 +71,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .fbl{position:fixed;inset:0;z-index:500;background:var(--bg,#0f1320);display:grid;place-items:center;padding:24px}.fbl[hidden]{display:none}.fblc{max-width:360px;text-align:center;display:grid;gap:14px;justify-items:center}.fbi{font-size:56px}.fblc h1{margin:0;font:700 34px "Barlow Condensed",sans-serif}
 .cdnew{margin:-2px 0 12px}.cdnew summary{cursor:pointer;color:var(--brand-d);font-weight:700;font-size:15px;list-style:none;padding:4px 2px}.cdnew summary::-webkit-details-marker{display:none}.cdnew form{margin-top:8px}.bkl{display:grid;gap:8px;margin:6px 0}.bkr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px}.bkr input,.bkr select{min-height:42px;padding:8px 10px;font-size:15px}.bkr .bn{flex:2 1 160px}.bkr .bd{flex:0 0 92px}.bkr .bw{flex:1 1 180px}.bkr .bt{flex:0 0 118px}.bkr .lnk{flex:0 0 auto}.bkadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.bkadd .btn{flex:1 1 150px;min-height:44px;font-size:17px}.bkdt{display:flex;gap:6px;align-items:center;flex:1 1 100%}.bkdt input{flex:1 1 0}.bkn{border-left:5px solid #0ea5e9!important}.bkn .bkb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .psave{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;margin-top:16px}.psave .btn{width:100%;box-shadow:0 6px 18px rgba(0,0,0,.18)}@media (min-width:1000px){.psave{bottom:16px}}
+.gav{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(14,165,233,.13) 0 8px,rgba(14,165,233,.06) 8px 16px);border-left:3px solid #0ea5e9;pointer-events:none;z-index:0;overflow:hidden}.gav span{display:block;font-size:10px;font-weight:700;color:#0284c7;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gday .gev{z-index:1}.bkt{background:light-dark(#e0f2fe,#0c2a3a);color:light-dark(#075985,#7dd3fc);border-radius:12px;padding:8px 12px;font-size:15px;margin:4px 0 10px}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -269,7 +270,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
 <div id="bkNew"></div><div id="cdList"></div><details id="cdNew" class="cdnew"><summary>＋ Nouveau compteur de jours</summary><form id="fCd" class="inl" autocomplete="off"><input type="text" id="cdT" placeholder="Nom : vacances, tournoi, anniversaire…" required maxlength="60"><input type="date" id="cdD" required aria-label="Date"><button class="btn hv" type="submit" style="flex:0 0 auto">Créer</button></form></details>
 <div id="bdRev"></div>
   <h2 id="dayTitle">Aujourd'hui</h2>
-  <div id="dayInfo"></div>
+  <div id="dayInfo"></div><div id="bkToday"></div>
   <div id="todayList"></div>
   <div id="bdToday"></div>
   <h2 id="tdTasksH" hidden>Tâches du jour</h2>
@@ -540,7 +541,7 @@ function card(it){
     <div class="minor">${P?`<button class="lnk" data-act="part" data-v="" data-id="${esc(it.id)}">Changer ma réponse</button>`:''}<button class="lnk" data-act="edit" data-id="${esc(it.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(it.id)}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${esc(it.id)}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div></article>`;
 }
 
-function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();bkPublish()}catch(e){console.error(e)}
+function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();renderBkToday();bkPublish()}catch(e){console.error(e)}
   const t=today(),all=list();
   {const x=new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#today').textContent=x.charAt(0).toUpperCase()+x.slice(1)}
   const rdv=expand(ymd(addD(new Date(),-14)),ymd(addD(new Date(),120))).filter(vis).sort(sortT);
@@ -643,7 +644,7 @@ function renderWeek(){if(drag)return;fitHP();
     evs.forEach(v=>{if(v.s>=end&&grp.length){groups.push(grp);grp=[]}grp.push(v);end=Math.max(end,v.e)});if(grp.length)groups.push(grp);
     groups.forEach(g=>{const lanes=[];g.forEach(v=>{let l=lanes.findIndex(x=>x<=v.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=v.e;v.l=l});g.forEach(v=>v.n=lanes.length)});
     const I2=dayInfo(d);
-    return `<div class="gday${d===t?' tod':''}${I2.hol?' fer':I2.sch?' vac':''}" data-d="${d}">${evs.map(v=>`<button class="gev${v.e-v.s<45?' sh':''}${(v.e-v.s)/60*HP<36?' tiny':''}${cls(v.i)}${v.i.urgent?' urg':''}" data-s="${v.s}" data-re="${v.i.kind==='rdv'&&v.i.end?tmin(v.i.end):''}"${v.c||(v.i.end&&v.i.end<v.i.time)?' data-nod="1"':''} style="${evStyle(v.i)};top:${v.s/60*HP}px;height:${(v.e-v.s)/60*HP-2}px;left:calc(${v.l/v.n*100}% + 1px);width:calc(${100/v.n}% - 3px)" data-act="peek" data-id="${esc(v.i.id)}"><b>${v.i.kind==='tache'?(v.i.status==='done'?'✓ ':'☐ '):''}${esc(v.i.title)}</b><small>${esc(v.i.time)}${v.i.end?' – '+esc(v.i.end):''}</small>${v.i.place?`<i>${esc(v.i.place)}</i>`:''}${v.i.kind==='rdv'&&!v.c&&!(v.i.end&&v.i.end<v.i.time)?'<span class="rz"></span>':''}</button>`).join('')}${d===t?`<i class="gnow" style="top:${nowM/60*HP}px"></i>`:''}</div>`}).join('');
+    return `<div class="gday${d===t?' tod':''}${I2.hol?' fer':I2.sch?' vac':''}" data-d="${d}">${bkDay(d).map(([x,y])=>`<i class="gav" style="top:${x/60*HP}px;height:${(y-x)/60*HP}px" title="Disponible pour les rendez-vous en ligne ${bkHM(x)}–${bkHM(y)}"><span>🔗 Dispo RDV en ligne</span></i>`).join('')}${evs.map(v=>`<button class="gev${v.e-v.s<45?' sh':''}${(v.e-v.s)/60*HP<36?' tiny':''}${cls(v.i)}${v.i.urgent?' urg':''}" data-s="${v.s}" data-re="${v.i.kind==='rdv'&&v.i.end?tmin(v.i.end):''}"${v.c||(v.i.end&&v.i.end<v.i.time)?' data-nod="1"':''} style="${evStyle(v.i)};top:${v.s/60*HP}px;height:${(v.e-v.s)/60*HP-2}px;left:calc(${v.l/v.n*100}% + 1px);width:calc(${100/v.n}% - 3px)" data-act="peek" data-id="${esc(v.i.id)}"><b>${v.i.kind==='tache'?(v.i.status==='done'?'✓ ':'☐ '):''}${esc(v.i.title)}</b><small>${esc(v.i.time)}${v.i.end?' – '+esc(v.i.end):''}</small>${v.i.place?`<i>${esc(v.i.place)}</i>`:''}${v.i.kind==='rdv'&&!v.c&&!(v.i.end&&v.i.end<v.i.time)?'<span class="rz"></span>':''}</button>`).join('')}${d===t?`<i class="gnow" style="top:${nowM/60*HP}px"></i>`:''}</div>`}).join('');
   if(peekId){const el=[...document.querySelectorAll('[data-act="peek"]')].find(x=>x.dataset.id===peekId);if(el)peekEl=el;drawPeek()}
   if(!gScrolled&&!$('#v-semaine').hidden){gScrolled=true;$('#gBody').scrollTop=Math.max(0,((dSel?dSel!==t:wOff)?7:Math.min(now.getHours()-1,17))*HP)}
 }
@@ -975,8 +976,9 @@ function renderParam(force){const host=$('#v-param');if(!host||host.hidden)retur
 
 
 /* ---------- Rendez-vous en ligne ---------- */
+function bkDay(d){try{const c=CFG();if(c.mods.resa!==true)return[];const w=parse(d).getDay();return c.bk.avail.filter(a=>a.to>a.from&&(a.date?(d>=a.date&&d<=(a.dateTo||a.date)):+a.wd===w)).map(a=>[tmin(a.from),tmin(a.to)])}catch(e){return[]}}
 const WDN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
-const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function bkHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}const hm=bkHM;
 const BK_URL=()=>window.fbPub?new URL('rdv.html?u='+window.fbPub.uid,location.href).href:'';
 function renderBk(force){const host=$('#pBk');if(!host||host.offsetParent===null&&!force)return;const b=CFG().bk;
   if(document.activeElement!==$('#bkName'))$('#bkName').value=b.name||'';
@@ -1023,6 +1025,7 @@ function bkImport(list){const P=window.fbPub;list.forEach(b=>{const id='bk-'+b.k
 function bkStart(){const P=window.fbPub;if(!P||bkSub)return;bkSub=P.onBookings(bkImport);bkPublish()}
 addEventListener('fbpub',bkStart);if(window.fbPub)setTimeout(bkStart,0);
 {const _d=del;del=function(id){const it=items[id];if(it&&it.booking&&window.fbPub)window.fbPub.delSlot(it.booking.key);return _d(id)}}
+function renderBkToday(){const h=$('#bkToday');if(!h)return;const Z=bkDay(today());h.innerHTML=Z.length?`<div class="bkt">🔗 Ouvert aux rendez-vous en ligne aujourd’hui : <b>${Z.map(([x,y])=>bkHM(x)+' – '+bkHM(y)).join(', ')}</b></div>`:''}
 function renderBkNew(){const h=$('#bkNew');if(!h)return;const L=Object.values(items).filter(i=>i.booking&&i.seen===false).sort(sortT);
   h.innerHTML=L.map(i=>`<div class="card bkn"><b>📅 Nouvelle réservation</b><div>${esc(i.booking.type||i.title)} – <b>${esc(i.booking.name)}</b></div><div class="hint">${esc(parse(i.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))} · ${esc(i.time)}${i.end?' – '+esc(i.end):''}</div>${i.booking.contact?`<div>${esc(i.booking.contact)}</div>`:''}${i.booking.msg?`<div class="hint">« ${esc(i.booking.msg)} »</div>`:''}<div class="bkb"><button class="btn hv" type="button" data-bkseen="${esc(i.id)}">OK, vu</button></div></div>`).join('')}
 $('#bkNew').addEventListener('click',e=>{const b=e.target.closest('[data-bkseen]');if(!b)return;const it=items[b.dataset.bkseen];if(it)save({...it,seen:true})});
