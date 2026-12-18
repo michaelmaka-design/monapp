@@ -13,7 +13,7 @@
 <script>
 window.__fbReady=new Promise(r=>{window.__fbResolve=r});
 window.claude={use:async n=>n==='db'?await window.__fbReady:null};
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!window.__hadSW)return;rl=true;location.reload()});window.__hadSW=!!navigator.serviceWorker.controller});
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
