@@ -22,6 +22,8 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirec
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const cfg={apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"};
 const app=initializeApp(cfg),auth=getAuth(app);
+window.gcalAuth=async hint=>{const a2=getAuth(initializeApp(cfg,'gcal'+Date.now()));const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/calendar.readonly');p.setCustomParameters({prompt:'select_account',...(hint?{login_hint:hint}:{})});
+  const r=await signInWithPopup(a2,p);const c=GoogleAuthProvider.credentialFromResult(r);const out={token:c&&c.accessToken,email:r.user&&r.user.email||'',exp:Date.now()+55*60e3};try{await signOut(a2)}catch(e){}return out};
 const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const pack=v=>({id:String(v.id),kind:v.kind||'',j:JSON.stringify(v)});const unpack=d=>{const x=d.data();if(x&&typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){}}return x};const did=id=>encodeURIComponent(String(id)).replace(/\./g,'%2E');
 const $l=id=>document.getElementById(id);
@@ -103,6 +105,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .invl.pol li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--panel2)}.invl.pol li.best{outline:2px solid #16a34a}.invl.pol .btn{min-height:36px;font-size:15px;padding:0 10px;flex:0 0 auto}.invl.pol small{color:var(--mute)}
 .tmr{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.tmh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmh i{width:14px;height:14px;border-radius:50%;flex:none}.tmh small{color:var(--mute);margin-left:auto}.tmb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmb .btn{min-height:42px;font-size:16px}.tmj{border:2px solid var(--brand)}
 .fpr{display:flex;align-items:center;gap:4px}.fpr .fro{flex:1}.fexp{flex:none;display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);cursor:pointer;padding:6px;border-radius:8px}.fexp:hover{background:var(--panel2)}.fexp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.fexp[aria-expanded=false] svg{transform:rotate(-90deg)}.fexp em{font-style:normal;font-size:11px}.fsub{margin:0 0 6px 14px;padding-left:10px;border-left:2px solid var(--line)}.fsub.off{opacity:.45}
+.gr{display:flex;align-items:center;gap:8px;min-height:30px}.gr i{width:12px;height:12px;border-radius:3px;flex:none}.gr small{margin-left:auto;color:var(--mute)}.gsel{flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.gsel label{display:flex;align-items:center;gap:8px;flex:1 1 200px;color:var(--ink);font-size:16px}.gsel label input{width:22px;height:22px;min-height:0;flex:none}.gsel select{flex:1 1 160px;min-height:40px;padding:6px 10px;font-size:15px}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -421,6 +424,9 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
       <div class="bklink"><label>Ton lien à partager</label><div class="inl"><input type="text" id="bkUrl" readonly><button class="btn hv" type="button" id="bkCopy" style="flex:0 0 auto">Copier</button></div><p class="hint" id="bkSt"></p></div>
     </div></div>
   <div class="card pc" data-mod="euro"><h3>Encadrés de dépenses (onglet €)</h3><p class="hint">Chaque encadré a ses propres rubriques. Sous-lignes : sépare-les par des virgules.</p><div id="pFin"></div><button class="btn" type="button" id="pFinAdd" style="margin-top:8px">＋ Nouvel encadré</button></div>
+  <div class="card pc" id="pG"><h3>📅 Google Agenda</h3><p class="hint">Récupère les rendez-vous d’un ou plusieurs agendas Google (n’importe quel compte Google). Tu choisis les agendas et le thème ; un nouvel import met à jour sans créer de doublons.</p>
+    <div id="gBox"></div>
+  </div>
   <div class="card pc" id="pTeam"><h3>👥 Mes équipes</h3><p class="hint">Un agenda commun à plusieurs personnes : tous les membres voient et ajoutent les événements de l’équipe, en plus de leur agenda personnel.</p>
     <div id="tmJoin"></div><div id="tmList"></div>
     <form id="fTm" class="inl" autocomplete="off" style="margin-top:8px"><input type="text" id="tmName" placeholder="Nouvelle équipe : club, collègues, famille…" required maxlength="40"><input type="color" id="tmColor" value="#0ea5e9" aria-label="Couleur" style="flex:0 0 56px;padding:4px"><button class="btn hv" type="submit" style="flex:0 0 auto">Créer</button></form>
@@ -1003,8 +1009,8 @@ const HOME_DEF={address:'',commune:'',work:'',work2:'',workN:'',work2N:''};
 function migrateFin(){const L=Object.values(items).filter(i=>i.kind==='fin'&&i.group==='mb').sort((a,b)=>(a.order||0)-(b.order||0)).map(g=>({label:g.label,subs:(g.subs||[]).map(x=>typeof x==='string'?x:x.label)}));
   if(!L.length)return[];return[['mb','Encadré 1'],['rb','Encadré 2'],['yb','Encadré 3']].map(([id,title])=>({id,title,rubrics:JSON.parse(JSON.stringify(L))}))}
 function CFG(){const c=items.settings||{};const mods={};MODS.forEach(([k])=>mods[k]=k!=='resa');Object.assign(mods,c.mods||{});
-  return{mods,home:Object.assign({},HOME_DEF,c.home||{}),reasons:(c.reasons&&c.reasons.length?c.reasons:REASONS_DEF).slice(),finBoxes:c.finBoxes?JSON.parse(JSON.stringify(c.finBoxes)):migrateFin(),bk:Object.assign({name:'',types:[],avail:[],notice:12,days:30},JSON.parse(JSON.stringify(c.bk||{})))}}
-function saveCfg(patch){const c=CFG();save({id:'settings',kind:'settings',mods:c.mods,home:c.home,reasons:c.reasons,finBoxes:c.finBoxes,bk:c.bk,...patch})}
+  return{mods,home:Object.assign({},HOME_DEF,c.home||{}),reasons:(c.reasons&&c.reasons.length?c.reasons:REASONS_DEF).slice(),finBoxes:c.finBoxes?JSON.parse(JSON.stringify(c.finBoxes)):migrateFin(),bk:Object.assign({name:'',types:[],avail:[],notice:12,days:30},JSON.parse(JSON.stringify(c.bk||{}))),gcal:JSON.parse(JSON.stringify(c.gcal||{}))}}
+function saveCfg(patch){const c=CFG();save({id:'settings',kind:'settings',mods:c.mods,home:c.home,reasons:c.reasons,finBoxes:c.finBoxes,bk:c.bk,gcal:c.gcal,...patch})}
 const MODON=k=>CFG().mods[k]!==false;
 const HOMEC=()=>CFG().home.commune||'';
 function applyCfg(){const c=CFG();MODS.forEach(([k])=>document.body.classList.toggle('no-'+k,c.mods[k]===false));REASONS=c.reasons;
@@ -1227,6 +1233,44 @@ $('#pTeam').addEventListener('click',async e=>{const b=e.target.closest('button'
     const tid=b.dataset.tmout,T=TEAMS[tid]||{};try{if(T.owner===P.uid)await P.teamDelete(tid,T.code);else await P.teamLeave(tid)}catch(er){toast('Erreur : '+(er.code||er));return}
     if(TSUB[tid]){TSUB[tid].forEach(f=>{try{f()}catch(x){}});delete TSUB[tid]}delete TEAMS[tid];teamRebuild(tid);del('team-'+tid);teamRefresh();toast(T.owner===P.uid?'Équipe supprimée':'Tu as quitté l’équipe')}});
 addEventListener('fbpub',()=>{teamWatch();renderTeams()});if(window.fbPub)setTimeout(()=>{teamWatch();renderTeams()},0);
+
+/* ---------- Import Google Agenda ---------- */
+let GTOK=null,GCALS=null,gBusy=false;
+const gHash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const gStrip=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim().slice(0,600);
+async function gFetch(url){const r=await fetch(url,{headers:{Authorization:'Bearer '+GTOK.token}});if(r.status===401){GTOK=null;throw new Error('Session Google expirée : reconnecte-toi')}if(!r.ok){const t=await r.text();throw new Error(r.status===403&&/accessNotConfigured|has not been used|disabled/i.test(t)?'L’API Google Agenda n’est pas encore activée sur le projet':'Erreur Google '+r.status)}return r.json()}
+async function gConnect(){if(!window.gcalAuth){toast('Connexion indisponible');return}const c=CFG().gcal||{};try{GTOK=await window.gcalAuth(c.email||'');}catch(e){toast(/popup-closed|cancelled/.test(e.code||'')?'Connexion annulée':'Connexion impossible : '+(e.code||e.message));return}
+  try{const d=await gFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader&maxResults=250');GCALS=(d.items||[]).map(x=>({id:x.id,name:x.summaryOverride||x.summary||x.id,color:x.backgroundColor||'#4285f4',primary:!!x.primary}));renderG()}catch(e){toast(e.message);renderG()}}
+function renderG(){const h=$('#gBox');if(!h)return;const c=CFG().gcal||{},sel=c.cals||[],T=myThemes();
+  const opts=v=>`<option value="">➕ Nouveau thème (nom de l’agenda)</option>${T.map(t=>`<option value="${esc(t.id)}"${v===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}`;
+  let html='';
+  if(sel.length)html+=`<div class="tmr"><b>Agendas suivis${c.email?' · '+esc(c.email):''}</b>${sel.map(x=>`<div class="gr"><i style="background:${okC(x.color)}"></i><span>${esc(x.name)}</span><small>${(T.find(t=>t.id===x.theme)||{}).name||''}</small></div>`).join('')}<p class="hint" style="margin:0">${c.last?'Dernière synchro : '+new Date(c.last).toLocaleString('fr-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(c.lastN!=null?' · '+c.lastN+' rendez-vous':''):'Pas encore synchronisé'}</p><div class="tmb"><button type="button" class="btn hv" data-g="sync"${gBusy?' disabled':''}>${gBusy?'Synchronisation…':'🔄 Synchroniser maintenant'}</button><button type="button" class="lnk" data-g="edit">Modifier</button><button type="button" class="lnk" data-g="stop">Arrêter</button></div></div>`;
+  if(GCALS){html+=`<div class="tmr"><b>Choisis les agendas à importer${GTOK&&GTOK.email?' ('+esc(GTOK.email)+')':''}</b>${GCALS.map((x,i)=>{const s0=sel.find(y=>y.id===x.id);return `<div class="gr gsel"><label><input type="checkbox" data-gc="${i}"${s0?' checked':''}><i style="background:${okC(x.color)}"></i><span>${esc(x.name)}${x.primary?' (principal)':''}</span></label><select data-gt="${i}" aria-label="Thème">${opts(s0?s0.theme:'')}</select></div>`}).join('')}
+    <div class="inl"><div><label for="gFrom">À partir du</label><input type="date" id="gFrom" value="${c.from||ymd(addD(new Date(),-30))}"></div><div><label for="gTo">Jusqu’au</label><input type="date" id="gTo" value="${c.to||ymd(addD(new Date(),365))}"></div></div>
+    <div class="tmb"><button type="button" class="btn hv" data-g="import"${gBusy?' disabled':''}>${gBusy?'Import…':'📥 Importer'}</button><button type="button" class="lnk" data-g="cancel">Annuler</button></div></div>`}
+  else if(!sel.length)html+=`<button type="button" class="btn hv" data-g="connect" style="width:100%">🔗 Connecter un agenda Google</button>`;
+  h.innerHTML=html}
+async function gImport(cals,from,to){gBusy=true;renderG();let n=0,rm=0;try{
+  const now=Date.now(),newItems=[],seen=new Set();
+  for(const cal of cals){let th=cal.theme;if(!th){th='th-g'+gHash(cal.id);if(!items[th]){ensureThemes();const t={id:th,kind:'theme',name:cal.name.slice(0,30),color:okC(cal.color),order:themes().length};items[th]=t;newItems.push(t)}cal.theme=th}
+    let pt='';do{const q=new URLSearchParams({singleEvents:'true',orderBy:'startTime',maxResults:'2500',showDeleted:'false',timeMin:new Date(from+'T00:00:00').toISOString(),timeMax:new Date(to+'T23:59:59').toISOString()});if(pt)q.set('pageToken',pt);
+      const d=await gFetch('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(cal.id)+'/events?'+q);pt=d.nextPageToken||'';
+      (d.items||[]).forEach(ev=>{if(ev.status==='cancelled')return;const base='g'+gHash(cal.id)+'_'+String(ev.id).replace(/[^a-zA-Z0-9_]/g,'').slice(0,60);
+        const mk=(id,date,time,end,extra)=>{seen.add(id);const old=items[id]||{};const it={...old,id,kind:'rdv',title:(ev.summary||'(sans titre)').slice(0,120),date,time,end,place:(ev.location||'').slice(0,200),note:gStrip(ev.description),theme:old.theme||th,part:old.part||'oui',status:old.status||'todo',created:old.created||now,gcal:cal.id,...extra};if(JSON.stringify(it)!==JSON.stringify(old)){items[id]=it;newItems.push(it)}n++};
+        if(ev.start&&ev.start.dateTime){const s=new Date(ev.start.dateTime),e=new Date(ev.end&&ev.end.dateTime||s);const hm2=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');mk(base,ymd(s),hm2(s),hm2(e))}
+        else if(ev.start&&ev.start.date){let d0=parse(ev.start.date);const d1=parse(ev.end&&ev.end.date||ev.start.date);let k=0;do{mk(k?base+'_'+k:base,ymd(d0),'','');d0=addD(d0,1);k++}while(ymd(d0)<ymd(d1)&&k<31)}})}while(pt)}
+  Object.values(items).forEach(i=>{if(i.gcal&&cals.some(c=>c.id===i.gcal)&&i.date>=from&&i.date<=to&&!seen.has(i.id)){delete items[i.id];PEND[i.id]={op:'del'};rm++}});
+  cache();render();if(window.fbApi&&newItems.length)await window.fbApi.importAll(newItems);if(rm){savePend();flush()}
+  saveCfg({gcal:{...(CFG().gcal||{}),email:GTOK&&GTOK.email||(CFG().gcal||{}).email||'',cals:cals.map(c=>({id:c.id,name:c.name,color:c.color,theme:c.theme})),from,to,last:Date.now(),lastN:n}});
+  toast('Google Agenda : '+n+' rendez-vous synchronisés'+(rm?' · '+rm+' supprimés':''))}catch(e){toast(e.message||String(e))}finally{gBusy=false;renderG()}}
+$('#gBox').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b||gBusy)return;const a=b.dataset.g,c=CFG().gcal||{};
+  if(a==='connect'||a==='edit'){await gConnect();return}
+  if(a==='cancel'){GCALS=null;renderG();return}
+  if(a==='stop'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer ? (les rendez-vous déjà importés restent)';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Arrêter'}},4000);return}saveCfg({gcal:{}});GCALS=null;renderG();toast('Synchronisation Google arrêtée');return}
+  if(a==='import'){const cals=[];document.querySelectorAll('#gBox [data-gc]').forEach(cb=>{if(cb.checked){const x=GCALS[+cb.dataset.gc];cals.push({...x,theme:document.querySelector(`#gBox [data-gt="${cb.dataset.gc}"]`).value})}});
+    if(!cals.length){toast('Coche au moins un agenda');return}const from=$('#gFrom').value,to=$('#gTo').value;if(!from||!to||to<from){toast('Vérifie les dates');return}GCALS=null;await gImport(cals,from,to);return}
+  if(a==='sync'){if(!GTOK||GTOK.exp<Date.now()){try{GTOK=await window.gcalAuth(c.email||'')}catch(er){toast('Connexion annulée');return}}
+    const from=ymd(addD(new Date(),-30)),to=ymd(addD(new Date(),365));await gImport((c.cals||[]).map(x=>({...x})),from,to)}});
 /* ---------- Dépenses (€) ---------- */
 let finWho=null;
 function renderFin(){const host=$('#finBoxes');if(!host)return;const B=CFG().finBoxes;if(!finWho||!B.find(b=>b.id===finWho))finWho=B[0]&&B[0].id;
@@ -1252,7 +1296,7 @@ $('#fFin').addEventListener('submit',e=>{e.preventDefault();const [cat,sub='']=$
 $('#finList').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Suppr. ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕'}},3000);return}del(b.dataset.fdel);toast('Montant supprimé')});
 
 function route(){closePeek();let h=(location.hash||'#jour').slice(1);const wantFs=h==='semaine-plein';if(wantFs)h='semaine';let v=['jour','semaine','taches','voiture','adresses','euro','param','admin'].includes(h==='parametres'?'param':h)?(h==='parametres'?'param':h):'jour';if(MODVIEW[v]&&!CFG().mods[MODVIEW[v]])v='jour';
-  if(v==='admin'&&!fbIsAdm())v='param';['jour','semaine','taches','voiture','adresses','euro','param','admin'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='param'){renderParam(true);try{renderBk(true)}catch(e){}}{const tm=$('#thMgr'),dst=v==='param'?$('#pThSlot'):$('#thHome');if(tm&&dst&&tm.parentElement!==dst)dst.appendChild(tm);if(tm)tm.open=v==='param'}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
+  if(v==='admin'&&!fbIsAdm())v='param';['jour','semaine','taches','voiture','adresses','euro','param','admin'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='param'){renderParam(true);try{renderBk(true);renderG()}catch(e){}}{const tm=$('#thMgr'),dst=v==='param'?$('#pThSlot'):$('#thHome');if(tm&&dst&&tm.parentElement!==dst)dst.appendChild(tm);if(tm)tm.open=v==='param'}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);document.body.classList.toggle('wide',v==='semaine');if(v!=='semaine'&&document.body.classList.contains('fs'))setFs(false);if(v==='semaine'){gScrolled=false;renderWeek();if(wantFs)setFs(true)}}
 addEventListener('hashchange',route);
 
