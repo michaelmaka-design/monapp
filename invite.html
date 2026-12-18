@@ -22,18 +22,20 @@ input,textarea{width:100%;font:inherit;padding:12px 14px;border-radius:12px;bord
 .cnt{display:flex;gap:14px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}li{padding:8px 10px;background:var(--panel2);border-radius:10px}li i{color:var(--mute)}
 .ok{background:light-dark(#ecfdf3,#0f2a1a);border-radius:12px;padding:10px 12px;font-weight:600;margin-top:10px}
+.opts{display:grid;gap:8px}.opt{display:flex;gap:10px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;font-weight:600}.opt input{width:24px;height:24px;min-height:0;accent-color:#16a34a;flex:none}.opt.on{border-color:#16a34a;background:light-dark(#ecfdf3,#0f2a1a)}.opt small{margin-left:auto;color:var(--mute);white-space:nowrap}.opt span::first-letter{text-transform:uppercase}.conf{display:inline-block;background:#16a34a;color:#fff;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:6px}
 .err{color:#d92d20;font-weight:600;margin-top:8px}.msg{text-align:center;color:var(--mute);padding:40px 10px}.foot{text-align:center;color:var(--mute);font-size:13px}
 </style></head><body>
 <header><div class="w"><p id="org">Invitation</p><h1 id="ti">Chargement…</h1></div></header>
 <main>
   <div id="load" class="msg">Chargement de l’invitation…</div>
   <div id="app" hidden style="display:grid;gap:14px">
-    <div class="card"><div class="when" id="when"></div><p class="meta" id="rec"></p><p class="pl" id="pl"></p></div>
+    <div class="card"><div class="conf" id="conf" hidden>✅ Date confirmée</div><div class="when" id="when"></div><p class="meta" id="rec"></p><p class="pl" id="pl"></p></div>
     <form class="card" id="f" autocomplete="on">
       <h2>Ta réponse</h2>
       <label for="nm">Ton nom</label><input id="nm" required maxlength="60" autocomplete="name">
-      <label>Tu seras présent(e) ?</label>
-      <div class="ans" id="ans"><button type="button" data-a="oui" aria-pressed="false">✅ Oui</button><button type="button" data-a="non" aria-pressed="false">❌ Non</button><button type="button" data-a="peut" aria-pressed="false">❔ Peut-être</button></div>
+      <div id="pollW" hidden><label>Coche toutes les dates qui te conviennent</label><div id="opts" class="opts"></div></div>
+      <div id="ansW"><label>Tu seras présent(e) ?</label>
+      <div class="ans" id="ans"><button type="button" data-a="oui" aria-pressed="false">✅ Oui</button><button type="button" data-a="non" aria-pressed="false">❌ Non</button><button type="button" data-a="peut" aria-pressed="false">❔ Peut-être</button></div></div>
       <label for="co">Commentaire (facultatif)</label><input id="co" maxlength="300" placeholder="ex. j’arriverai 10 min en retard">
       <button class="btn" id="go" type="submit">Envoyer ma réponse</button>
       <div class="err" id="err" hidden></div><div class="ok" id="ok" hidden></div>
@@ -51,26 +53,36 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const REC={day:'Tous les jours',wd:'Du lundi au vendredi',week:'Toutes les semaines','2week':'Toutes les 2 semaines',month:'Tous les mois',mlast:'Tous les mois, le dernier jour',year:'Tous les ans'};
 const A={oui:'✅ Oui',non:'❌ Non',peut:'❔ Peut-être'};
-let ans='',dev='';try{dev=localStorage.getItem('inv.dev')||'';if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36)).join('').slice(0,24);localStorage.setItem('inv.dev',dev)}$('#nm').value=localStorage.getItem('inv.name')||''}catch(e){dev=Math.random().toString(36).slice(2)}
+let ans='',dev='',D=null,picks=null;const isPoll=()=>D&&D.poll&&!D.confirmed;const fmt=o=>parse(o.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+o.time+(o.end?' – '+o.end:'');try{dev=localStorage.getItem('inv.dev')||'';if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36)).join('').slice(0,24);localStorage.setItem('inv.dev',dev)}$('#nm').value=localStorage.getItem('inv.name')||''}catch(e){dev=Math.random().toString(36).slice(2)}
 function fail(t){$('#load').textContent=t;$('#ti').textContent='Invitation';}
 async function load(){if(!id)return fail('Lien incomplet : demande à nouveau le lien à la personne qui t’invite.');
   let d;try{const s=await getDoc(doc(db,'invites',id));if(!s.exists())return fail('Cette invitation n’existe plus (la réunion a peut-être été annulée).');d=s.data()}catch(e){return fail('Impossible de charger l’invitation. Vérifie ta connexion et réessaie.')}
+  D=d;
   $('#org').textContent=d.org?'Invitation de '+d.org:'Invitation';$('#ti').textContent=d.title||'Réunion';document.title='Invitation – '+(d.title||'Réunion');
+  if(d.poll){$('#pollW').hidden=false;$('#ansW').hidden=true;$('#when').textContent='Choisis tes dates ci-dessous';$('#rec').hidden=true}else{$('#conf').hidden=!d.confirmed;
   $('#when').textContent=(d.date?parse(d.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date à préciser')+(d.time?' · '+d.time+(d.end?' – '+d.end:''):'');
   $('#rec').textContent=d.rec?'↻ '+(REC[d.rec]||'')+(d.until?' jusqu’au '+parse(d.until).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):''):'';$('#rec').hidden=!d.rec;
+}
   $('#pl').innerHTML=d.place?`📍 ${esc(d.place)} · <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">Itinéraire</a>`:'';
   $('#load').hidden=true;$('#app').hidden=false;
   onSnapshot(collection(db,'invites',id,'resp'),sn=>{const by={};sn.docs.forEach(x=>{const r=x.data(),k=r.dev||x.id;if(!by[k]||(by[k].at||0)<(r.at||0))by[k]=r});const L=Object.values(by).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(isPoll()){const me=by[dev];if(picks===null)picks=me?(me.picks||[]).slice():[];const cnt={};D.opts.forEach(o=>cnt[o.k]=L.filter(r=>(r.picks||[]).includes(o.k)).length);const mx=Math.max(0,...Object.values(cnt));
+      $('#opts').innerHTML=D.opts.map(o=>`<label class="opt${picks.includes(o.k)?' on':''}"><input type="checkbox" data-k="${esc(o.k)}"${picks.includes(o.k)?' checked':''}><span>${esc(fmt(o))}</span><small>${cnt[o.k]} ✅${cnt[o.k]===mx&&mx>0?' ⭐':''}</small></label>`).join('');
+      $('#cnt').textContent=L.length+' réponse'+(L.length>1?'s':'');
+      $('#list').innerHTML=L.length?L.map(r=>`<li><b>${esc(r.name)}</b> : ${(r.picks||[]).length?D.opts.filter(o=>(r.picks||[]).includes(o.k)).map(o=>esc(fmt(o))).join(' · '):'aucune date ne convient'}${r.com?`<br><i>${esc(r.com)}</i>`:''}</li>`).join(''):'<li>Personne n’a encore répondu.</li>';
+      if(me&&$('#ok').hidden){$('#ok').hidden=false;$('#ok').textContent='Tu as déjà répondu. Tu peux modifier tes dates et renvoyer.'}return}
+    L.splice(0,L.length,...L.filter(r=>r.ans));
     const c={oui:0,non:0,peut:0};L.forEach(r=>c[r.ans]!==undefined&&c[r.ans]++);$('#cnt').innerHTML=`<span>✅ ${c.oui}</span><span>❌ ${c.non}</span><span>❔ ${c.peut}</span>`;
     $('#list').innerHTML=L.length?L.map(r=>`<li>${A[r.ans]||''} · <b>${esc(r.name)}</b>${r.com?` – <i>${esc(r.com)}</i>`:''}</li>`).join(''):'<li>Personne n’a encore répondu.</li>';
-    const me=by[dev];if(me&&!ans){setAns(me.ans);$('#ok').hidden=false;$('#ok').textContent='Ta réponse actuelle : '+A[me.ans]+'. Tu peux la changer à tout moment.'}},()=>{})}
+    const me=by[dev];if(me&&me.ans&&!ans){setAns(me.ans);$('#ok').hidden=false;$('#ok').textContent='Ta réponse actuelle : '+A[me.ans]+'. Tu peux la changer à tout moment.'}},()=>{})}
+$('#opts').addEventListener('change',e=>{const k=e.target.dataset.k;if(k===undefined)return;picks=picks||[];if(e.target.checked){if(!picks.includes(k))picks.push(k)}else picks=picks.filter(x=>x!==k);e.target.closest('.opt').classList.toggle('on',e.target.checked)});
 function setAns(a){ans=a;document.querySelectorAll('#ans button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===a)))}
 $('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAns(b.dataset.a)});
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const name=$('#nm').value.trim(),com=$('#co').value.trim();$('#err').hidden=true;
-  if(!name)return;if(!ans){$('#err').hidden=false;$('#err').textContent='Choisis Oui, Non ou Peut-être.';return}
+  if(!name)return;if(!isPoll()&&!ans){$('#err').hidden=false;$('#err').textContent='Choisis Oui, Non ou Peut-être.';return}
   const go=$('#go');go.disabled=true;go.textContent='Envoi…';
-  try{const rid=dev+'-'+Date.now().toString(36);await setDoc(doc(db,'invites',id,'resp',rid),{name,ans,com,dev,at:Date.now()});try{localStorage.setItem('inv.name',name)}catch(_){}
-    $('#ok').hidden=false;$('#ok').textContent='Merci '+name+' ! Ta réponse « '+A[ans]+' » est enregistrée. Tu peux la changer à tout moment avec ce même lien.'}
+  try{const rid=dev+'-'+Date.now().toString(36);await setDoc(doc(db,'invites',id,'resp',rid),isPoll()?{name,picks:picks||[],com,dev,at:Date.now()}:{name,ans,com,dev,at:Date.now()});try{localStorage.setItem('inv.name',name)}catch(_){}
+    $('#ok').hidden=false;$('#ok').textContent=isPoll()?'Merci '+name+' ! Tes disponibilités sont enregistrées ('+(picks||[]).length+' date'+((picks||[]).length>1?'s':'')+'). Tu recevras la date finale par l’organisateur.':'Merci '+name+' ! Ta réponse « '+A[ans]+' » est enregistrée. Tu peux la changer à tout moment avec ce même lien.'}
   catch(er){$('#err').hidden=false;$('#err').textContent='Envoi impossible. Réessaie dans un instant.'}
   go.disabled=false;go.textContent='Envoyer ma réponse'});
 load();

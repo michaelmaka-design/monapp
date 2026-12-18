@@ -86,6 +86,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .invb{margin-top:8px;border:1px dashed color-mix(in srgb,var(--brand) 55%,transparent);border-radius:12px;padding:8px 10px;display:grid;gap:6px}.invh{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}.invh span{font-weight:600}.invl{margin:0;padding-left:4px;list-style:none;display:grid;gap:2px;font-size:15px}.invbt .btn{min-height:40px;font-size:16px;width:100%}
 .homes{display:grid;gap:10px;margin-top:12px}.pwk{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:8px}.homes.two{grid-template-columns:1fr 1fr}.homes.three{grid-template-columns:1fr 1fr 1fr}.homes.three .home{padding:10px 8px}.homes.three .hh{gap:6px}.homes.three .hh svg{width:20px;height:20px;flex:none}.homes.three .hh b{white-space:nowrap;font-size:15px}@media (max-width:600px){.homes.three .hb{flex-direction:column}.homes.three .hb .btn{min-height:36px}}.homes .home{margin:0;display:grid;gap:8px;align-content:space-between}.homes .hh{display:flex;gap:10px;align-items:center;min-width:0}.homes .hh span{min-width:0}.homes .hh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.homes .hb{display:flex;gap:6px}.homes .hb .btn{flex:1;min-height:40px;font-size:16px;padding:0 8px}.homes.two .hh small{display:none}@media (min-width:700px){.homes.two .hh small{display:block}}
 #v-admin .seg{display:flex;flex-wrap:wrap}#v-admin .seg button{flex:1 1 auto;font-size:15px;padding:0 8px;min-width:0}
+.invl.pol li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--panel2)}.invl.pol li.best{outline:2px solid #16a34a}.invl.pol .btn{min-height:36px;font-size:15px;padding:0 10px;flex:0 0 auto}.invl.pol small{color:var(--mute)}
 </style></head><body>
 <div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
@@ -262,7 +263,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
     <form id="fNew" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
       <div class="seg" id="kindSeg"><button type="button" data-k="rdv" aria-pressed="true">Rendez-vous</button><button type="button" data-k="tache" aria-pressed="false">Tâche</button><button type="button" data-k="anniv" aria-pressed="false">Anniversaire</button></div>
       <input type="text" name="title" id="fTitle" placeholder="Titre : dentiste, réunion, appeler Marc…" required>
-      <div class="inl"><div><label for="fDate">Date</label><input type="date" name="date" id="fDate"><small class="meta" id="fDay" style="display:block;font-weight:600;color:var(--brand-d)"></small></div><label class="tog" id="adBox" style="flex:0 0 100%"><input type="checkbox" name="allday" id="fAllDay" style="accent-color:var(--brand)"> Toute la journée</label><div id="timeBox"><label for="fTime">Heure</label><input type="time" name="time" id="fTime"></div><div id="endBox"><label for="fEnd">Fin</label><input type="time" name="end" id="fEnd"></div></div>
+      <div class="inl" id="dateRow"><div><label for="fDate">Date</label><input type="date" name="date" id="fDate"><small class="meta" id="fDay" style="display:block;font-weight:600;color:var(--brand-d)"></small></div><label class="tog" id="adBox" style="flex:0 0 100%"><input type="checkbox" name="allday" id="fAllDay" style="accent-color:var(--brand)"> Toute la journée</label><div id="timeBox"><label for="fTime">Heure</label><input type="time" name="time" id="fTime"></div><div id="endBox"><label for="fEnd">Fin</label><input type="time" name="end" id="fEnd"></div></div>
       <div class="inl" id="remBox"><div><label for="fRem">Rappel</label><select name="rem" id="fRem"><option value="">Pas de rappel</option><option value="0">À l’heure de début</option><option value="5">5 min avant</option><option value="15">15 min avant</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="1440">La veille (même heure)</option><option value="at">À une heure précise…</option></select></div><div id="remAtBox" hidden><label for="fRemAt">Heure du rappel</label><input type="time" name="remat" id="fRemAt"></div></div>
       <div class="inl" id="recBox"><div><label for="fRec">Répétition</label><select name="rec" id="fRec"><option value="">Ne se répète pas</option><option value="day">Tous les jours</option><option value="wd">Du lundi au vendredi</option><option value="week">Toutes les semaines</option><option value="2week">Toutes les 2 semaines</option><option value="month">Tous les mois</option><option value="mlast">Tous les mois, le dernier jour</option><option value="year">Tous les ans</option></select></div><div id="untilBox" hidden><label for="fUntil">Jusqu'au (facultatif)</label><input type="date" name="until" id="fUntil"></div></div>
       <label class="tog" id="nsBox" hidden><input type="checkbox" name="noschool"> Sauf pendant les congés scolaires</label>
@@ -272,6 +273,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
       <label>Thème</label><div class="chips" id="thChips"></div>
       <div id="partBox"><label>Je participe ?</label><div class="seg" id="partSeg"><button type="button" data-p="" aria-pressed="true">Pas encore décidé</button><button type="button" data-p="oui" aria-pressed="false">Oui</button><button type="button" data-p="non" aria-pressed="false">Non</button></div></div>
       <label class="tog" id="invBox"><input type="checkbox" name="invite" id="fInv"> 👥 Réunion : inviter des personnes (elles répondent via un lien)</label>
+      <div id="pollBox" hidden><label class="tog"><input type="checkbox" id="fPoll"> 🗳️ Proposer plusieurs dates (les invités cochent celles qui leur conviennent)</label><div id="pollOpts" hidden><div id="pollL" class="bkl"></div><button type="button" class="btn" id="pollAdd" style="min-height:44px;font-size:17px">＋ Ajouter une date</button></div></div>
       <div class="sugw"><input type="text" name="place" id="fPlace" placeholder="Lieu ou adresse (facultatif)" autocomplete="off"><div id="plSug" class="sug" hidden></div></div>
       <textarea name="note" rows="2" placeholder="Remarque : à apporter, code porte, numéro…"></textarea>
       <div class="inl"><label class="tog" id="urgBox"><input type="checkbox" name="urgent"> Important</label><button class="btn hv" type="submit" id="fBtn">Ajouter</button></div>
@@ -568,7 +570,7 @@ function card(it){
   return `<article class="visit${T.cls}${it.urgent?' urg':''}${(it.status==='done'||it.date<today())?' isdone':''}${pc}"${T.st}><div class="vh"><span class="num">${esc(it.time||'—')}</span><div>
     <h3>${esc(it.title)} ${it.urgent?'<span class="tag">IMPORTANT</span>':''}</h3>
     <p class="meta">${esc(when)}${RS?'<span class="rcx"> · ↻ '+esc(REC[RS.rec]||'')+'</span>':''} ${T.pill} ${ppill}</p>
-    ${it.place?`<p class="note pl">${esc(it.place)}</p>`:''}${it.note?`<p class="note">${esc(it.note)}</p>`:''}${it.inv?invBlock(it.inv,false):''}</div>${maps&&P!=='non'?`<div class="navs">${maps}</div>`:''}</div>
+    ${it.place?`<p class="note pl">${esc(it.place)}</p>`:''}${it.note?`<p class="note">${esc(it.note)}</p>`:''}${it.poll?pollBlock(it,false):it.inv?invBlock(it.inv,false):''}</div>${maps&&P!=='non'?`<div class="navs">${maps}</div>`:''}</div>
     ${P?'':partBtns}
     <div class="minor">${P?`<button class="lnk" data-act="part" data-v="" data-id="${esc(it.id)}">Changer ma réponse</button>`:''}<button class="lnk" data-act="edit" data-id="${esc(it.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(it.id)}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${esc(it.id)}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div></article>`;
 }
@@ -766,11 +768,11 @@ function setKind(k){kind=k;document.querySelectorAll('#kindSeg button').forEach(
   $('#endBox').hidden=$('#partBox').hidden=$('#invBox').hidden=k!=='rdv';$('#timeBox').hidden=$('#recBox').hidden=$('#fPlace').hidden=$('#urgBox').hidden=$('#adBox').hidden=A;if(!A)applyAD();$('#nyBox').hidden=!A;$('#remBox').hidden=A;if(!editId){$('#fRem').value=k==='tache'?'0':'';$('#remAtBox').hidden=true}if(A)$('#untilBox').hidden=true;
   document.querySelector('label[for=fDate]').textContent=A?'Date de naissance':'Date';
   $('#fTitle').placeholder=k==='tache'?'Tâche : payer la facture, appeler Marc…':A?'Nom : Marie Dupont':'Titre : dentiste, réunion…'}
-function resetForm(){const f=$('#fNew');f.reset();editId=null;editOcc=null;$('#scopeBox').hidden=true;$('#nsBox').hidden=true;selTh='';setP('');$('#untilBox').hidden=true;$('#recHint').hidden=true;renderThemes();$('#fBtn').textContent='Ajouter';$('#fCancel').hidden=true;$('#fDate').value=today();showDay();setKind('rdv')}
+function resetForm(){const f=$('#fNew');f.reset();POLLF=[];try{pollUI()}catch(e){}editId=null;editOcc=null;$('#scopeBox').hidden=true;$('#nsBox').hidden=true;selTh='';setP('');$('#untilBox').hidden=true;$('#recHint').hidden=true;renderThemes();$('#fBtn').textContent='Ajouter';$('#fCancel').hidden=true;$('#fDate').value=today();showDay();setKind('rdv')}
 let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 function openEdit(id){const R=id&&id.includes('@')?id.split('@'):null,src=R?items[R[0]]:items[id];if(!src)return;const it=R?inst(src,R[1]):src;location.hash='#jour';const f=$('#fNew');editId=R?R[0]:id;editOcc=R?R[1]:null;setKind(it.kind);
-  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;selTh=it.theme||'';renderThemes();
+  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;$('#fPoll').checked=false;pollUI();if(it.poll)$('#invBox').hidden=true;selTh=it.theme||'';renderThemes();
   applyAD();$('#scopeBox').hidden=!editOcc;if(editOcc)setScope('one');
   $('#fBtn').textContent='Enregistrer';$('#fCancel').hidden=false;$('#newBox').open=true;$('#newBox').scrollIntoView({behavior:'smooth',block:'start'});$('#fTitle').focus()}
 
@@ -782,6 +784,7 @@ $('#partSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 $('#fCancel').addEventListener('click',()=>{resetForm();$('#newBox').open=false});
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old=editId&&items[editId];
+  if(!old&&kind==='rdv'&&f.invite.checked&&$('#fPoll').checked){pollCreate(f);return}
   const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
   if(!it.title)return;
   {const wantInv=kind==='rdv'&&f.invite.checked;if(wantInv){if(!it.inv)it.inv=invNewId()}else if(it.inv){if(!(old&&editOcc&&scope==='one'))invGone(it.inv);delete it.inv}}
@@ -820,7 +823,7 @@ function drawPeek(){const P=$('#pop');if(!peekId)return;
     <p class="pm">${esc(when)}${RS?' · ↻ '+esc(REC[RS.rec]||''):''}</p>
     ${th?`<p><span class="pill tp" style="--tc:${okC(th.color)}"><i></i>${esc(th.name)}</span>${i.urgent?' <span class="tag">IMPORTANT</span>':''}</p>`:i.urgent?'<p><span class="tag">IMPORTANT</span></p>':''}
     ${i.rem?`<p class="pm">🔔 Rappel : ${esc(remTxt(i))}</p>`:''}${i.place?`<p><b>${esc(i.place)}</b></p><div class="pa">${navBtns(i.place)}</div>`:''}
-    ${i.note?`<p style="white-space:pre-wrap">${esc(i.note)}</p>`:''}${i.inv?invBlock(i.inv,true):''}
+    ${i.note?`<p style="white-space:pre-wrap">${esc(i.note)}</p>`:''}${i.poll?pollBlock(i,true):i.inv?invBlock(i.inv,true):''}
     <div class="pa">${acts}</div>
     <div class="pb"><button class="lnk" data-act="edit" data-id="${id}">Modifier</button><button class="lnk" data-act="del" data-id="${id}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${id}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div>`;
   P.hidden=false;
@@ -1099,20 +1102,51 @@ const ANS={oui:['✅','Oui'],non:['❌','Non'],peut:['❔','Peut-être']};
 function invLatest(id){const L=INVR[id]||[],by={};L.forEach(r=>{const k=r.dev||r.id;if(!by[k]||(by[k].at||0)<(r.at||0))by[k]=r});return Object.values(by).sort((a,b)=>(a.at||0)-(b.at||0))}
 function invBlock(id,full){const L=invLatest(id),c={oui:0,non:0,peut:0};L.forEach(r=>c[r.ans]!==undefined&&c[r.ans]++);
   const sum=L.length?`✅ ${c.oui} · ❌ ${c.non} · ❔ ${c.peut}`:'Pas encore de réponse';
-  return `<div class="invb"><div class="invh"><b>👥 Réunion</b><span>${sum}</span></div>${full&&L.length?`<ul class="invl">${L.map(r=>`<li>${ANS[r.ans]?ANS[r.ans][0]:''} <b>${esc(r.name)}</b>${r.com?` – <i>${esc(r.com)}</i>`:''}</li>`).join('')}</ul>`:''}<div class="invbt"><button type="button" class="btn" data-act="invShare" data-inv="${esc(id)}">🔗 Partager le lien d’invitation</button></div></div>`}
-function invPayload(it){return{org:(window.fbPub&&window.fbPub.name)||'',title:it.title||'',date:it.date||'',time:it.time||'',end:it.end||'',place:it.place||'',rec:it.rec||'',until:it.until||''}}
+  return `<div class="invb"><div class="invh"><b>👥 Réunion</b><span>${sum}</span></div>${full&&L.length?`<ul class="invl">${L.filter(r=>r.ans).map(r=>`<li>${ANS[r.ans]?ANS[r.ans][0]:''} <b>${esc(r.name)}</b>${r.com?` – <i>${esc(r.com)}</i>`:''}</li>`).join('')}</ul>`:''}<div class="invbt"><button type="button" class="btn" data-act="invShare" data-inv="${esc(id)}">🔗 Partager le lien d’invitation</button></div></div>`}
+function invPayload(it){return{org:(window.fbPub&&window.fbPub.name)||'',title:it.title||'',date:it.date||'',time:it.time||'',end:it.end||'',place:it.place||'',rec:it.rec||'',until:it.until||'',confirmed:!!it.pollDone}}
 function invSync(){clearTimeout(invTimer);invTimer=setTimeout(()=>{const P=window.fbPub;if(!P)return;let sig={};try{sig=JSON.parse(localStorage.getItem('agenda.invsig')||'{}')}catch(e){}
   const L=Object.values(items).filter(i=>i.kind==='rdv'&&i.inv);let ch=false;
   L.forEach(it=>{const d=invPayload(it),k=JSON.stringify(d);if(sig[it.inv]!==k){P.invSet(it.inv,{...d,upd:Date.now()}).then(()=>{sig[it.inv]=k;try{localStorage.setItem('agenda.invsig',JSON.stringify(sig))}catch(e){}},e=>console.warn('inv',e))}
-    if(!invSubs[it.inv])invSubs[it.inv]=P.invResp(it.inv,R=>{INVR[it.inv]=R;invRefresh()})})},1500)}
+    if(!invSubs[it.inv])invSubs[it.inv]=P.invResp(it.inv,R=>{INVR[it.inv]=R;invRefresh()})});try{pollSync(P,sig)}catch(e){console.warn(e)}},1500)}
 let invRT=null;function invRefresh(){clearTimeout(invRT);invRT=setTimeout(()=>{try{render();drawPeek()}catch(e){}},200)}
 function invGone(id){if(window.fbPub)window.fbPub.invDel(id);if(invSubs[id]){try{invSubs[id]()}catch(e){}delete invSubs[id]}}
 {const _d2=del;del=function(id){const it=items[id];if(it&&it.inv)invGone(it.inv);return _d2(id)}}
 addEventListener('fbpub',invSync);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="invShare"]');if(!b)return;e.stopPropagation();const id=b.dataset.inv,u=INV_URL(id),src=Object.values(items).find(i=>i.inv===id),t=src?src.title:'Invitation';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="invShare"]');if(!b)return;e.stopPropagation();const id=b.dataset.inv,u=INV_URL(id),src=Object.values(items).find(i=>i.inv===id||i.poll===id),t=src?src.title:'Invitation',isPoll=!!(src&&src.poll);
   if(!window.fbPub){toast('Connecte-toi pour partager l’invitation');return}invSync();
-  const txt='Invitation : '+t+(src&&src.date?' – '+fmtDay(src.date)+(src.time?' à '+src.time:''):'')+'\nMerci de répondre ici : '+u;
+  const txt=isPoll?'Sondage : '+t+'\nCoche les dates qui te conviennent ici : '+u:'Invitation : '+t+(src&&src.date?' – '+fmtDay(src.date)+(src.time?' à '+src.time:''):'')+'\nMerci de répondre ici : '+u;
   if(navigator.share)navigator.share({title:t,text:txt}).catch(()=>{});else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Invitation copiée : colle-la dans un message'),()=>prompt('Copie ce texte :',txt))},true);
+
+/* ---------- Sondage de dates ---------- */
+let POLLF=[];
+function pollUI(){const on=kind==='rdv'&&$('#fInv').checked&&!editId,po=on&&$('#fPoll').checked;$('#pollBox').hidden=!on;$('#pollOpts').hidden=!po;$('#dateRow').hidden=po;$('#recBox').hidden=po||kind==='anniv';
+  if(po&&!POLLF.length){const d=$('#fDate').value||today(),t=$('#fTime').value||'19:00',e=$('#fEnd').value||'';POLLF=[{date:d,time:t,end:e},{date:ymd(addD(parse(d),1)),time:t,end:e}]}
+  if(po)$('#pollL').innerHTML=POLLF.map((o,i)=>`<div class="bkr"><span class="hint" style="flex:0 0 auto">${i+1}.</span><input type="date" data-pi="${i}" data-f="date" value="${o.date}" style="flex:1 1 140px" aria-label="Date ${i+1}"><span class="bkdt" style="flex:1 1 200px"><input type="time" data-pi="${i}" data-f="time" value="${o.time}" aria-label="Début"><span class="hint">à</span><input type="time" data-pi="${i}" data-f="end" value="${o.end}" aria-label="Fin"></span>${POLLF.length>2?`<button type="button" class="lnk" data-pdel="${i}" aria-label="Retirer cette date">✕</button>`:''}</div>`).join('')}
+$('#fInv').addEventListener('change',pollUI);$('#fPoll').addEventListener('change',pollUI);
+$('#kindSeg').addEventListener('click',()=>setTimeout(pollUI,0));
+$('#pollL').addEventListener('input',e=>{const t=e.target;if(t.dataset.pi===undefined)return;POLLF[+t.dataset.pi][t.dataset.f]=t.value});
+$('#pollL').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;POLLF.splice(+b.dataset.pdel,1);pollUI()});
+$('#pollAdd').addEventListener('click',()=>{const l=POLLF[POLLF.length-1]||{date:today(),time:'19:00',end:''};POLLF.push({date:ymd(addD(parse(l.date||today()),1)),time:l.time,end:l.end});pollUI()});
+function pollCreate(f){const title=f.title.value.trim();if(!title){toast('Indique un titre');return}
+  const O=POLLF.filter(o=>o.date&&o.time).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(O.length<2){toast('Propose au moins 2 dates avec une heure');return}
+  const pid=invNewId(),now=Date.now();O.forEach((o,i)=>save({id:pid+'-'+i,kind:'rdv',title,date:o.date,time:o.time,end:o.end||'',place:f.place.value.trim(),note:f.note.value.trim(),theme:selTh,part:'',status:'todo',created:now,poll:pid,pk:String(i),rem:'',rec:''}));
+  resetForm();$('#newBox').open=false;toast('Sondage créé : '+O.length+' dates réservées. Partage le lien aux invités.');setTimeout(()=>{const el=document.querySelector(`[data-act="invShare"][data-inv="${pid}"]`);if(el)el.scrollIntoView({block:'center'})},600)}
+const pollItems=pid=>Object.values(items).filter(i=>i.kind==='rdv'&&i.poll===pid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+function pollBlock(it,full){const pid=it.poll,O=pollItems(pid),L=invLatest(pid),cnt={};O.forEach(o=>cnt[o.pk]=L.filter(r=>(r.picks||[]).includes(o.pk)).length);const mx=Math.max(0,...Object.values(cnt));
+  const lab=o=>esc(fmtDay(o.date))+' · '+esc(o.time)+(o.end?'–'+esc(o.end):'');
+  const head=`<div class="invh"><b>🗳️ Sondage de date</b><span>${L.length} réponse${L.length>1?'s':''}</span></div>`;
+  const body=full?`<ul class="invl pol">${O.map(o=>{const who=L.filter(r=>(r.picks||[]).includes(o.pk)).map(r=>esc(r.name)).join(', ');return `<li class="${cnt[o.pk]===mx&&mx>0?'best':''}"><div><b>${lab(o)}</b> — ${cnt[o.pk]} ✅${cnt[o.pk]===mx&&mx>0?' ⭐':''}${who?`<br><small>${who}</small>`:''}</div><button type="button" class="btn hv" data-act="pollPick" data-poll="${esc(pid)}" data-k="${esc(o.pk)}">Choisir</button></li>`}).join('')}</ul>${L.filter(r=>r.com).map(r=>`<p class="hint" style="margin:0">💬 <b>${esc(r.name)}</b> : ${esc(r.com)}</p>`).join('')}`
+    :`<p style="margin:0">Cette date : <b>${cnt[it.pk]||0}</b> disponible${(cnt[it.pk]||0)>1?'s':''}${cnt[it.pk]===mx&&mx>0?' ⭐ la plus choisie':''} · ${O.length} dates proposées</p><p class="hint" style="margin:0">Ouvre le rendez-vous dans la vue Semaine pour choisir la date finale.</p>`;
+  return `<div class="invb">${head}${body}<div class="invbt"><button type="button" class="btn" data-act="invShare" data-inv="${esc(pid)}">🔗 Partager le sondage</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pollPick"]');if(!b)return;e.stopPropagation();
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Choisir'}},3500);return}
+  const pid=b.dataset.poll,k=b.dataset.k,O=pollItems(pid),win=O.find(o=>o.pk===k);if(!win)return;
+  O.forEach(o=>{if(o.pk!==k)del(o.id)});const w={...win,inv:pid,part:'oui',pollDone:true};delete w.poll;delete w.pk;save(w);closePeek();toast('Date confirmée : '+fmtDay(win.date)+' à '+win.time+'. Les autres dates sont retirées de l’agenda.')},true);
+function pollSync(P,sig){const G={};Object.values(items).forEach(i=>{if(i.kind==='rdv'&&i.poll)(G[i.poll]=G[i.poll]||[]).push(i)});
+  Object.entries(G).forEach(([pid,L])=>{L.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const d={org:P.name||'',title:L[0].title||'',place:L[0].place||'',poll:true,opts:L.map(o=>({k:o.pk,date:o.date,time:o.time,end:o.end||''}))},kk=JSON.stringify(d);
+    if(sig[pid]!==kk)P.invSet(pid,{...d,upd:Date.now()}).then(()=>{sig[pid]=kk;try{localStorage.setItem('agenda.invsig',JSON.stringify(sig))}catch(e){}},e=>console.warn('poll',e));
+    if(!invSubs[pid])invSubs[pid]=P.invResp(pid,R=>{INVR[pid]=R;invRefresh()})});
+  Object.keys(sig).forEach(id=>{if(!G[id]&&!Object.values(items).some(i=>i.inv===id)){P.invDel(id);delete sig[id];try{localStorage.setItem('agenda.invsig',JSON.stringify(sig))}catch(e){}}})}
 /* ---------- Dépenses (€) ---------- */
 let finWho=null;
 function renderFin(){const host=$('#finBoxes');if(!host)return;const B=CFG().finBoxes;if(!finWho||!B.find(b=>b.id===finWho))finWho=B[0]&&B[0].id;
