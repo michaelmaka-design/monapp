@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Invitation</title><meta name="theme-color" content="#e8743b"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0e1015);--panel:light-dark(#fff,#181b22);--panel2:light-dark(#f8f9fb,#1f232b);--line:light-dark(#e3e6ec,#2a2f39);--ink:light-dark(#1b2232,#eef0f4);--mute:light-dark(#667085,#9aa2b1);--brand:#e8743b;--brand-d:light-dark(#c95e28,#f08a55);--brand-soft:light-dark(#fdf0e8,#2b1d15);--r:16px}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.1}[hidden]{display:none!important}
+header{background:var(--panel);border-bottom:3px solid var(--brand);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+header .w,main{max-width:640px;margin:0 auto}header p{margin:0;color:var(--mute);font-weight:600}header h1{font-size:32px;margin-top:2px}
+main{padding:18px 16px 60px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}
+.when{font-size:20px;font-weight:700}.when::first-letter{text-transform:uppercase}.meta{color:var(--mute);margin:4px 0 0}
+.pl a{color:var(--brand-d);font-weight:600}
+h2{font-size:22px;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);min-height:50px}input:focus,textarea:focus{border-color:var(--brand);outline:none}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ans button{font:700 18px "Barlow Condensed",Barlow,sans-serif;min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.ans button[aria-pressed=true][data-a=oui]{background:#16a34a;border-color:#16a34a;color:#fff}.ans button[aria-pressed=true][data-a=non]{background:#dc2626;border-color:#dc2626;color:#fff}.ans button[aria-pressed=true][data-a=peut]{background:#d97706;border-color:#d97706;color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 21px "Barlow Condensed",sans-serif;cursor:pointer}.btn:disabled{opacity:.6}
+.cnt{display:flex;gap:14px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}li{padding:8px 10px;background:var(--panel2);border-radius:10px}li i{color:var(--mute)}
+.ok{background:light-dark(#ecfdf3,#0f2a1a);border-radius:12px;padding:10px 12px;font-weight:600;margin-top:10px}
+.err{color:#d92d20;font-weight:600;margin-top:8px}.msg{text-align:center;color:var(--mute);padding:40px 10px}.foot{text-align:center;color:var(--mute);font-size:13px}
+</style></head><body>
+<header><div class="w"><p id="org">Invitation</p><h1 id="ti">Chargement…</h1></div></header>
+<main>
+  <div id="load" class="msg">Chargement de l’invitation…</div>
+  <div id="app" hidden style="display:grid;gap:14px">
+    <div class="card"><div class="when" id="when"></div><p class="meta" id="rec"></p><p class="pl" id="pl"></p></div>
+    <form class="card" id="f" autocomplete="on">
+      <h2>Ta réponse</h2>
+      <label for="nm">Ton nom</label><input id="nm" required maxlength="60" autocomplete="name">
+      <label>Tu seras présent(e) ?</label>
+      <div class="ans" id="ans"><button type="button" data-a="oui" aria-pressed="false">✅ Oui</button><button type="button" data-a="non" aria-pressed="false">❌ Non</button><button type="button" data-a="peut" aria-pressed="false">❔ Peut-être</button></div>
+      <label for="co">Commentaire (facultatif)</label><input id="co" maxlength="300" placeholder="ex. j’arriverai 10 min en retard">
+      <button class="btn" id="go" type="submit">Envoyer ma réponse</button>
+      <div class="err" id="err" hidden></div><div class="ok" id="ok" hidden></div>
+    </form>
+    <div class="card"><h2>Réponses</h2><div class="cnt" id="cnt"></div><ul id="list"></ul></div>
+  </div>
+  <p class="foot">Invitation envoyée avec Mon APP</p>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,doc,getDoc,collection,onSnapshot,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"});
+const db=getFirestore(app),$=s=>document.querySelector(s),id=new URLSearchParams(location.search).get('i')||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const REC={day:'Tous les jours',wd:'Du lundi au vendredi',week:'Toutes les semaines','2week':'Toutes les 2 semaines',month:'Tous les mois',mlast:'Tous les mois, le dernier jour',year:'Tous les ans'};
+const A={oui:'✅ Oui',non:'❌ Non',peut:'❔ Peut-être'};
+let ans='',dev='';try{dev=localStorage.getItem('inv.dev')||'';if(!dev){dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36)).join('').slice(0,24);localStorage.setItem('inv.dev',dev)}$('#nm').value=localStorage.getItem('inv.name')||''}catch(e){dev=Math.random().toString(36).slice(2)}
+function fail(t){$('#load').textContent=t;$('#ti').textContent='Invitation';}
+async function load(){if(!id)return fail('Lien incomplet : demande à nouveau le lien à la personne qui t’invite.');
+  let d;try{const s=await getDoc(doc(db,'invites',id));if(!s.exists())return fail('Cette invitation n’existe plus (la réunion a peut-être été annulée).');d=s.data()}catch(e){return fail('Impossible de charger l’invitation. Vérifie ta connexion et réessaie.')}
+  $('#org').textContent=d.org?'Invitation de '+d.org:'Invitation';$('#ti').textContent=d.title||'Réunion';document.title='Invitation – '+(d.title||'Réunion');
+  $('#when').textContent=(d.date?parse(d.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date à préciser')+(d.time?' · '+d.time+(d.end?' – '+d.end:''):'');
+  $('#rec').textContent=d.rec?'↻ '+(REC[d.rec]||'')+(d.until?' jusqu’au '+parse(d.until).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):''):'';$('#rec').hidden=!d.rec;
+  $('#pl').innerHTML=d.place?`📍 ${esc(d.place)} · <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">Itinéraire</a>`:'';
+  $('#load').hidden=true;$('#app').hidden=false;
+  onSnapshot(collection(db,'invites',id,'resp'),sn=>{const by={};sn.docs.forEach(x=>{const r=x.data(),k=r.dev||x.id;if(!by[k]||(by[k].at||0)<(r.at||0))by[k]=r});const L=Object.values(by).sort((a,b)=>(a.at||0)-(b.at||0));
+    const c={oui:0,non:0,peut:0};L.forEach(r=>c[r.ans]!==undefined&&c[r.ans]++);$('#cnt').innerHTML=`<span>✅ ${c.oui}</span><span>❌ ${c.non}</span><span>❔ ${c.peut}</span>`;
+    $('#list').innerHTML=L.length?L.map(r=>`<li>${A[r.ans]||''} · <b>${esc(r.name)}</b>${r.com?` – <i>${esc(r.com)}</i>`:''}</li>`).join(''):'<li>Personne n’a encore répondu.</li>';
+    const me=by[dev];if(me&&!ans){setAns(me.ans);$('#ok').hidden=false;$('#ok').textContent='Ta réponse actuelle : '+A[me.ans]+'. Tu peux la changer à tout moment.'}},()=>{})}
+function setAns(a){ans=a;document.querySelectorAll('#ans button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===a)))}
+$('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAns(b.dataset.a)});
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const name=$('#nm').value.trim(),com=$('#co').value.trim();$('#err').hidden=true;
+  if(!name)return;if(!ans){$('#err').hidden=false;$('#err').textContent='Choisis Oui, Non ou Peut-être.';return}
+  const go=$('#go');go.disabled=true;go.textContent='Envoi…';
+  try{const rid=dev+'-'+Date.now().toString(36);await setDoc(doc(db,'invites',id,'resp',rid),{name,ans,com,dev,at:Date.now()});try{localStorage.setItem('inv.name',name)}catch(_){}
+    $('#ok').hidden=false;$('#ok').textContent='Merci '+name+' ! Ta réponse « '+A[ans]+' » est enregistrée. Tu peux la changer à tout moment avec ce même lien.'}
+  catch(er){$('#err').hidden=false;$('#err').textContent='Envoi impossible. Réessaie dans un instant.'}
+  go.disabled=false;go.textContent='Envoyer ma réponse'});
+load();
+</script>
+</body></html>
