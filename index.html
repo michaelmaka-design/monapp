@@ -493,7 +493,7 @@ function holidays(y){if(holCache[y])return holCache[y];const E=easter(y),o={};
   [['01-01','Nouvel An'],['05-01','Fête du Travail'],['07-21','Fête nationale'],['08-15','Assomption'],['09-27','Fête de la Fédération Wallonie-Bruxelles'],['11-01','Toussaint'],['11-11','Armistice'],['12-25','Noël']].forEach(([md,n])=>o[y+'-'+md]=n);
   o[ymd(E)]='Pâques';o[ymd(addD(E,1))]='Lundi de Pâques';o[ymd(addD(E,39))]='Ascension';o[ymd(addD(E,49))]='Pentecôte';o[ymd(addD(E,50))]='Lundi de Pentecôte';return holCache[y]=o}
 let HIDE={};try{HIDE=JSON.parse(localStorage.getItem('agenda.hideTh')||'{}')||{}}catch(e){}
-const vis=i=>!(i.kind==='rdv'&&i.part==='non'&&!SHOW.ref)&&!HIDE[(i.theme&&Object.values(items).concat(DEF).some(t=>t.kind==='theme'&&t.id===i.theme))?i.theme:'none'];
+const vis=i=>!(i.kind==='rdv'&&i.part==='non'&&!SHOW.ref)&&!HIDE[(i.theme&&((items[i.theme]&&items[i.theme].kind==='theme')||DEF.some(t=>t.id===i.theme)))?i.theme:'none'];
 let SHOW={hol:true,sch:true,bd:true,ref:false};try{Object.assign(SHOW,JSON.parse(localStorage.getItem('agenda.show')||'{}'))}catch(e){}
 function dayInfo(d){if(!MODON('feries'))return{hol:'',sch:''};return{hol:SHOW.hol?holidays(+d.slice(0,4))[d]||'':'',sch:SHOW.sch?(SCHOOL.find(([a,b])=>d>=a&&d<=b)||[])[2]||'':''}}
 const CAKE='<svg class="ck" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 16c2 1 4-1 4-1s2 2 4 0 4 0 4 0 2 2 4 1M12 11V7M12 7c-1-1-1-2.5 0-4 1 1.5 1 3 0 4z"/></svg>';
@@ -561,8 +561,7 @@ function render(){try{applyCfg()}catch(e){console.error(e)}try{renderFin()}catch
   $('#chip').textContent=going?'En cours':tod.length?tod.length+' aujourd’hui':'Journée libre';
   {const I=dayInfo(t),nx=[];for(let k=1;k<=14;k++){const d=ymd(addD(new Date(),k)),J=dayInfo(d);if(J.hol)nx.push(fmtDay(d)+' : '+J.hol)}
    $('#dayInfo').innerHTML=(I.hol?`<p class="card ibar hol">★ Jour férié : <b>${esc(I.hol)}</b></p>`:'')+(I.sch?`<p class="card ibar sch">${esc(I.sch)}</p>`:'')+(nx.length?`<p class="hint" style="margin:-4px 2px 12px">Prochain jour férié : ${esc(nx[0])}</p>`:'');{const dt=DUES.filter(([id])=>(items[id]||{}).date===t);if(dt.length)$('#dayInfo').insertAdjacentHTML('beforeend',dt.map(([,lab])=>`<a class="card ibar carb" href="#voiture">Échéance voiture aujourd’hui : <b>${esc(lab)}</b></a>`).join(''))};if(Object.values(HIDE).some(Boolean))$('#dayInfo').insertAdjacentHTML('beforeend','<p class="hint" style="margin:-4px 2px 12px">Certains thèmes sont masqués (réglage dans l’onglet Semaine).</p>')}
-  {const bt=bdOn(t),all2=Object.values(items).filter(i=>i.kind==='anniv'&&i.date),nextOf=i=>{for(let k=0;k<367;k++){const d=ymd(addD(new Date(),k));if(bdOn(d).includes(i)||(!SHOW.bd&&i.date.slice(5)===d.slice(5)))return d}return'9999'};
-   const up=all2.map(i=>({i,d:nextOf(i)})).sort((a,b)=>a.d.localeCompare(b.d));
+  {const bt=bdOn(t);
    $('#bdToday').innerHTML=(bt.length?`<h2>Anniversaires du jour<button class="lnk addbd" data-act="addBd">＋ Ajouter</button></h2>`+bt.map(b=>`<article class="card bdc">${ico(b)}<div><h3>${esc(b.title)}</h3><p class="meta">${ageTxt(b,t)?esc(ageTxt(b,t))+' aujourd’hui':'C’est son anniversaire aujourd’hui'}</p>${b.note?`<p class="note">${esc(b.note)}</p>`:''}</div><button class="lnk" data-act="edit" data-id="${esc(b.id)}">Modifier</button></article>`).join(''):`<h2>Anniversaires du jour<button class="lnk addbd" data-act="addBd">＋ Ajouter</button></h2><article class="card bdc">${CAKE}<div><p class="meta" style="font-size:16px;margin:6px 0">Pas d’anniversaire aujourd’hui.</p></div></article>`)
 }
   renderRev();
