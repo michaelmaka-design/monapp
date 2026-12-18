@@ -366,7 +366,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <h2>Paramètres</h2>
   <div class="card pc"><h3>Modules</h3><p class="hint">Active seulement ce dont tu as besoin : un module désactivé disparaît de l'appli (tes données restent gardées).</p><div id="pMods" class="pmods"></div></div>
   <div class="card pc"><h3>Ma maison</h3><p class="hint">Utilisée pour le bouton « Retour maison » et le raccourci 🏠 des trajets.</p>
-    <div style="display:grid;gap:8px"><div><label for="pHomeA">Adresse complète</label><input type="text" id="pHomeA" placeholder="Rue, numéro, code postal commune"></div><div><label for="pHomeC">Commune</label><input type="text" id="pHomeC" placeholder="ex. Saint-Nicolas"></div><button class="btn hv" type="button" id="pHomeS">Enregistrer</button></div></div>
+    <div style="display:grid;gap:8px"><div><label for="pHomeA">Adresse complète</label><input type="text" id="pHomeA" placeholder="Rue, numéro, code postal commune"></div><div><label for="pHomeC">Commune</label><input type="text" id="pHomeC" placeholder="ex. Namur"></div><button class="btn hv" type="button" id="pHomeS">Enregistrer</button></div></div>
   <div class="card pc" data-mod="voiture"><h3>Raisons des trajets</h3><div id="pRs" class="pchips"></div><form id="fRs" class="inl" autocomplete="off" style="margin-top:8px"><input type="text" id="rsNew" placeholder="Nouvelle raison"><button class="btn" type="submit">Ajouter</button></form></div>
   <div class="card pc" data-mod="euro"><h3>Encadrés de dépenses (onglet €)</h3><p class="hint">Chaque encadré a ses propres rubriques. Sous-lignes : sépare-les par des virgules.</p><div id="pFin"></div><button class="btn" type="button" id="pFinAdd" style="margin-top:8px">＋ Nouvel encadré</button></div>
   <div class="card pc"><h3>Thèmes et couleurs</h3><p class="hint">Les thèmes colorent tes rendez-vous et tâches.</p><button class="btn" type="button" id="pTh">Gérer les thèmes</button></div>
@@ -395,7 +395,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <input type="search" id="plQ" placeholder="Rechercher une adresse" autocomplete="off" style="margin-bottom:12px">
   <details class="card cf" id="plBox"><summary>＋ Ajouter une adresse</summary>
     <form id="fAddr" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
-      <input type="text" id="plN" placeholder="Nom : maison, PMG, école de Ryan…" required>
+      <input type="text" id="plN" placeholder="Nom : maison, travail, école…" required>
       <input type="text" id="plA" placeholder="Adresse : rue, numéro, code postal, commune" required>
       <label for="plT">Thème</label><select id="plT"></select>
       <input type="text" id="plNo" placeholder="Remarque (code porte, parking…)">
@@ -452,7 +452,7 @@ const KEY='agenda.items.v1';
 let drag=null,justDragged=0;let dSel=null,dMode='d';try{const wm=localStorage.getItem('agenda.wmode');if(wm==='d'||wm==='3'){dSel=today();dMode=wm}}catch(x){}
 let items={},db=null,kind='rdv',editId=null,wOff=0,selTh='',selP='';
 function setP(v){selP=v;document.querySelectorAll('#partSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v))}
-const DEF=[['ambu','Ambu','#fde68a'],['pmg','PMG de garde','#fca5a5'],['bad','Badminton','#93c5fd'],['herba','Herbalife','#86efac'],['perso','Perso','#c4b5fd']].map(([id,name,color],i)=>({id:'th-'+id,kind:'theme',name,color,order:i}));
+const DEF=[['travail','Travail','#fca5a5'],['perso','Perso','#c4b5fd'],['famille','Famille','#86efac'],['sport','Sport','#93c5fd']].map(([id,name,color],i)=>({id:'th-'+id,kind:'theme',name,color,order:i}));
 const okC=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#98a2b3';
 const themes=()=>{const t=Object.values(items).filter(i=>i.kind==='theme');return (t.length?t:DEF).slice().sort((a,b)=>(a.order||0)-(b.order||0))};
 const thOf=it=>it&&it.theme?themes().find(t=>t.id===it.theme):null;
@@ -824,7 +824,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 });
 
 /* ---------- Voiture ---------- */
-const REASONS_DEF=['PMG','Ambu','Badminton','Herbalife','Perso','Courses','École'];let REASONS=REASONS_DEF.slice();
+const REASONS_DEF=['Travail','Perso','Courses','Loisirs'];let REASONS=REASONS_DEF.slice();
 let tripReason='',tripOpen=false,tripTA='';
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='trTA')tripTA=e.target.value});
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -854,10 +854,10 @@ function renderCar(){renderDues();
     if(cur&&tripOpen&&!tripReason&&cur.reason&&REASONS.includes(cur.reason))tripReason=cur.reason;
     const chips=REASONS.map(r=>`<button type="button" data-rs="${esc(r)}" aria-pressed="${tripReason===r}" style="--tc:${rsCol(r)}"><i></i>${esc(r)}</button>`).join('');
     if(cur){tc.className='card trip on';tc.innerHTML=`<h3>En route</h3><p class="meta" style="font-size:16px;margin:0">Départ ${cur.c0?'de <b>'+esc(cur.c0)+'</b> ':''}${esc(fmtDay(cur.d0))} à ${esc(cur.t0)} · ${esc(fmtKm(cur.km0))}${cur.reason?' · <b>'+esc(cur.reason)+'</b>':''}</p>
-      ${tripOpen?`${dl}<label for="trC">Commune d'arrivée</label><input type="text" id="trC" list="trCom" placeholder="ex. Neupré" autocomplete="off"><div class="cqk">${['🏠 Maison|'+HOMEC(),...communes().filter(c=>c!==HOMEC()&&c!==cur.c0).slice(0,4).map(c=>c+'|'+c)].map(x=>{const[l,v]=x.split('|');return `<button type="button" data-act="trCq" data-v="${esc(v)}">${esc(l)}</button>`}).join('')}</div><div class="inl"><div><label for="trD">Date d'arrivée</label><input type="date" id="trD" value="${today()}"></div><div><label for="trTA">Heure d'arrivée</label><input type="time" id="trTA" value="${tripTA||nowHM()}"></div></div><div><label for="trK">Compteur à l'arrivée (km)</label><input type="number" id="trK" inputmode="numeric" placeholder="${esc(cur.km0||'')}"></div>
+      ${tripOpen?`${dl}<label for="trC">Commune d'arrivée</label><input type="text" id="trC" list="trCom" placeholder="ex. Liège" autocomplete="off"><div class="cqk">${[...(HOMEC()?['🏠 Maison|'+HOMEC()]:[]),...communes().filter(c=>c!==HOMEC()&&c!==cur.c0).slice(0,4).map(c=>c+'|'+c)].map(x=>{const[l,v]=x.split('|');return `<button type="button" data-act="trCq" data-v="${esc(v)}">${esc(l)}</button>`}).join('')}</div><div class="inl"><div><label for="trD">Date d'arrivée</label><input type="date" id="trD" value="${today()}"></div><div><label for="trTA">Heure d'arrivée</label><input type="time" id="trTA" value="${tripTA||nowHM()}"></div></div><div><label for="trK">Compteur à l'arrivée (km)</label><input type="number" id="trK" inputmode="numeric" placeholder="${esc(cur.km0||'')}"></div>
       <label>Raison <small style="font-weight:400;color:var(--mute)">(reprise du départ)</small></label><div class="chips2" id="trChips">${chips}</div>
       <button class="btn step place" data-act="tripArr">Valider l'arrivée</button><button class="lnk" data-act="tripCancel">Annuler</button>`:`<button class="btn step place" data-act="tripOpen">Arrivée</button>`}`}
-    else{tc.className='card trip';tc.innerHTML=tripOpen?`<h3>Départ</h3>${dl}<label for="trC">Commune de départ</label><input type="text" id="trC" list="trCom" value="${esc(lastCommune())}" placeholder="ex. Seraing" autocomplete="off"><div class="cqk"><button type="button" data-act="trCq" data-v="${esc(HOMEC())}">🏠 Maison</button></div><div class="inl"><div><label for="trD">Date</label><input type="date" id="trD" value="${today()}"></div><div><label for="trT">Heure de départ</label><input type="time" id="trT" value="${nowHM()}"></div><div><label for="trK">Compteur au départ (km)</label><input type="number" id="trK" inputmode="numeric" value="${esc(lastKm())}"></div></div>
+    else{tc.className='card trip';tc.innerHTML=tripOpen?`<h3>Départ</h3>${dl}<label for="trC">Commune de départ</label><input type="text" id="trC" list="trCom" value="${esc(lastCommune())}" placeholder="ex. Liège" autocomplete="off"><div class="cqk">${HOMEC()?`<button type="button" data-act="trCq" data-v="${esc(HOMEC())}">🏠 Maison</button>`:''}</div><div class="inl"><div><label for="trD">Date</label><input type="date" id="trD" value="${today()}"></div><div><label for="trT">Heure de départ</label><input type="time" id="trT" value="${nowHM()}"></div><div><label for="trK">Compteur au départ (km)</label><input type="number" id="trK" inputmode="numeric" value="${esc(lastKm())}"></div></div>
       <label>Raison</label><div class="chips2" id="trChips">${chips}</div><input type="text" id="trR" placeholder="ou autre raison" value="${esc(REASONS.includes(tripReason)?'':tripReason)}">
       <button class="btn step route" data-act="tripGo">Valider le départ</button><button class="lnk" data-act="tripCancel">Annuler</button>`:`<button class="btn step route" data-act="tripOpen" style="margin-top:0">Départ</button><p class="hint" style="text-align:center">Note l'heure, le compteur et la raison du trajet.</p>`}
     if(tripOpen)Object.entries(keep).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&v!=='')el.value=v});
@@ -916,9 +916,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* ---------- Paramètres ---------- */
 const MODS=[['taches','Tâches','✅'],['euro','Dépenses (€)','💶'],['voiture','Voiture','🚗'],['adresses','Adresses','📍'],['anniv','Anniversaires','🎂'],['feries','Jours fériés et congés scolaires (Belgique)','🗓️']];
 const MODVIEW={taches:'taches',euro:'euro',voiture:'voiture',adresses:'adresses'};
-const HOME_DEF={address:'Rue Chantraine 162/12, 4420 Saint-Nicolas',commune:'Saint-Nicolas'};
+const HOME_DEF={address:'',commune:''};
 function migrateFin(){const L=Object.values(items).filter(i=>i.kind==='fin'&&i.group==='mb').sort((a,b)=>(a.order||0)-(b.order||0)).map(g=>({label:g.label,subs:(g.subs||[]).map(x=>typeof x==='string'?x:x.label)}));
-  if(!L.length)return[];return[['mb','Michael Badminton'],['rb','Ryan Badminton'],['yb','Yannick Badminton']].map(([id,title])=>({id,title,rubrics:JSON.parse(JSON.stringify(L))}))}
+  if(!L.length)return[];return[['mb','Encadré 1'],['rb','Encadré 2'],['yb','Encadré 3']].map(([id,title])=>({id,title,rubrics:JSON.parse(JSON.stringify(L))}))}
 function CFG(){const c=items.settings||{};const mods={};MODS.forEach(([k])=>mods[k]=true);Object.assign(mods,c.mods||{});
   return{mods,home:Object.assign({},HOME_DEF,c.home||{}),reasons:(c.reasons&&c.reasons.length?c.reasons:REASONS_DEF).slice(),finBoxes:c.finBoxes?JSON.parse(JSON.stringify(c.finBoxes)):migrateFin()}}
 function saveCfg(patch){const c=CFG();save({id:'settings',kind:'settings',mods:c.mods,home:c.home,reasons:c.reasons,finBoxes:c.finBoxes,...patch})}
