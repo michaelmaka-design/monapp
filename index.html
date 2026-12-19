@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mon APP</title>
+<title>MakAgenda</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e8743b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mon APP">
+<meta name="apple-mobile-web-app-title" content="MakAgenda">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <script>
@@ -106,8 +106,9 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .tmr{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.tmh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmh i{width:14px;height:14px;border-radius:50%;flex:none}.tmh small{color:var(--mute);margin-left:auto}.tmb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tmb .btn{min-height:42px;font-size:16px}.tmj{border:2px solid var(--brand)}
 .fpr{display:flex;align-items:center;gap:4px}.fpr .fro{flex:1}.fexp{flex:none;display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--mute);cursor:pointer;padding:6px;border-radius:8px}.fexp:hover{background:var(--panel2)}.fexp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.fexp[aria-expanded=false] svg{transform:rotate(-90deg)}.fexp em{font-style:normal;font-size:11px}.fsub{margin:0 0 6px 14px;padding-left:10px;border-left:2px solid var(--line)}.fsub.off{opacity:.45}
 .gr{display:flex;align-items:center;gap:8px;min-height:30px}.gr i{width:12px;height:12px;border-radius:3px;flex:none}.gr small{margin-left:auto;color:var(--mute)}.gsel{flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.gsel label{display:flex;align-items:center;gap:8px;flex:1 1 200px;color:var(--ink);font-size:16px}.gsel label input{width:22px;height:22px;min-height:0;flex:none}.gsel select{flex:1 1 160px;min-height:40px;padding:6px 10px;font-size:15px}
+.top .row h1{white-space:nowrap;font-size:clamp(21px,6.2vw,34px)}.top .row>div:first-child{min-width:0}
 </style></head><body>
-<div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>Mon APP</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
+<div id="fbLogin" class="fbl" hidden><div class="fblc"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px"><h1>MakAgenda</h1><p>Connecte-toi avec ton compte Google pour retrouver ton agenda sur tous tes appareils.</p><button class="btn hv" type="button" onclick="fbLogin()">Se connecter avec Google</button><p class="hint" id="fbMsg"></p></div></div>
 
 
 <style>
@@ -120,7 +121,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .chev{height:3px;background:linear-gradient(90deg,var(--brand),#f3a36f)}
 </style>
 <div id="offB" class="offb" hidden></div>
-<header class="top"><div class="row"><div><h1>Mon APP</h1><small id="today"></small></div><span style="display:flex;gap:8px;align-items:center;flex:none"><a class="thb" id="pBtn" href="#parametres" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><button class="thb" id="thBtn" aria-label="Mode sombre" title="Mode sombre"></button><span class="chip" id="chip">…</span></span></div></header>
+<header class="top"><div class="row"><div><h1>MakAgenda</h1><small id="today"></small></div><span style="display:flex;gap:8px;align-items:center;flex:none"><a class="thb" id="pBtn" href="#parametres" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><button class="thb" id="thBtn" aria-label="Mode sombre" title="Mode sombre"></button><span class="chip" id="chip">…</span></span></div></header>
 <div class="chev" aria-hidden="true"></div>
 
 <style>
@@ -1224,7 +1225,7 @@ async function renderJoin(){const h=$('#tmJoin'),code=localStorage.getItem('agen
 $('#fTm').addEventListener('submit',async e=>{e.preventDefault();const P=window.fbPub,n=$('#tmName').value.trim(),c=okC($('#tmColor').value);if(!n)return;if(!P){toast('Connecte-toi pour créer une équipe');return}
   const B=e.target.querySelector('button');B.disabled=true;try{const r=await P.teamCreate(n,c);save({id:'team-'+r.tid,kind:'team',tid:r.tid,name:n,color:c,created:Date.now()});$('#tmName').value='';toast('Équipe créée : invite tes membres avec le lien');setTimeout(()=>{teamWatch();renderTeams()},300)}catch(er){toast('Création impossible : '+(er.code||er))}B.disabled=false});
 $('#pTeam').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const P=window.fbPub;if(!P)return;
-  if(b.dataset.tminv){const T=TEAMS[b.dataset.tminv]||{},u=TM_URL(T.code),txt='Rejoins l’agenda d’équipe « '+(T.name||'')+' » sur Mon APP : '+u;if(navigator.share)navigator.share({title:T.name,text:txt}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Lien d’invitation copié'),()=>prompt('Copie ce lien :',u));return}
+  if(b.dataset.tminv){const T=TEAMS[b.dataset.tminv]||{},u=TM_URL(T.code),txt='Rejoins l’agenda d’équipe « '+(T.name||'')+' » sur MakAgenda : '+u;if(navigator.share)navigator.share({title:T.name,text:txt}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Lien d’invitation copié'),()=>prompt('Copie ce lien :',u));return}
   if(b.dataset.tmjoin){b.disabled=true;const tid=b.dataset.tmjoin,code=localStorage.getItem('agenda.joinCode');try{await P.teamJoin(tid,code);save({id:'team-'+tid,kind:'team',tid,name:b.dataset.name,color:'#0ea5e9',created:Date.now()});localStorage.removeItem('agenda.joinCode');$('#tmJoin').innerHTML='';toast('Bienvenue dans « '+b.dataset.name+' » !');setTimeout(()=>{teamWatch();renderTeams()},300)}catch(er){b.disabled=false;toast('Impossible de rejoindre : '+(er.code||er))}return}
   if(b.dataset.tmjx!==undefined){localStorage.removeItem('agenda.joinCode');$('#tmJoin').innerHTML='';return}
   if(b.dataset.tmforget){del('team-'+b.dataset.tmforget);return}
@@ -1308,7 +1309,7 @@ setInterval(render,60000);{let rt;addEventListener('resize',()=>{clearTimeout(rt
 {const parseBk=t=>{let d=JSON.parse(t);if(d&&!Array.isArray(d))d=d.items?Object.values(d.items):Object.values(d);return d.filter(x=>x&&x.id)};
  $('#fbImp').addEventListener('click',async()=>{try{let txt=$('#fbPaste').value.trim();const f=$('#fbFile').files[0];if(f)txt=await f.text();if(!txt){toast('Choisis un fichier ou colle la sauvegarde');return}
    const arr=parseBk(txt);if(!window.fbApi){toast('Connecte-toi d’abord');return}toast('Import de '+arr.length+' éléments…');const n=await window.fbApi.importAll(arr);toast(n+' éléments importés');$('#fbPaste').value='';$('#fbFile').value=''}catch(e){console.error(e);toast('Erreur : '+(e&&(e.code||e.message)||e))}});
- $('#fbExp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(Object.values(items))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='monapp-sauvegarde-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});}
+ $('#fbExp').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(Object.values(items))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='makagenda-sauvegarde-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});}
 (async()=>{
   const timer=setTimeout(()=>{},1);
   try{

@@ -1,6 +1,6 @@
 {
-  "name": "Mon APP",
-  "short_name": "Mon APP",
+  "name": "MakAgenda",
+  "short_name": "MakAgenda",
   "start_url": "./#jour",
   "scope": "./",
   "display": "standalone",
