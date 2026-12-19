@@ -393,7 +393,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <h2>Entretien</h2>
   <details class="card cf"><summary>＋ Encoder un entretien</summary>
     <form id="fMaint" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
-      <div class="inl"><div><label for="mtT">Type</label><select id="mtT"><option>Vidange / entretien</option><option>Pneus</option><option>Freins</option><option>Contrôle technique</option><option>Assurance</option><option>Taxe de circulation</option><option>Réparation</option><option>Lavage</option><option>Autre</option></select></div><div><label for="mtD">Date</label><input type="date" id="mtD" required></div></div>
+      <div class="inl"><div><label for="mtT">Type</label><select id="mtT"><option>Vidange / entretien</option><option>Pneus</option><option>Freins</option><option>Contrôle technique</option><option>Assurance</option><option>Taxe de circulation</option><option>Extincteur</option><option>Réparation</option><option>Lavage</option><option>Autre</option></select></div><div><label for="mtD">Date</label><input type="date" id="mtD" required></div></div>
       <div class="inl"><div><label for="mtK">Compteur (km)</label><input type="number" id="mtK" inputmode="numeric"></div><div><label for="mtA">Montant (€)</label><input type="number" id="mtA" step="0.01" min="0" inputmode="decimal"></div></div>
       <input type="text" id="mtN" placeholder="Remarque : garage, pièces, n° de facture…">
       <label>Prochaine échéance (facultatif)</label>
@@ -937,7 +937,7 @@ function lastKm(){let m=0;carAll('trip').forEach(t=>{m=Math.max(m,+t.km0||0,+t.k
 function rsCol(n){const ts=themes(),l=(n||'').toLowerCase();const t=ts.find(x=>{const xn=x.name.toLowerCase();return xn.startsWith(l)||l.startsWith(xn.split(' ')[0])});return t?okC(t.color):'#cbd5e1'}
 function communes(){const S=new Set();carAll('trip').forEach(t=>{if(t.c0)S.add(t.c0);if(t.c1)S.add(t.c1)});return[...S].sort((a,b)=>a.localeCompare(b))}
 function lastCommune(){const t=carAll('trip').filter(t=>t.d1&&t.c1).sort((a,b)=>(b.d1+b.t1).localeCompare(a.d1+a.t1))[0];return t?t.c1:''}
-const DUES=[['due-ct','Contrôle technique (autosécurité)'],['due-ass','Assurance'],['due-tax','Taxe de circulation']];
+const DUES=[['due-ct','Contrôle technique (autosécurité)'],['due-ass','Assurance'],['due-tax','Taxe de circulation'],['due-ext','Extincteur (contrôle / remplacement)']];
 const daysTo=d=>Math.round((parse(d)-parse(today()))/864e5);
 function renderDues(){const box=$('#dues');if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   box.innerHTML=DUES.map(([id,lab])=>{const d=items[id]||{},n=d.date?daysTo(d.date):null,c=n==null?'':n<0?'over':n<=30?'soon':'ok',t=n==null?'à encoder':n<0?'dépassée de '+(-n)+' j':n===0?'aujourd’hui':n<=60?'dans '+n+' j':'dans '+Math.round(n/30)+' mois';
