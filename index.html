@@ -117,6 +117,9 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .srh{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.srh svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;flex:none}.srh input{flex:1;border:0;background:none;font-size:18px;min-height:44px;padding:0;outline:none;color:var(--ink)}
 #sR{overflow:auto;padding:6px 10px 12px}#sR h4{margin:10px 4px 4px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.sri{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;width:100%;padding:8px 6px;border-radius:10px}.sri:hover,.sri:focus-visible{background:var(--panel2)}.sri i{width:10px;height:10px;border-radius:3px;margin-top:6px;flex:none}.sri span{display:grid;min-width:0}.sri small{color:var(--mute);font-size:13px}.sri small::first-letter{text-transform:uppercase}
 @media (max-width:600px){#v-semaine .plnav{flex-wrap:wrap!important;justify-content:center;row-gap:6px}#v-semaine .plnav .wmod{order:5}}
+.vrow{display:flex;gap:8px;align-items:stretch}.vrow input{flex:1;min-width:0}.vmic{flex:none;width:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--brand-d);cursor:pointer;display:grid;place-items:center}.vmic svg,.vqk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.vmic.on{background:#dc2626;color:#fff;border-color:#dc2626;animation:vp 1s infinite}@keyframes vp{50%{box-shadow:0 0 0 8px rgba(220,38,38,.2)}}.vlive{background:var(--brand-soft);border-radius:12px;padding:8px 12px;font-size:15px}.vlive small{color:var(--mute)}
+.vqk{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--brand-d);font:700 14px inherit;min-width:74px;padding:8px}.vqk span{font-size:13px}
+.qrow:has(#newBox[open]) #vQuick{display:none}
 </style></head><body>
 <div id="srch" hidden role="dialog" aria-label="Recherche"><div class="srb"><div class="srh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sQ" placeholder="Rechercher : dentiste, Pierre, Neupré…" autocomplete="off" enterkeyhint="search"><button type="button" class="lnk" id="sX">Fermer</button></div><div id="sR"></div></div></div>
 
@@ -291,10 +294,10 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
 <section id="v-jour">
   <div class="stats" id="stats" hidden></div>
   <div class="homes" id="homes"><div class="card home" id="homeCard"></div><div class="card home" id="workCard" hidden></div><div class="card home" id="work2Card" hidden></div></div>
-  <div class="qrow"><details class="card newbox" id="newBox"><summary>＋ Nouveau rendez-vous ou tâche</summary>
+  <div class="qrow"><button type="button" class="card vqk" id="vQuick" aria-label="Dicter un rendez-vous"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button><details class="card newbox" id="newBox"><summary>＋ Nouveau rendez-vous ou tâche</summary>
     <form id="fNew" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
       <div class="seg" id="kindSeg"><button type="button" data-k="rdv" aria-pressed="true">Rendez-vous</button><button type="button" data-k="tache" aria-pressed="false">Tâche</button><button type="button" data-k="anniv" aria-pressed="false">Anniversaire</button></div>
-      <input type="text" name="title" id="fTitle" placeholder="Titre : dentiste, réunion, appeler Marc…" required>
+      <div class="vrow"><input type="text" name="title" id="fTitle" placeholder="Titre : dentiste, réunion, appeler Marc…" required><button type="button" class="vmic" id="vMic" aria-label="Dicter le rendez-vous" title="Dicter le rendez-vous"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="vLive" class="vlive" hidden></div>
       <div id="calBox" hidden><label for="fCal">Dans quel agenda ?</label><select id="fCal"><option value="">👤 Mon agenda personnel</option></select></div>
       <div class="inl" id="dateRow"><div><label for="fDate">Date</label><input type="date" name="date" id="fDate"><small class="meta" id="fDay" style="display:block;font-weight:600;color:var(--brand-d)"></small></div><label class="tog" id="adBox" style="flex:0 0 100%"><input type="checkbox" name="allday" id="fAllDay" style="accent-color:var(--brand)"> Toute la journée</label><div id="timeBox"><label for="fTime">Heure</label><input type="time" name="time" id="fTime"></div><div id="endBox"><label for="fEnd">Fin</label><input type="time" name="end" id="fEnd"></div></div>
       <div class="inl" id="remBox"><div><label for="fRem">Rappel</label><select name="rem" id="fRem"><option value="">Pas de rappel</option><option value="0">À l’heure de début</option><option value="5">5 min avant</option><option value="15">15 min avant</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="1440">La veille (même heure)</option><option value="at">À une heure précise…</option></select></div><div id="remAtBox" hidden><label for="fRemAt">Heure du rappel</label><input type="time" name="remat" id="fRemAt"></div></div>
@@ -814,7 +817,7 @@ function setKind(k){kind=k;document.querySelectorAll('#kindSeg button').forEach(
   $('#endBox').hidden=$('#partBox').hidden=$('#invBox').hidden=k!=='rdv';try{calUI()}catch(e){}$('#timeBox').hidden=$('#recBox').hidden=$('#fPlace').hidden=$('#urgBox').hidden=$('#adBox').hidden=A;if(!A)applyAD();$('#nyBox').hidden=!A;$('#remBox').hidden=A;if(!editId){$('#fRem').value=k==='tache'?'0':'';$('#remAtBox').hidden=true}if(A)$('#untilBox').hidden=true;
   document.querySelector('label[for=fDate]').textContent=A?'Date de naissance':'Date';
   $('#fTitle').placeholder=k==='tache'?'Tâche : payer la facture, appeler Marc…':A?'Nom : Marie Dupont':'Titre : dentiste, réunion…'}
-function resetForm(){const f=$('#fNew');f.reset();POLLF=[];try{pollUI()}catch(e){}editId=null;editOcc=null;$('#scopeBox').hidden=true;$('#nsBox').hidden=true;selTh='';setP('');$('#untilBox').hidden=true;$('#recHint').hidden=true;renderThemes();$('#fBtn').textContent='Ajouter';$('#fCancel').hidden=true;$('#fDate').value=today();showDay();setKind('rdv')}
+function resetForm(){const f=$('#fNew');f.reset();try{$('#vLive').hidden=true}catch(e){}POLLF=[];try{pollUI()}catch(e){}editId=null;editOcc=null;$('#scopeBox').hidden=true;$('#nsBox').hidden=true;selTh='';setP('');$('#untilBox').hidden=true;$('#recHint').hidden=true;renderThemes();$('#fBtn').textContent='Ajouter';$('#fCancel').hidden=true;$('#fDate').value=today();showDay();setKind('rdv')}
 let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 function openEdit(id){const R=id&&id.includes('@')?id.split('@'):null,src=R?items[R[0]]:items[id];if(!src)return;const it=R?inst(src,R[1]):src;location.hash='#jour';const f=$('#fNew');editId=R?R[0]:id;editOcc=R?R[1]:null;setKind(it.kind);
@@ -1321,6 +1324,64 @@ $('#sBtn').addEventListener('click',openSearch);$('#sX').addEventListener('click
 $('#srch').addEventListener('click',e=>{if(e.target.id==='srch')return closeSearch();const b=e.target.closest('[data-sd]');if(!b)return;closeSearch();const d=b.dataset.sd;if(location.hash!=='#semaine')location.hash='#semaine';setTimeout(()=>setDay(d,'d'),50)});
 $('#sQ').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(runSearch,150)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
+
+/* ---------- Ajout par la voix ---------- */
+function parseVoice(raw,now){now=now||new Date();
+  const pad=n=>String(n).padStart(2,'0'),ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,'dix-sept':17,'dix-huit':18,'dix-neuf':19,vingt:20,'vingt et un':21,'vingt-et-un':21,'vingt-deux':22,'vingt-trois':23,trente:30,'trente et un':31,premier:1,'1er':1};
+  const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  let t=' '+String(raw||'').trim().replace(/[.,!?]+$/,'').replace(/\s+/g,' ')+' ';
+  // words to digits for hours/days
+  Object.keys(NUM).sort((a,b)=>b.length-a.length).forEach(w=>{t=t.replace(new RegExp('(\\s)'+w+'(?=\\s+(heures?|h\\b|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))','gi'),'$1'+NUM[w])});
+  let out={kind:'rdv',title:'',date:'',time:'',end:'',place:''};
+  const cut=re=>{const m=t.match(re);if(m){t=t.replace(m[0],' ');return m}return null};
+  // task
+  let m=cut(/^\s*(rappelle[- ]moi de|rappelle[- ]moi d'|pense à|penser à|tâche|tache|à faire)\s*:?\s*/i);if(m)out.kind='tache';
+  // time ranges
+  const hh=(h,mi,ap)=>{h=+h;mi=+(mi||0);if(ap&&/après|soir/i.test(ap)&&h<12)h+=12;return pad(h)+':'+pad(mi)};
+  const H='(\\d{1,2})\\s*(?:heures?|h)\\s*(\\d{2})?',AP='(?:\\s+(du matin|de l\'après-midi|de l’après-midi|du soir))?';
+  m=cut(new RegExp('\\s(?:de|entre)\\s+'+H+AP+'\\s+(?:à|et|jusqu\'à)\\s+'+H+AP,'i'));
+  if(m){out.time=hh(m[1],m[2],m[3]);out.end=hh(m[4],m[5],m[6]||m[3])}
+  else{m=cut(new RegExp('\\s(?:à|vers|dès)?\\s*'+H+AP+'(?=\\s)','i'));if(m)out.time=hh(m[1],m[2],m[3]);
+    else{m=cut(/\s(?:à\s+)?midi(?:\s+et\s+demie?)?(?=\s)/i);if(m)out.time=/demi/.test(m[0])?'12:30':'12:00';else{m=cut(/\s(?:à\s+)?minuit(?=\s)/i);if(m)out.time='00:00'}}
+    m=cut(new RegExp('\\s(?:pendant|durée)\\s+(\\d{1,2})\\s*(h|heures?|min(?:utes)?)','i'));if(m&&out.time){const[a,b]=out.time.split(':').map(Number);const add=/^h/i.test(m[2])?+m[1]*60:+m[1];const e=a*60+b+add;out.end=pad(Math.floor(e/60)%24)+':'+pad(e%60)}}
+  // dates
+  const base=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+  const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+  if(cut(/\s(?:après-demain|après demain)(?=\s)/i))out.date=ymdL(addD(base,2));
+  else if(cut(/\sdemain(?=\s)/i))out.date=ymdL(addD(base,1));
+  else if(cut(/\s(?:aujourd'hui|aujourd’hui|ce soir|ce matin|cet après-midi)(?=\s)/i))out.date=ymdL(base);
+  if(!out.date){m=cut(new RegExp('\\s(?:le\\s+)?(\\d{1,2}|1er)\\s+('+MOIS.join('|')+')(?:\\s+(\\d{4}))?(?=\\s)','i'));
+    if(m){const d=parseInt(m[1]),mo=MOIS.indexOf(m[2].toLowerCase());let y=m[3]?+m[3]:base.getFullYear();let dt=new Date(y,mo,d,12);if(!m[3]&&dt<base)dt=new Date(y+1,mo,d,12);out.date=ymdL(dt)}}
+  if(!out.date){m=cut(/\s(?:le\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/);if(m){let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):base.getFullYear();let dt=new Date(y,+m[2]-1,+m[1],12);if(!m[3]&&dt<base)dt=new Date(y+1,+m[2]-1,+m[1],12);out.date=ymdL(dt)}}
+  if(!out.date){m=cut(new RegExp('\\s(?:ce\\s+|le\\s+)?('+JOURS.join('|')+')(\\s+prochain)?(?:\\s+matin|\\s+soir|\\s+après-midi)?(?=\\s)','i'));
+    if(m){const w=JOURS.indexOf(m[1].toLowerCase());let k=(w-base.getDay()+7)%7;if(k===0)k=7;if(m[2]&&k<7)k+=0;out.date=ymdL(addD(base,k))}}
+  if(!out.date){m=cut(/\s(?:le\s+)(\d{1,2}|1er)(?=\s)/i);if(m){const d=parseInt(m[1]);let dt=new Date(base.getFullYear(),base.getMonth(),d,12);if(dt<base)dt=new Date(base.getFullYear(),base.getMonth()+1,d,12);out.date=ymdL(dt)}}
+  // place: last " au|à la|à l'|aux|à|chez X" segment
+  m=t.match(/\s(au|aux|à la|à l'|à l’|à|chez|dans)\s+([^]+?)\s*$/i);
+  if(m&&m[2].trim().split(' ').length<=6&&!/^chez$/i.test(m[1])){out.place=m[2].trim();t=t.slice(0,m.index)+' '}
+  out.title=t.replace(/\s+/g,' ').trim().replace(/^(de|d'|un|une|le|la)\s+(?=\S)/i,s=>/^(un|une)\s/i.test(s)?'':s);
+  if(out.title_extra){out.title=(out.title+' '+out.title_extra).trim();delete out.title_extra}
+  out.title=out.title.replace(/^(rendez-vous|rdv)\s+(avec\s+)?/i,m=>m).trim();
+  if(out.title)out.title=out.title.charAt(0).toUpperCase()+out.title.slice(1);
+  return out}
+
+
+let vRec=null;
+function vFill(txt){const r=parseVoice(txt),f=$('#fNew');if(!editId&&kind!==r.kind&&(r.kind==='tache'||r.kind==='rdv'))setKind(r.kind);
+  if(r.title)f.title.value=r.title;if(r.date){$('#fDate').value=r.date;['input','change'].forEach(ev=>$('#fDate').dispatchEvent(new Event(ev,{bubbles:true})))}if(r.time){if($('#fAllDay').checked){$('#fAllDay').checked=false;applyAD()}$('#fTime').value=r.time}if(r.end)$('#fEnd').value=r.end;
+  if(r.place){const n=r.place.toLowerCase(),pl=Object.values(items).find(i=>i.kind==='place'&&((i.name||'').toLowerCase()===n||(i.name||'').toLowerCase().includes(n)));f.place.value=pl?pl.address:r.place}
+  return r}
+function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('La dictée n’est pas disponible sur ce navigateur (utilise Chrome)');return}
+  if(vRec){try{vRec.stop()}catch(e){}return}$('#newBox').open=true;const L=$('#vLive');L.hidden=false;L.innerHTML='🎤 <b>Je t’écoute…</b> ex. « réunion jeudi 19 h au PMG »';$('#vMic').classList.add('on');
+  const r=new SR();vRec=r;r.lang='fr-BE';r.interimResults=true;r.maxAlternatives=1;let fin='';
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}L.innerHTML='🎤 '+esc((fin+it).trim()||'…')};
+  r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Autorise le micro pour MakAgenda dans le navigateur':e.error==='no-speech'?'Je n’ai rien entendu, réessaie':'Dictée interrompue')};
+  r.onend=()=>{vRec=null;$('#vMic').classList.remove('on');const t=fin.trim();if(!t){L.hidden=true;return}const R=vFill(t);
+    L.innerHTML=`✅ « ${esc(t)} »<br><small>${R.date?esc(fmtDay(R.date)):'Date à choisir'}${R.time?' · '+R.time+(R.end?'–'+R.end:''):''}${R.place?' · 📍 '+esc($('#fNew').place.value):''} — vérifie puis appuie sur Ajouter.</small>`;setTimeout(()=>{$('#fTitle').scrollIntoView({block:'center',behavior:'smooth'})},50)};
+  try{r.start()}catch(e){vRec=null;toast('Impossible de démarrer le micro')}}
+$('#vMic').addEventListener('click',vStart);$('#vQuick').addEventListener('click',()=>{if(location.hash!=='#jour'&&location.hash!=='')location.hash='#jour';setTimeout(vStart,60)});
 /* ---------- Dépenses (€) ---------- */
 let finWho=null;
 function renderFin(){const host=$('#finBoxes');if(!host)return;const B=CFG().finBoxes;if(!finWho||!B.find(b=>b.id===finWho))finWho=B[0]&&B[0].id;
