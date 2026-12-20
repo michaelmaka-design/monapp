@@ -94,6 +94,11 @@ onAuthStateChanged(auth,u=>{
     promoDel:async code=>{const sn=await getDocs(collection(fs,'promo',code,'by'));for(const d of sn.docs)await deleteDoc(d.ref);await deleteDoc(doc(fs,'promo',code))},
     promoBy:code=>getDocs(collection(fs,'promo',code,'by')).then(sn=>sn.docs.map(d=>({uid:d.id,...d.data()}))),
     promoGet:code=>getDoc(doc(fs,'promo',code)).then(d=>d.exists()?d.data():null),
+    refMine:()=>getDocs(query(collection(fs,'ref'),where('uid','==',u.uid))).then(sn=>sn.empty?null:sn.docs[0].id),
+    refCreate:code=>setDoc(doc(fs,'ref',code),{uid:u.uid,created:Date.now()}),
+    refGet:code=>getDoc(doc(fs,'ref',code)).then(d=>d.exists()?d.data():null),
+    refUse:code=>updateDoc(doc(fs,'ent',u.uid),{referredBy:code}),
+    refWatch:cb=>onSnapshot(query(collection(fs,'refRewards'),where('parrain','==',u.uid)),sn=>cb(sn.docs.map(d=>d.data())),e=>{console.warn('ref',e);cb([])}),
     teamDelete:async(tid,code)=>{if(code)await deleteDoc(doc(fs,'teamJoin',code)).catch(()=>{});await deleteDoc(doc(fs,'teams',tid))}};
   window.dispatchEvent(new Event('fbpub'));
   if(!resolved){resolved=true;window.__fbResolve(api)}
@@ -147,6 +152,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .onbm{display:flex!important;gap:10px;align-items:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin:6px 0!important;cursor:pointer}.onbm:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}.onbm input{width:22px;height:22px;min-height:0;accent-color:var(--brand);flex:none}.onbm .oi{font-size:22px}.onbm span{display:grid}.onbm small{color:var(--mute);font-size:13px}
 .onbf{display:flex;gap:10px;align-items:center}.onbf .btn{margin-left:auto;min-width:130px}
 .ulk{color:#2563eb;font-weight:600;text-decoration:underline;word-break:break-all}
+.refc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(232,116,59,.08);border-radius:12px;padding:8px 8px 8px 12px}.refc b{letter-spacing:.06em}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -471,7 +477,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
 <section id="v-param" hidden>
   <h2>Paramètres</h2>
   <div class="card pc" id="pAccess"><h3>⭐ Mon accès</h3><div id="accSt"></div>
-    <form id="fCode" class="inl" autocomplete="off" style="margin-top:10px"><input type="text" id="accCode" placeholder="J’ai un code (ex. MAKA-JULIE)" maxlength="30" autocapitalize="characters" aria-label="Code"><button class="btn hv" type="submit" style="flex:0 0 auto">Valider</button></form></div>
+    <form id="fCode" class="inl" autocomplete="off" style="margin-top:10px"><input type="text" id="accCode" placeholder="J’ai un code (ex. MAKA-JULIE)" maxlength="30" autocapitalize="characters" aria-label="Code"><button class="btn hv" type="submit" style="flex:0 0 auto">Valider</button></form><div id="refBox"></div></div>
   <div class="card pc" id="pLang" data-notr><h3>🌍 Langue · Taal · Language</h3><select id="pLangS" aria-label="Langue"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="en">English</option></select></div>
   <div class="card pc"><h3>Modules</h3><p class="hint">Active seulement ce dont tu as besoin : un module désactivé disparaît de l'appli (tes données restent gardées).</p><div id="pMods" class="pmods"></div></div>
   <div class="card pc"><h3>Maison et travail</h3><p class="hint">Pour les boutons « Retour maison » et tes deux lieux de travail (nom au choix) de l’accueil, et le raccourci 🏠 des trajets.</p>
@@ -1242,19 +1248,20 @@ function renderBkToday(){const h=$('#bkToday');if(!h)return;try{renderBkWeek()}c
 const isMob=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 async function bkCopy(u,msg){try{await navigator.clipboard.writeText(u);toast(msg||'Lien copié : colle-le dans un message');return true}catch(e){prompt('Ton lien de réservation :',u);return false}}
 function bkShare(){const u=BK_URL();if(!u){toast('Connecte-toi pour obtenir ton lien');return}
-  const name=CFG().bk.name||'',txt=(name?name+' – ':'')+'Réserve ton rendez-vous ici : '+u,E=encodeURIComponent;
+  const name=CFG().bk.name||'';shareMenu(u,(name?name+' – ':'')+'Réserve ton rendez-vous ici : '+u,name||'Prendre rendez-vous','Réserve ton rendez-vous ici :','Partager mon lien')}
+function shareMenu(u,txt,name,stxt,head){const E=encodeURIComponent;
   let m=$('#bkShM');if(m)m.remove();m=document.createElement('div');m.id='bkShM';m.className='shm';
   const it=[[`https://wa.me/?text=${E(txt)}`,'🟢','WhatsApp'],
     [isMob()?`fb-messenger://share/?link=${E(u)}`:'msgr','🔵','Messenger'],
-    [`sms:?&body=${E(txt)}`,'💬','SMS'],[`mailto:?subject=${E(name||'Prendre rendez-vous')}&body=${E(txt)}`,'✉️','E-mail']];
-  m.innerHTML=`<div class="shb" role="dialog" aria-label="Partager mon lien"><div class="shh"><b>Partager mon lien</b><button type="button" class="shx" aria-label="Fermer">✕</button></div>
+    [`sms:?&body=${E(txt)}`,'💬','SMS'],[`mailto:?subject=${E(name)}&body=${E(txt)}`,'✉️','E-mail']];
+  m.innerHTML=`<div class="shb" role="dialog" aria-label="${esc(head)}"><div class="shh"><b>${esc(head)}</b><button type="button" class="shx" aria-label="Fermer">✕</button></div>
     <div class="shu">${esc(u)}</div><div class="shg">${it.map(([h,e,l])=>h==='msgr'?`<button type="button" class="shi" data-msgr>${e}<span>${l}</span></button>`:`<a class="shi" href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${e}<span>${l}</span></a>`).join('')}
     <button type="button" class="shi" data-cp>📋<span>Copier</span></button>${navigator.share?'<button type="button" class="shi" data-sys>📤<span>Autres…</span></button>':''}</div></div>`;
   document.body.appendChild(m);const close=()=>m.remove();
   m.addEventListener('click',async e=>{if(e.target===m||e.target.closest('.shx'))return close();
     if(e.target.closest('[data-cp]')){await bkCopy(u);close()}
     else if(e.target.closest('[data-msgr]')){await bkCopy(u,'Lien copié : colle-le dans la conversation Messenger');window.open('https://www.messenger.com/','_blank','noopener');close()}
-    else if(e.target.closest('[data-sys]')){try{await navigator.share({title:name||'Prendre rendez-vous',text:'Réserve ton rendez-vous ici :',url:u})}catch(x){}close()}
+    else if(e.target.closest('[data-sys]')){try{await navigator.share({title:name,text:stxt,url:u})}catch(x){}close()}
     else if(e.target.closest('a.shi'))setTimeout(close,300)});}
 document.addEventListener('click',e=>{if(e.target.closest('[data-bkshare]')&&!e.target.closest('.gav'))bkShare()});
 ['pointerdown','mousedown','touchstart','pointerup','mouseup','click'].forEach(ev=>$('#gDays').addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('.gav [data-bkshare]');if(!z)return;e.stopPropagation();if(ev==='click'){e.preventDefault();bkShare()}},{capture:true,passive:false}));
@@ -1576,13 +1583,39 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]
 function accStart(){const P=window.fbPub;if(!P||!P.entWatch||accSubE)return;
   accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc();renderAdmPay()});
   if(P.subWatch)accSubS=P.subWatch(L=>{const had=SUBS.length;SUBS=L||[];renderAcc();if(SUBS.length&&!had&&P.refreshClaims){[2000,10000,30000].forEach(t=>setTimeout(()=>P.refreshClaims().catch(()=>{}),t))}});
-  accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined)ENT=e;renderAcc()});
+  accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined){ENT=e;refPendingTry()}renderAcc();renderRef()});
+  refEnsure();
   if(fbIsAdm()&&!prSub)prSub=P.promoAll(L=>{PROMOS=L.sort((a,b)=>(b.created||0)-(a.created||0));renderPromos()})}
 addEventListener('fbpub',accStart);if(window.fbPub)setTimeout(accStart,0);
+var REFCODE=null,REFS=[],refSub=null,refBusy=false;
+const REF_URL=c=>'https://makagenda.com/decouvrir?ref='+c;
+async function refEnsure(){const P=window.fbPub;if(!P||!P.refMine||REFCODE||refBusy)return;refBusy=true;
+  try{let c=await P.refMine();for(let i=0;!c&&i<5;i++){const t='AMI-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');if(await P.refGet(t))continue;await P.refCreate(t);c=t}
+    REFCODE=c;if(!refSub&&P.refWatch)refSub=P.refWatch(L=>{REFS=L||[];renderRef()});renderRef()}catch(e){console.warn('refEnsure',e)}finally{refBusy=false}}
+function renderRef(){const h=$('#refBox');if(!h)return;const P=window.fbPub;if(!P){h.innerHTML='';return}
+  const won=REFS.filter(r=>r.parrainSt==='credited').length,wait=REFS.filter(r=>r.parrainSt==='waiting').length;
+  let x=`<div class="refb"><h4 style="margin:14px 0 4px">🤝 Parraine tes amis</h4><p class="hint" style="margin:0 0 8px">Pour chaque ami qui s’abonne avec ton code : <b>1 mois offert pour toi</b> (si tu es abonné) et <b>son 2e mois offert</b>. Sans limite.</p>`;
+  x+=REFCODE?`<div class="refc"><span>Ton code : <b>${esc(REFCODE)}</b></span><button type="button" class="btn hv" id="refShare">Partager</button></div>`:`<p class="hint">Création de ton code…</p>`;
+  if(REFS.length)x+=`<p class="hint" style="margin:8px 0 0">${REFS.length} ami${REFS.length>1?'s':''} abonné${REFS.length>1?'s':''} grâce à toi · ${won} mois offert${won>1?'s':''}${wait?` · ${wait} en attente de ton abonnement`:''}</p>`;
+  if(ENT&&ENT.referredBy)x+=`<p class="hint" style="margin:8px 0 0">🎁 Tu as été parrainé (code ${esc(ENT.referredBy)}) : ton 2e mois sera offert après ton premier paiement.</p>`;
+  h.innerHTML=x+'</div>'}
+document.addEventListener('click',e=>{if(!e.target.closest('#refShare')||!REFCODE)return;const u=REF_URL(REFCODE);
+  shareMenu(u,'Je t’offre un mois sur MakAgenda, l’agenda qui pense à ta place 🗓️ 7 jours d’essai gratuit, puis ton 2e mois offert avec mon code '+REFCODE+' : '+u,'MakAgenda – un mois offert','Je t’offre un mois sur MakAgenda :','Partager mon code parrain')});
+async function refApply(c,quiet){const P=window.fbPub;if(!P||!P.refGet)return false;const say=m=>{if(!quiet)toast(m)};
+  if(ENT&&ENT.referredBy){say('Tu as déjà un code parrain enregistré');return true}
+  if(c===REFCODE){say('C’est ton propre code : partage-le à tes amis 😉');return true}
+  try{const r=await P.refGet(c);if(!r){say('Code parrain inconnu, vérifie l’orthographe');return true}if(r.uid===P.uid){say('C’est ton propre code : partage-le à tes amis 😉');return true}
+    if(!ENT)await P.entInit();await P.refUse(c);toast('🤝 Code parrain enregistré : ton 2e mois sera offert !');return true}
+  catch(x){console.warn('refApply',x);say('Le code n’a pas pu être enregistré, réessaie');return false}}
+(function(){const q=new URLSearchParams(location.search).get('ref');if(!q)return;try{localStorage.setItem('agenda.ref',q.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12))}catch(e){}
+  const sp=new URLSearchParams(location.search);sp.delete('ref');history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp:'')+location.hash)})();
+async function refPendingTry(){let c=null;try{c=localStorage.getItem('agenda.ref')}catch(e){}if(!c||!ENT||!window.fbPub)return;
+  try{localStorage.removeItem('agenda.ref')}catch(e){}if(ENT.referredBy||SUBS.length)return;if(!(await refApply(c,true)))try{localStorage.setItem('agenda.ref',c)}catch(e){}}
 const normCode=v=>(v||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9-]/g,'').slice(0,30);
 $('#fCode').addEventListener('submit',async e=>{e.preventDefault();const P=window.fbPub;const c=normCode($('#accCode').value);if(!c){toast('Tape ton code');return}if(!P){toast('Connecte-toi d’abord');return}
   const b=e.target.querySelector('button');b.disabled=true;
-  try{if(!ENT)await P.entInit();const r=await P.redeem(c);
+  try{if(/^AMI-/.test(c)){if(await refApply(c,false))$('#accCode').value='';return}
+    if(!ENT)await P.entInit();const r=await P.redeem(c);
     if(r.ok){$('#accCode').value='';toast(r.days?'🎁 Code accepté : '+r.days+' jours offerts !':'🎁 Code accepté : accès offert à vie !')}
     else toast({inconnu:'Code inconnu, vérifie l’orthographe',off:'Ce code n’est plus actif',plein:'Ce code a déjà été utilisé le nombre de fois prévu',deja:'Tu as déjà utilisé ce code',refus:'Le code n’a pas pu être validé, réessaie'}[r.err]||'Code refusé')}
   finally{b.disabled=false}});
