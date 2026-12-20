@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MakAgenda – L’agenda qui pense à ta place</title>
+<meta name="description" content="Dicte tes rendez-vous, sache quand partir, laisse tes clients réserver en ligne. Agenda, notes vocales, voiture et dépenses dans une seule appli. 7 jours d’essai gratuit.">
+<meta name="google" content="notranslate">
+<meta property="og:title" content="MakAgenda – L’agenda qui pense à ta place">
+<meta property="og:description" content="Dis-le, c’est noté. Agenda, réservations en ligne, heure de départ, notes vocales, voiture et dépenses dans une seule appli.">
+<meta property="og:image" content="https://makagenda.com/img/poster.webp">
+<meta property="og:url" content="https://makagenda.com/decouvrir">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#e8743b;--brand2:#f59e6b;--ink:#111827;--mute:#4b5563;--bg:#f6f5f2;--panel:#fff;--line:#e7e5e4;--night:#0f172a;--night2:#162036}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:var(--brand)}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 24px "Barlow Condensed",sans-serif}
+.logo img{width:34px;height:34px;border-radius:9px}
+.lg{margin-left:auto;display:flex;gap:2px}
+.lg button{background:none;border:0;color:#cbd5e1;font:600 14px Barlow,sans-serif;padding:6px 8px;border-radius:8px;cursor:pointer}
+.lg button[aria-pressed=true]{color:#fff;background:rgba(255,255,255,.12)}
+.hbtn{background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:10px;white-space:nowrap}
+
+/* hero */
+.hero{background:radial-gradient(900px 500px at 10% 110%,rgba(232,116,59,.35),transparent 60%),radial-gradient(700px 420px at 95% -10%,rgba(59,92,200,.35),transparent 60%),var(--night);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:72px}
+.kick{display:inline-block;font:700 13px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--brand2)}
+.hero h1{font-size:clamp(44px,6.4vw,78px);margin:12px 0 18px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--brand2)}
+.hero p.lead{font-size:20px;color:#cbd5e1;max-width:34em;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:15px 24px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 10px 30px -10px rgba(232,116,59,.7)}
+.btn:hover{background:#d9652d}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.btn.ghost:hover{background:rgba(255,255,255,.14)}
+.fine{color:#94a3b8;font-size:15px;margin-top:14px}
+.phones{position:relative;height:560px}
+.phone{position:absolute;width:250px;border-radius:34px;background:#0b0f1a;padding:9px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.phone img{border-radius:26px;aspect-ratio:780/1688;object-fit:cover;object-position:top;width:100%}
+.phones .p1{left:6%;top:30px;transform:rotate(-5deg)}
+.phones .p2{right:4%;top:0;transform:rotate(4deg);z-index:2}
+.bubble{position:absolute;z-index:3;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;box-shadow:0 14px 30px -10px rgba(0,0,0,.45);display:flex;gap:8px;align-items:center}
+.bubble small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.b1{left:0;bottom:70px}.b2{right:0;bottom:20px}
+
+/* sections */
+section{padding:84px 0}
+.sh{max-width:720px;margin:0 auto 46px;text-align:center}
+.sh h2{font-size:clamp(36px,4.6vw,54px)}
+.sh p{color:var(--mute);font-size:19px;margin:14px 0 0}
+
+/* problem strip */
+.pain{background:var(--panel);border-bottom:1px solid var(--line)}
+.pain .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pain .wrap>div{padding:4px 0}
+.pain b{display:block;font:700 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.pain span{color:var(--mute)}
+.pain{padding:46px 0}
+
+/* video */
+.vid{background:var(--night);color:#fff}
+.vid .sh p{color:#cbd5e1}
+.vbox{max-width:900px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -25px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.1);background:#000}
+.vbox video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+
+/* features */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:96px}
+.feat:last-child{margin-bottom:0}
+.feat.rev .ftxt{order:2}
+.feat .num{font:700 15px Barlow,sans-serif;color:var(--brand);letter-spacing:.12em;text-transform:uppercase}
+.feat h3{font-size:clamp(32px,3.8vw,44px);margin:8px 0 14px}
+.feat p{color:var(--mute);font-size:19px;margin:0 0 14px}
+.feat ul{margin:0;padding:0;list-style:none}
+.feat li{padding:6px 0 6px 30px;position:relative}
+.feat li::before{content:"";position:absolute;left:0;top:13px;width:16px;height:9px;border-left:3px solid var(--brand);border-bottom:3px solid var(--brand);transform:rotate(-45deg)}
+.fimg{display:flex;justify-content:center;gap:18px;padding:36px 20px;border-radius:28px;background:linear-gradient(160deg,#fde8dc,#f6f5f2 70%)}
+.fimg.blue{background:linear-gradient(160deg,#dde6fb,#f6f5f2 70%)}
+.fimg.green{background:linear-gradient(160deg,#dcf3e4,#f6f5f2 70%)}
+.fimg .phone{position:static;width:230px;transform:none}
+.fimg .phone.small{width:200px;margin-top:40px}
+.quote{display:inline-block;background:var(--night);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;margin:4px 0 16px}
+
+/* more grid */
+.more{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.card .ic{font-size:28px;line-height:1}
+.card h3{font-size:25px;margin:10px 0 6px}
+.card p{margin:0;color:var(--mute)}
+.pc{margin-top:46px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(15,23,42,.4)}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:820px;margin:0 auto}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;position:relative}
+.plan.best{border:2px solid var(--brand);box-shadow:0 24px 50px -24px rgba(232,116,59,.55)}
+.tag{position:absolute;top:-13px;left:26px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px}
+.plan h3{font-size:28px}
+.price{font:700 54px "Barlow Condensed",sans-serif;margin:12px 0 0}
+.price small{font:500 18px Barlow,sans-serif;color:var(--mute)}
+.plan .per{color:var(--mute);margin:2px 0 20px;min-height:1.6em}
+.plan .btn{width:100%;justify-content:center}
+.trial{max-width:820px;margin:26px auto 0;text-align:center;color:var(--mute)}
+.trial b{color:var(--ink)}
+.incl{max-width:820px;margin:26px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;color:var(--mute);font-size:16px}
+
+/* faq */
+.faq{max-width:780px;margin:0 auto}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font-weight:700;font-size:18px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:20px;top:12px;font-size:28px;font-weight:500;color:var(--brand)}
+details[open] summary::after{content:"–"}
+details p{margin:0;padding:0 20px 18px;color:var(--mute)}
+
+/* final */
+.final{background:radial-gradient(800px 400px at 50% 120%,rgba(232,116,59,.4),transparent 65%),var(--night);color:#fff;text-align:center}
+.final h2{font-size:clamp(38px,5vw,60px);margin-bottom:14px}
+.final p{color:#cbd5e1;font-size:19px;margin:0 0 28px}
+.final .ctas{justify-content:center}
+footer{background:var(--night2);color:#94a3b8;font-size:14px;padding:26px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+footer a{color:#cbd5e1;text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:900px){
+ .hero .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:40px}
+ .phones{height:470px;max-width:440px;margin:0 auto;width:100%}
+ .phone{width:210px}
+ .feat,.feat.rev{grid-template-columns:1fr;gap:28px;margin-bottom:70px}
+ .feat.rev .ftxt{order:0}
+ .grid{grid-template-columns:1fr 1fr}
+ .pain .wrap{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ body{font-size:16px}
+ header .hbtn{display:none}
+ section{padding:60px 0}
+ .hero p.lead{font-size:18px}
+ .phones{height:400px}
+ .phone{width:180px;border-radius:28px;padding:7px}
+ .phone img{border-radius:22px}
+ .b1{bottom:30px}.b2{bottom:-6px}
+ .bubble{font-size:13px;padding:8px 11px}
+ .fimg{padding:24px 10px;gap:10px}
+ .fimg .phone{width:min(46vw,210px)}
+ .fimg .phone.small{width:min(40vw,180px)}
+ .grid,.plans{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+ <a class="logo" href="#top"><img src="icon-192.png" alt="">MakAgenda</a>
+ <span class="lg" role="group" aria-label="Langue"><button data-sl="fr">FR</button><button data-sl="nl">NL</button><button data-sl="en">EN</button></span>
+ <a class="hbtn" href="/" data-i="open">Ouvrir l’appli</a>
+</div></header>
+
+<div class="hero" id="top"><div class="wrap">
+ <div>
+  <span class="kick" data-i="kick">L’agenda qui pense à ta place</span>
+  <h1 data-i="h1" data-html>Dis-le.<br><em>C’est noté.</em></h1>
+  <p class="lead" data-i="lead">Dicte tes rendez-vous, sache à quelle heure partir, laisse tes clients réserver en ligne. Agenda, notes vocales, voiture et dépenses : tout dans une seule appli, sur ton téléphone et ton ordinateur.</p>
+  <div class="ctas">
+   <a class="btn" href="/" data-i="cta">Essayer 7 jours gratuitement</a>
+   <a class="btn ghost" href="#video" data-i="seevid">▶ Voir la vidéo (1 min 45)</a>
+  </div>
+  <p class="fine" data-i="fine">Sans carte bancaire pour l’essai · Puis 9,95 €/mois · Résiliable à tout moment</p>
+ </div>
+ <div class="phones" aria-hidden="true">
+  <div class="phone p1"><img src="img/dictee.webp" alt="" width="540" height="1169"></div>
+  <div class="phone p2"><img src="img/depart.webp" alt="" width="540" height="1169"></div>
+  <div class="bubble b1">🎤 <span><span data-i="bub1">« Réunion jeudi 19 h au bureau »</span><small data-i="bub1s">Date, heure et lieu remplis</small></span></div>
+  <div class="bubble b2">🚗 <span><span data-i="bub2">Pars à 13 h 16</span><small data-i="bub2s">34 min de route + marge</small></span></div>
+ </div>
+</div></div>
+
+<div class="pain"><div class="wrap">
+ <div><b data-i="p1t">Fini les 5 applis</b><span data-i="p1">Agenda, prise de rendez-vous, notes, carnet de voiture, dépenses : tout au même endroit.</span></div>
+ <div><b data-i="p2t">Fini les retards</b><span data-i="p2">L’appli calcule le trajet jusqu’à ton prochain rendez-vous et te dit quand partir.</span></div>
+ <div><b data-i="p3t">Fini les allers-retours</b><span data-i="p3">Tes clients choisissent eux-mêmes un créneau libre. Le rendez-vous arrive tout seul dans ton agenda.</span></div>
+</div></div>
+
+<section class="vid" id="video"><div class="wrap">
+ <div class="sh"><span class="kick" data-i="vk">En 1 min 45</span><h2 data-i="vh">Une journée avec MakAgenda</h2><p data-i="vp">De 7 h 30 au retour à la maison : regarde comment l’appli t’accompagne toute la journée.</p></div>
+ <div class="vbox"><video controls preload="none" playsinline poster="img/poster.webp" src="img/presentation.mp4"></video></div>
+</div></section>
+
+<section id="fonctions"><div class="wrap">
+ <div class="sh"><span class="kick" data-i="fk">Ce qui change vraiment</span><h2 data-i="fh">Moins de clics. Plus de temps.</h2></div>
+
+ <div class="feat">
+  <div class="ftxt">
+   <span class="num" data-i="f1n">Dictée vocale</span>
+   <h3 data-i="f1h">Parle, l’appli remplit</h3>
+   <span class="quote" data-i="f1q">🎤 « Dentiste mardi 8 h 30 »</span>
+   <p data-i="f1p">Appuie sur le micro et dis ton rendez-vous comme tu le dirais à quelqu’un. La date, l’heure et le lieu se remplissent tout seuls. Tu vérifies, tu valides.</p>
+  </div>
+  <div class="fimg"><div class="phone"><img src="img/dictee.webp" alt="" loading="lazy" width="540" height="1169"></div></div>
+ </div>
+
+ <div class="feat rev">
+  <div class="ftxt">
+   <span class="num" data-i="f2n">Heure de départ</span>
+   <h3 data-i="f2h">Elle sait quand tu dois partir</h3>
+   <p data-i="f2p">À partir de ta position ou de ton rendez-vous précédent, MakAgenda calcule le temps de route jusqu’au prochain et ajoute ta marge. Un clic, et Maps ou Waze t’y emmène.</p>
+   <ul><li data-i="f2a">Calcul automatique, sans rien saisir</li><li data-i="f2b">Marge réglable (5, 10, 15 min…)</li><li data-i="f2c">Ouverture directe dans Maps ou Waze</li></ul>
+  </div>
+  <div class="fimg blue"><div class="phone"><img src="img/depart.webp" alt="" loading="lazy" width="540" height="1169"></div></div>
+ </div>
+
+ <div class="feat">
+  <div class="ftxt">
+   <span class="num" data-i="f3n">Réservation en ligne</span>
+   <h3 data-i="f3h">Tes clients réservent seuls</h3>
+   <p data-i="f3p">Choisis tes plages libres et tes types de rendez-vous, puis partage ton lien par WhatsApp, Messenger, SMS ou e-mail. Le client choisit un créneau : c’est confirmé et ajouté à ton agenda.</p>
+   <ul><li data-i="f3a">Aucun compte à créer pour tes clients</li><li data-i="f3b">Plages visibles dans ta vue semaine</li><li data-i="f3c">Idéal pour coachs, thérapeutes, indépendants</li></ul>
+  </div>
+  <div class="fimg green"><div class="phone"><img src="img/resa.webp" alt="" loading="lazy" width="540" height="1169"></div><div class="phone small"><img src="img/resa_ok.webp" alt="" loading="lazy" width="540" height="1169"></div></div>
+ </div>
+
+ <div class="feat rev">
+  <div class="ftxt">
+   <span class="num" data-i="f4n">Notes vocales</span>
+   <h3 data-i="f4h">Une idée ? Dis-la, elle est gardée</h3>
+   <p data-i="f4p">Dicte une note en marchant ou au volant à l’arrêt : la ponctuation se fait à la voix. Épingle-la, copie-la ou transforme-la en rendez-vous en un geste.</p>
+  </div>
+  <div class="fimg"><div class="phone"><img src="img/notes.webp" alt="" loading="lazy" width="540" height="1169"></div></div>
+ </div>
+
+ <div class="feat">
+  <div class="ftxt">
+   <span class="num" data-i="f5n">Voiture</span>
+   <h3 data-i="f5h">Ta voiture, sans paperasse</h3>
+   <p data-i="f5p">Trajets, kilomètres, carburant, entretien… et les échéances qu’on oublie toujours : contrôle technique, assurance, extincteur. L’appli te prévient à temps.</p>
+  </div>
+  <div class="fimg blue"><div class="phone"><img src="img/voiture.webp" alt="" loading="lazy" width="540" height="1169"></div></div>
+ </div>
+</div></section>
+
+<section class="more"><div class="wrap">
+ <div class="sh"><span class="kick" data-i="mk">Et aussi</span><h2 data-i="mh">Tout ce qu’il faut, rien de compliqué</h2><p data-i="mp">Active seulement les modules dont tu as besoin : les autres disparaissent.</p></div>
+ <div class="grid">
+  <div class="card"><div class="ic">📅</div><h3 data-i="c1h">Jour, 3 jours, semaine, mois</h3><p data-i="c1p">Glisse un rendez-vous pour le déplacer. Une erreur ? « Annuler » le remet en place.</p></div>
+  <div class="card"><div class="ic">🔄</div><h3 data-i="c2h">Import Google Agenda</h3><p data-i="c2p">Récupère tes rendez-vous de Google sans créer de doublons.</p></div>
+  <div class="card"><div class="ic">🗳️</div><h3 data-i="c3h">Réunions et sondages</h3><p data-i="c3p">Propose plusieurs dates, chacun répond, tu choisis la meilleure.</p></div>
+  <div class="card"><div class="ic">👥</div><h3 data-i="c4h">Agenda d’équipe</h3><p data-i="c4p">Un agenda partagé où chaque membre peut ajouter des événements.</p></div>
+  <div class="card"><div class="ic">💶</div><h3 data-i="c5h">Dépenses</h3><p data-i="c5p">Classe tes montants par rubriques et vois ton total du mois.</p></div>
+  <div class="card"><div class="ic">✅</div><h3 data-i="c6h">Tâches et comptes à rebours</h3><p data-i="c6p">Tâches urgentes, anniversaires, jours fériés et « plus que 56 jours avant les vacances ».</p></div>
+ </div>
+ <div class="pc"><img src="img/semaine_pc.webp" alt="" loading="lazy" width="1440" height="900"></div>
+</div></section>
+
+<section id="prix"><div class="wrap">
+ <div class="sh"><span class="kick" data-i="pk">Prix</span><h2 data-i="ph">Simple et transparent</h2><p data-i="pp">Toutes les fonctions sont incluses, quelle que soit la formule.</p></div>
+ <div class="plans">
+  <div class="plan">
+   <h3 data-i="m1">Mensuel</h3>
+   <div class="price">9,95 €<small data-i="m2"> / mois</small></div>
+   <p class="per" data-i="m3">Sans engagement, résiliable à tout moment.</p>
+   <a class="btn" href="/" data-i="cta2">Commencer l’essai gratuit</a>
+  </div>
+  <div class="plan best">
+   <span class="tag" data-i="y0">2 mois offerts</span>
+   <h3 data-i="y1">Annuel</h3>
+   <div class="price">99 €<small data-i="y2"> / an</small></div>
+   <p class="per" data-i="y3">Soit 8,25 € par mois.</p>
+   <a class="btn" href="/" data-i="cta2">Commencer l’essai gratuit</a>
+  </div>
+ </div>
+ <p class="trial" data-i="tr" data-html><b>7 jours d’essai gratuit, sans carte bancaire.</b> Ensuite, si tu ne t’abonnes pas, ton agenda passe en lecture seule : tu ne perds aucune donnée.</p>
+ <div class="incl"><span data-i="i1">✓ Prix TVA comprise</span><span data-i="i2">✓ Paiement sécurisé par Stripe</span><span data-i="i3">✓ Téléphone + ordinateur</span><span data-i="i4">✓ Données hébergées en Europe</span></div>
+</div></section>
+
+<section class="more" id="faq"><div class="wrap">
+ <div class="sh"><span class="kick">FAQ</span><h2 data-i="qh">Questions fréquentes</h2></div>
+ <div class="faq">
+  <details><summary data-i="q1">Faut-il télécharger quelque chose ?</summary><p data-i="a1">Non. MakAgenda s’ouvre dans ton navigateur sur makagenda.com. Tu peux l’ajouter à l’écran d’accueil de ton téléphone pour l’ouvrir comme une appli, et elle fonctionne aussi sur ordinateur et tablette.</p></details>
+  <details><summary data-i="q2">Comment je me connecte ?</summary><p data-i="a2">Avec ton compte Google, en un clic. Ton agenda est alors synchronisé sur tous tes appareils.</p></details>
+  <details><summary data-i="q3">Que se passe-t-il après les 7 jours d’essai ?</summary><p data-i="a3">Tu choisis la formule mensuelle ou annuelle. Si tu ne t’abonnes pas, ton agenda reste consultable en lecture seule, et tu peux t’abonner plus tard pour retrouver toutes les fonctions.</p></details>
+  <details><summary data-i="q4">Puis-je résilier quand je veux ?</summary><p data-i="a4">Oui. Dans Paramètres → Mon accès → « Gérer mon abonnement ». La résiliation prend effet à la fin de la période déjà payée.</p></details>
+  <details><summary data-i="q5">Mes clients doivent-ils installer l’appli pour réserver ?</summary><p data-i="a5">Non. Ils ouvrent ton lien, choisissent un créneau et indiquent leur nom. Rien à installer, aucun compte à créer.</p></details>
+  <details><summary data-i="q6">Où sont stockées mes données ?</summary><p data-i="a6">Sur des serveurs Google Firebase situés en Belgique (Union européenne). Elles ne sont jamais revendues. Les détails sont dans notre politique de confidentialité.</p></details>
+  <details><summary data-i="q7">La dictée vocale marche-t-elle partout ?</summary><p data-i="a7">Elle fonctionne dans Chrome, Edge et Safari récents, en français, néerlandais et anglais. Le navigateur te demandera une fois l’accès au micro.</p></details>
+ </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+ <h2 data-i="fh2">Prêt à essayer ?</h2>
+ <p data-i="fp">7 jours gratuits, sans carte bancaire. Tu sauras vite si tu peux t’en passer.</p>
+ <div class="ctas"><a class="btn" href="/" data-i="cta">Essayer 7 jours gratuitement</a></div>
+</div></section>
+
+<footer><div class="wrap">
+ <span>© 2026 MakAgenda · Michaël Maka · BCE 0603.968.916</span>
+ <span><a href="legal.html#mentions" data-i="l1">Mentions légales</a> · <a href="legal.html#conditions" data-i="l2">Conditions</a> · <a href="legal.html#confidentialite" data-i="l3">Confidentialité</a> · <a href="mailto:contact@makagenda.com">contact@makagenda.com</a></span>
+</div></footer>
+
+<script>
+const T={
+nl:{open:"App openen",kick:"De agenda die voor je denkt",h1:"Zeg het.<br><em>Het staat erin.</em>",lead:"Dicteer je afspraken, weet wanneer je moet vertrekken, laat klanten online boeken. Agenda, spraaknotities, auto en uitgaven: alles in één app, op je telefoon en computer.",cta:"7 dagen gratis proberen",seevid:"▶ Bekijk de video (1 min 45)",fine:"Geen bankkaart nodig voor de proefperiode · Daarna 9,95 €/maand · Op elk moment opzegbaar",bub1:"« Vergadering donderdag 19 u op kantoor »",bub1s:"Datum, uur en plaats ingevuld",bub2:"Vertrek om 13.16 u",bub2s:"34 min rijden + marge",
+p1t:"Geen 5 apps meer",p1:"Agenda, afspraken boeken, notities, autoboekje, uitgaven: alles op één plek.",p2t:"Nooit meer te laat",p2:"De app berekent de rit naar je volgende afspraak en zegt wanneer je moet vertrekken.",p3t:"Geen heen-en-weer meer",p3:"Klanten kiezen zelf een vrij tijdslot. De afspraak komt vanzelf in je agenda.",
+vk:"In 1 min 45",vh:"Een dag met MakAgenda",vp:"Van 7.30 u tot je weer thuis bent: zie hoe de app je de hele dag helpt.",
+fk:"Wat echt verschil maakt",fh:"Minder klikken. Meer tijd.",
+f1n:"Spraakinvoer",f1h:"Jij praat, de app vult in",f1q:"🎤 « Tandarts dinsdag 8.30 u »",f1p:"Druk op de microfoon en zeg je afspraak zoals je het tegen iemand zou zeggen. Datum, uur en plaats worden automatisch ingevuld. Jij controleert en bevestigt.",
+f2n:"Vertrektijd",f2h:"Ze weet wanneer je moet vertrekken",f2p:"Vanaf je locatie of je vorige afspraak berekent MakAgenda de rijtijd naar de volgende en telt je marge erbij. Eén klik en Maps of Waze brengt je erheen.",f2a:"Automatische berekening, niets invullen",f2b:"Instelbare marge (5, 10, 15 min…)",f2c:"Opent meteen in Maps of Waze",
+f3n:"Online boeken",f3h:"Klanten boeken zelf",f3p:"Kies je vrije momenten en soorten afspraken en deel je link via WhatsApp, Messenger, sms of e-mail. De klant kiest een tijdslot: bevestigd en toegevoegd aan je agenda.",f3a:"Je klanten hoeven geen account aan te maken",f3b:"Boekingsmomenten zichtbaar in je weekoverzicht",f3c:"Ideaal voor coaches, therapeuten, zelfstandigen",
+f4n:"Spraaknotities",f4h:"Een idee? Zeg het, het wordt bewaard",f4p:"Dicteer een notitie onderweg; leestekens doe je met je stem. Zet ze vast, kopieer ze of maak er met één tik een afspraak van.",
+f5n:"Auto",f5h:"Je auto, zonder papierwerk",f5p:"Ritten, kilometers, brandstof, onderhoud… en de vervaldata die je altijd vergeet: keuring, verzekering, brandblusser. De app verwittigt je op tijd.",
+mk:"En ook",mh:"Alles wat je nodig hebt, niets ingewikkelds",mp:"Zet alleen de modules aan die je nodig hebt: de rest verdwijnt.",
+c1h:"Dag, 3 dagen, week, maand",c1p:"Sleep een afspraak om ze te verplaatsen. Vergist? « Ongedaan maken » zet ze terug.",c2h:"Google Agenda importeren",c2p:"Haal je Google-afspraken binnen zonder dubbels.",c3h:"Vergaderingen en peilingen",c3p:"Stel meerdere data voor, iedereen antwoordt, jij kiest de beste.",c4h:"Teamagenda",c4p:"Een gedeelde agenda waarin elk lid afspraken kan toevoegen.",c5h:"Uitgaven",c5p:"Orden je bedragen per rubriek en zie je maandtotaal.",c6h:"Taken en aftellers",c6p:"Dringende taken, verjaardagen, feestdagen en « nog 56 dagen tot de vakantie ».",
+pk:"Prijs",ph:"Eenvoudig en duidelijk",pp:"Alle functies inbegrepen, welke formule je ook kiest.",m1:"Maandelijks",m2:" / maand",m3:"Zonder verbintenis, op elk moment opzegbaar.",cta2:"Start de gratis proefperiode",y0:"2 maanden gratis",y1:"Jaarlijks",y2:" / jaar",y3:"Of 8,25 € per maand.",
+tr:"<b>7 dagen gratis proberen, zonder bankkaart.</b> Abonneer je daarna niet, dan wordt je agenda alleen-lezen: je verliest geen gegevens.",i1:"✓ Prijzen incl. btw",i2:"✓ Veilig betalen via Stripe",i3:"✓ Telefoon + computer",i4:"✓ Gegevens in Europa",
+qh:"Veelgestelde vragen",q1:"Moet ik iets downloaden?",a1:"Nee. MakAgenda opent in je browser op makagenda.com. Je kunt het op het startscherm van je telefoon zetten om het als een app te openen, en het werkt ook op computer en tablet.",q2:"Hoe meld ik me aan?",a2:"Met je Google-account, in één klik. Je agenda wordt dan gesynchroniseerd op al je toestellen.",q3:"Wat gebeurt er na de 7 proefdagen?",a3:"Je kiest de maand- of jaarformule. Abonneer je niet, dan blijft je agenda alleen-lezen en kun je later alsnog een abonnement nemen om alle functies terug te krijgen.",q4:"Kan ik opzeggen wanneer ik wil?",a4:"Ja. In Instellingen → Mijn toegang → « Abonnement beheren ». De opzegging gaat in aan het einde van de betaalde periode.",q5:"Moeten mijn klanten de app installeren om te boeken?",a5:"Nee. Ze openen je link, kiezen een tijdslot en geven hun naam. Niets te installeren, geen account nodig.",q6:"Waar worden mijn gegevens bewaard?",a6:"Op Google Firebase-servers in België (Europese Unie). Ze worden nooit doorverkocht. Meer details in ons privacybeleid.",q7:"Werkt spraakinvoer overal?",a7:"In recente versies van Chrome, Edge en Safari, in het Nederlands, Frans en Engels. De browser vraagt één keer toegang tot de microfoon.",
+fh2:"Klaar om te proberen?",fp:"7 dagen gratis, zonder bankkaart. Je merkt snel of je nog zonder kunt.",l1:"Wettelijke vermeldingen",l2:"Voorwaarden",l3:"Privacy"},
+en:{open:"Open the app",kick:"The calendar that thinks for you",h1:"Say it.<br><em>It’s booked.</em>",lead:"Dictate your appointments, know when to leave, let clients book online. Calendar, voice notes, car and expenses: all in one app, on your phone and computer.",cta:"Try free for 7 days",seevid:"▶ Watch the video (1 min 45)",fine:"No card needed for the trial · Then €9.95/month · Cancel anytime",bub1:"“Meeting Thursday 7 pm at the office”",bub1s:"Date, time and place filled in",bub2:"Leave at 1:16 pm",bub2s:"34 min drive + buffer",
+p1t:"No more 5 apps",p1:"Calendar, booking, notes, car log, expenses: all in one place.",p2t:"No more running late",p2:"The app works out the drive to your next appointment and tells you when to leave.",p3t:"No more back-and-forth",p3:"Clients pick a free slot themselves. The appointment lands in your calendar on its own.",
+vk:"In 1 min 45",vh:"A day with MakAgenda",vp:"From 7:30 am until you’re back home: see how the app helps you all day long.",
+fk:"What really changes",fh:"Fewer clicks. More time.",
+f1n:"Voice input",f1h:"You talk, the app fills it in",f1q:"🎤 “Dentist Tuesday 8:30 am”",f1p:"Tap the mic and say your appointment the way you’d tell someone. Date, time and place fill themselves in. You check, you confirm.",
+f2n:"Departure time",f2h:"It knows when you need to leave",f2p:"From your location or your previous appointment, MakAgenda works out the drive to the next one and adds your buffer. One tap and Maps or Waze takes you there.",f2a:"Automatic, nothing to type",f2b:"Adjustable buffer (5, 10, 15 min…)",f2c:"Opens straight in Maps or Waze",
+f3n:"Online booking",f3h:"Clients book on their own",f3p:"Set your free slots and appointment types, then share your link by WhatsApp, Messenger, SMS or email. The client picks a slot: it’s confirmed and added to your calendar.",f3a:"No account needed for your clients",f3b:"Booking slots shown in your week view",f3c:"Ideal for coaches, therapists, freelancers",
+f4n:"Voice notes",f4h:"An idea? Say it, it’s saved",f4p:"Dictate a note on the go, with punctuation by voice. Pin it, copy it or turn it into an appointment in one tap.",
+f5n:"Car",f5h:"Your car, without the paperwork",f5p:"Trips, mileage, fuel, servicing… and the deadlines everyone forgets: inspection, insurance, fire extinguisher. The app reminds you in time.",
+mk:"And also",mh:"Everything you need, nothing complicated",mp:"Turn on only the modules you need: the rest disappears.",
+c1h:"Day, 3 days, week, month",c1p:"Drag an appointment to move it. Mistake? “Undo” puts it back.",c2h:"Google Calendar import",c2p:"Bring in your Google appointments without duplicates.",c3h:"Meetings and polls",c3p:"Suggest several dates, everyone answers, you pick the best.",c4h:"Team calendar",c4p:"A shared calendar where every member can add events.",c5h:"Expenses",c5p:"Sort amounts by category and see your monthly total.",c6h:"Tasks and countdowns",c6p:"Urgent tasks, birthdays, public holidays and “56 days to go until the holidays”.",
+pk:"Pricing",ph:"Simple and clear",pp:"Every feature included, whichever plan you choose.",m1:"Monthly",m2:" / month",m3:"No commitment, cancel anytime.",cta2:"Start the free trial",y0:"2 months free",y1:"Yearly",y2:" / year",y3:"That’s €8.25 a month.",
+tr:"<b>7-day free trial, no card needed.</b> If you don’t subscribe afterwards, your calendar becomes read-only: you lose no data.",i1:"✓ Prices incl. VAT",i2:"✓ Secure payment by Stripe",i3:"✓ Phone + computer",i4:"✓ Data hosted in Europe",
+qh:"Frequently asked questions",q1:"Do I need to download anything?",a1:"No. MakAgenda opens in your browser at makagenda.com. You can add it to your phone’s home screen to open it like an app, and it also works on computer and tablet.",q2:"How do I sign in?",a2:"With your Google account, in one click. Your calendar then syncs across all your devices.",q3:"What happens after the 7-day trial?",a3:"You choose the monthly or yearly plan. If you don’t subscribe, your calendar stays readable in read-only mode, and you can subscribe later to get every feature back.",q4:"Can I cancel whenever I want?",a4:"Yes. In Settings → My access → “Manage my subscription”. Cancellation takes effect at the end of the period already paid.",q5:"Do my clients need the app to book?",a5:"No. They open your link, pick a slot and enter their name. Nothing to install, no account to create.",q6:"Where is my data stored?",a6:"On Google Firebase servers in Belgium (European Union). It is never sold. Details are in our privacy policy.",q7:"Does voice input work everywhere?",a7:"It works in recent Chrome, Edge and Safari, in English, French and Dutch. Your browser will ask once for microphone access.",
+fh2:"Ready to try?",fp:"7 days free, no card needed. You’ll quickly see whether you can do without it.",l1:"Legal notice",l2:"Terms",l3:"Privacy"}};
+const FR={};document.querySelectorAll('[data-i]').forEach(e=>{const k=e.dataset.i;if(!(k in FR))FR[k]=e.hasAttribute('data-html')?e.innerHTML:e.textContent});T.fr=FR;
+function setL(l){if(!T[l])l='fr';const d=T[l];document.querySelectorAll('[data-i]').forEach(e=>{const v=d[e.dataset.i];if(v==null)return;if(e.hasAttribute('data-html'))e.innerHTML=v;else e.textContent=v});document.documentElement.lang=l;document.querySelectorAll('[data-sl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sl===l));try{localStorage.setItem('agenda.lang',l)}catch(e){}}
+document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>setL(b.dataset.sl));
+let L=new URLSearchParams(location.search).get('lang');try{L=L||localStorage.getItem('agenda.lang')}catch(e){}L=L||(navigator.language||'fr').slice(0,2);setL(L);
+</script>
+</body>
+</html>
