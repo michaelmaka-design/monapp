@@ -19,7 +19,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWo
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,indexedDBLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc,runTransaction,addDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
+import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 const cfg={apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"};
 const app=initializeApp(cfg),auth=getAuth(app);
 window.gcalAuth=async hint=>{const a2=getAuth(initializeApp(cfg,'gcal'+Date.now()));const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/calendar.readonly');p.setCustomParameters({prompt:'select_account',...(hint?{login_hint:hint}:{})});
@@ -72,6 +73,10 @@ onAuthStateChanged(auth,u=>{
     teamLeave:tid=>deleteDoc(doc(fs,'teams',tid,'members',u.uid)),
     teamKick:(tid,m)=>deleteDoc(doc(fs,'teams',tid,'members',m)),
     teamUpd:(tid,p)=>updateDoc(doc(fs,'teams',tid),p),
+    subWatch:cb=>onSnapshot(query(collection(fs,'customers',u.uid,'subscriptions'),where('status','in',['trialing','active','past_due'])),sn=>cb(sn.docs.map(d=>({id:d.id,...d.data()}))),e=>{console.warn('subs',e);cb([])}),
+    checkout:(price)=>new Promise(async(res,rej)=>{try{const r=await addDoc(collection(fs,'customers',u.uid,'checkout_sessions'),{price,mode:'subscription',allow_promotion_codes:true,locale:'auto',success_url:location.origin+location.pathname+'?pay=ok#parametres',cancel_url:location.origin+location.pathname+'?pay=cancel#parametres'});
+      const t=setTimeout(()=>{un();rej(new Error('timeout'))},30000);const un=onSnapshot(r,d=>{const x=d.data()||{};if(x.error){clearTimeout(t);un();rej(new Error(x.error.message||'erreur'))}else if(x.url){clearTimeout(t);un();res(x.url)}})}catch(e){rej(e)}}),
+    portal:async()=>{const f=httpsCallable(getFunctions(app,'europe-west1'),'ext-firestore-stripe-payments-createPortalLink');const r=await f({returnUrl:location.origin+location.pathname+'#parametres',locale:'auto'});return r.data.url},
     entWatch:(cb)=>onSnapshot(doc(fs,'ent',u.uid),d=>cb(d.exists()?d.data():null),e=>{console.warn('ent',e);cb(undefined)}),
     entInit:()=>setDoc(doc(fs,'ent',u.uid),{trialStart:Date.now(),email:u.email||'',name:u.displayName||''}).catch(e=>console.warn('entInit',e)),
     cfgWatch:(cb)=>onSnapshot(doc(fs,'cfg','app'),d=>cb(d.exists()?d.data():{}),e=>{console.warn('cfg',e);cb({})}),
@@ -594,7 +599,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
 .badge{position:absolute;top:5px;left:calc(50% + 7px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:18px}.badge:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--on-navy);padding:12px 18px;border-radius:14px;font-weight:600;max-width:90vw;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
 #accSt .acs{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel2)}#accSt .acs b{display:block}#accSt .acs small{color:var(--mute)}
-#accSt .acs.ok{background:light-dark(#dcfce7,#0f2e1c)}#accSt .acs.warn{background:light-dark(#fef3c7,#3a2a07)}#accSt .acs.ro{background:light-dark(#fee2e2,#3a1010)}
+#accSt .acs.ok{background:light-dark(#dcfce7,#0f2e1c)}#accSt .acs.warn{background:light-dark(#fef3c7,#3a2a07)}.pay{display:grid;gap:8px;margin-top:10px}.pay .btn small{font-weight:500;opacity:.85}#accSt .acs.ro{background:light-dark(#fee2e2,#3a1010)}
 .prc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}.prc.off{opacity:.55}.prc .prh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prc .prh b{font-family:ui-monospace,monospace;font-size:17px;letter-spacing:.5px}
 .prc .prm{color:var(--mute);font-size:13px;margin-top:2px}.prc .pra{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.prc .pra button{background:none;border:0;color:var(--brand-d);font:inherit;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline}.prc .prby{font-size:13px;margin-top:6px}
 #roBar{position:sticky;top:0;z-index:60;background:#dc2626;color:#fff;padding:8px 12px;text-align:center;font-weight:600;font-size:14px}#roBar a{color:#fff;text-decoration:underline;margin-left:6px}
@@ -1521,10 +1526,10 @@ function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
 $('#vMic').addEventListener('click',vStart);$('#vQuick').addEventListener('click',()=>{if(location.hash!=='#jour'&&location.hash!=='')location.hash='#jour';setTimeout(vStart,60)});
 
 /* ---------- Accès : essai, codes promo, lecture seule ---------- */
-var TRIAL_DAYS=7,ENT=undefined,APPCFG={},accSubE=null,accSubC=null,PROMOS=[],prSub=null;
+var STRIPE_PRICES={m:'price_1UolusA8233si33W284DXM4q',y:'price_1UolusA8233si33Wbt0t000L'},SUBS=[],accSubS=null,TRIAL_DAYS=7,ENT=undefined,APPCFG={},accSubE=null,accSubC=null,PROMOS=[],prSub=null;
 function accState(){const now=Date.now();
   if(fbIsAdm())return{k:'admin'};
-  const e=ENT||{},pr=e.promo&&(e.promo.until===0||e.promo.until>now)?e.promo:null,sub=e.sub&&e.sub.until>now?e.sub:null;
+  const e=ENT||{},pr=e.promo&&(e.promo.until===0||e.promo.until>now)?e.promo:null,ss=SUBS.find(x=>['active','trialing','past_due'].includes(x.status)),sub=ss?{until:(ss.current_period_end&&ss.current_period_end.seconds?ss.current_period_end.seconds*1000:now+864e5),cancel:!!ss.cancel_at_period_end,yearly:!!(ss.items&&ss.items[0]&&ss.items[0].plan&&ss.items[0].plan.interval==='year')||(ss.price&&ss.price.id===STRIPE_PRICES.y)}:(e.sub&&e.sub.until>now?e.sub:null);
   if(!APPCFG.pay)return{k:'free',pr,sub};
   if(sub)return{k:'sub',sub,pr};if(pr)return{k:'promo',pr};
   if(!ENT)return{k:'wait'};
@@ -1538,14 +1543,24 @@ function renderAcc(){const st=accState(),H=$('#accSt');document.body.classList.t
   let h;
   if(st.k==='admin')h=`<div class="acs ok"><span>🛠</span><div><b>Compte administrateur</b><small>Accès complet, toujours.</small></div></div>`;
   else if(st.k==='free')h=`<div class="acs ok"><span>✅</span><div><b>Accès complet</b><small>${st.pr?prTxt(st.pr)+' — il restera valable après le lancement.':'Gratuit pendant la phase de lancement.'}</small></div></div>`;
-  else if(st.k==='sub')h=`<div class="acs ok"><span>✅</span><div><b>Abonnement actif</b><small>Jusqu’au ${fmtD(st.sub.until)}</small></div></div>`;
+  else if(st.k==='sub')h=`<div class="acs ok"><span>✅</span><div><b>Abonnement ${st.sub.yearly?'annuel':'mensuel'} actif</b><small>${st.sub.cancel?'Résilié : accès jusqu’au ':'Prochain renouvellement le '}${fmtD(st.sub.until)}</small></div></div>`;
   else if(st.k==='promo')h=`<div class="acs ok"><span>🎁</span><div><b>Accès offert</b><small>${prTxt(st.pr)}</small></div></div>`;
   else if(st.k==='trial')h=`<div class="acs warn"><span>⏳</span><div><b>Essai gratuit : encore ${st.left} jour${st.left>1?'s':''}</b><small>Ensuite 9,95 €/mois ou 99 €/an. Ton agenda reste consultable même sans abonnement.</small></div></div>`;
   else if(st.k==='ro')h=`<div class="acs ro"><span>🔒</span><div><b>Lecture seule</b><small>Ton essai est terminé. Tes données sont gardées : abonne-toi ou entre un code pour tout débloquer.</small></div></div>`;
   else h=`<div class="acs"><span>…</span><div><b>Vérification…</b></div></div>`;
+  const showPay=(APPCFG.pay||fbIsAdm())&&st.k!=='promo'&&!(st.pr&&st.k==='free'),hasSub=st.k==='sub'||(st.sub&&st.k!=='ro')||SUBS.some(x=>['active','trialing','past_due'].includes(x.status));
+  if(st.k==='admin'&&SUBS.length)h+=`<p class="hint" style="margin:8px 0 0">🧪 Abonnement de test : ${esc(SUBS[0].status)}</p>`;
+  if(hasSub)h+=`<div class="pay"><button type="button" class="btn" data-pay="portal">⚙️ Gérer mon abonnement / mes factures</button></div>`;
+  else if(showPay)h+=`<div class="pay">${fbIsAdm()&&!APPCFG.pay?'<p class="hint" style="margin:0 0 6px">🛠 Visible pour toi seulement (mode test Stripe).</p>':''}<button type="button" class="btn hv" data-pay="m">S’abonner – 9,95 €/mois</button><button type="button" class="btn hv" data-pay="y">S’abonner – 99 €/an <small>(2 mois offerts)</small></button><p class="hint" style="margin:6px 0 0;font-size:12px">Paiement sécurisé par Stripe. Résiliable à tout moment. En t’abonnant, tu acceptes les <a href="legal.html#conditions" target="_blank">conditions</a>.</p></div>`;
   H.innerHTML=h}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const P=window.fbPub;if(!P){toast('Connecte-toi d’abord');return}
+  const k=b.dataset.pay;document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);const old=b.innerHTML;b.textContent='⏳ Ouverture du paiement…';
+  try{const url=k==='portal'?await P.portal():await P.checkout(STRIPE_PRICES[k]);location.assign(url)}
+  catch(x){console.warn(x);toast('Le paiement n’a pas pu s’ouvrir, réessaie dans un instant');b.innerHTML=old;document.querySelectorAll('[data-pay]').forEach(y=>y.disabled=false)}});
+(function(){const q=new URLSearchParams(location.search).get('pay');if(!q)return;setTimeout(()=>toast(q==='ok'?'🎉 Merci ! Ton abonnement est en cours d’activation…':'Paiement annulé'),800);history.replaceState(null,'',location.pathname+location.hash)})();
 function accStart(){const P=window.fbPub;if(!P||!P.entWatch||accSubE)return;
   accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc()});
+  if(P.subWatch)accSubS=P.subWatch(L=>{SUBS=L||[];renderAcc()});
   accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined)ENT=e;renderAcc()});
   if(fbIsAdm()&&!prSub)prSub=P.promoAll(L=>{PROMOS=L.sort((a,b)=>(b.created||0)-(a.created||0));renderPromos()})}
 addEventListener('fbpub',accStart);if(window.fbPub)setTimeout(accStart,0);
