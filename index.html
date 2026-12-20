@@ -19,7 +19,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWo
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,indexedDBLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch,getDocs,query,where,updateDoc,getDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const cfg={apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",storageBucket:"monapp-a8f53.firebasestorage.app",messagingSenderId:"34781039311",appId:"1:34781039311:web:7cfb753b0bf078569705ba"};
 const app=initializeApp(cfg),auth=getAuth(app);
 window.gcalAuth=async hint=>{const a2=getAuth(initializeApp(cfg,'gcal'+Date.now()));const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/calendar.readonly');p.setCustomParameters({prompt:'select_account',...(hint?{login_hint:hint}:{})});
@@ -72,6 +72,22 @@ onAuthStateChanged(auth,u=>{
     teamLeave:tid=>deleteDoc(doc(fs,'teams',tid,'members',u.uid)),
     teamKick:(tid,m)=>deleteDoc(doc(fs,'teams',tid,'members',m)),
     teamUpd:(tid,p)=>updateDoc(doc(fs,'teams',tid),p),
+    entWatch:(cb)=>onSnapshot(doc(fs,'ent',u.uid),d=>cb(d.exists()?d.data():null),e=>{console.warn('ent',e);cb(undefined)}),
+    entInit:()=>setDoc(doc(fs,'ent',u.uid),{trialStart:Date.now(),email:u.email||'',name:u.displayName||''}).catch(e=>console.warn('entInit',e)),
+    cfgWatch:(cb)=>onSnapshot(doc(fs,'cfg','app'),d=>cb(d.exists()?d.data():{}),e=>{console.warn('cfg',e);cb({})}),
+    cfgSet:p=>setDoc(doc(fs,'cfg','app'),p,{merge:true}),
+    redeem:async code=>{const pr=doc(fs,'promo',code),by=doc(fs,'promo',code,'by',u.uid),er=doc(fs,'ent',u.uid);
+      const ps=await getDoc(pr);if(!ps.exists())return{err:'inconnu'};const P=ps.data();if(!P.on)return{err:'off'};if((P.used||0)>=(P.max||1))return{err:'plein'};
+      const bs=await getDoc(by).catch(()=>null);if(bs&&bs.exists())return{err:'deja'};
+      const now=Date.now(),until=P.days>0?now+P.days*86400000:0;const b=writeBatch(fs);
+      b.update(pr,{used:(P.used||0)+1});b.set(by,{at:now,email:u.email||'',name:u.displayName||''});b.update(er,{promo:{code,until,at:now}});
+      try{await b.commit();return{ok:true,until,days:P.days||0}}catch(e){console.warn('redeem',e);return{err:'refus'}}},
+    promoAll:cb=>onSnapshot(collection(fs,'promo'),sn=>cb(sn.docs.map(d=>({code:d.id,...d.data()}))),e=>console.warn('promo',e)),
+    promoCreate:(code,d)=>setDoc(doc(fs,'promo',code),{...d,used:0,on:true,created:Date.now()}),
+    promoUpd:(code,p)=>updateDoc(doc(fs,'promo',code),p),
+    promoDel:async code=>{const sn=await getDocs(collection(fs,'promo',code,'by'));for(const d of sn.docs)await deleteDoc(d.ref);await deleteDoc(doc(fs,'promo',code))},
+    promoBy:code=>getDocs(collection(fs,'promo',code,'by')).then(sn=>sn.docs.map(d=>({uid:d.id,...d.data()}))),
+    promoGet:code=>getDoc(doc(fs,'promo',code)).then(d=>d.exists()?d.data():null),
     teamDelete:async(tid,code)=>{if(code)await deleteDoc(doc(fs,'teamJoin',code)).catch(()=>{});await deleteDoc(doc(fs,'teams',tid))}};
   window.dispatchEvent(new Event('fbpub'));
   if(!resolved){resolved=true;window.__fbResolve(api)}
@@ -154,6 +170,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .chev{height:3px;background:linear-gradient(90deg,var(--brand),#f3a36f)}
 </style>
 <div id="offB" class="offb" hidden></div>
+<div id="roBar" hidden>🔒 Lecture seule : ton essai gratuit est terminé.<a href="#parametres" data-acc>S’abonner ou entrer un code</a></div>
 <header class="top"><div class="row"><div><h1>MakAgenda</h1><small id="today"></small></div><span style="display:flex;gap:8px;align-items:center;flex:none"><button class="thb" id="sBtn" type="button" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="thb" id="pBtn" href="#parametres" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><button class="thb" id="thBtn" aria-label="Mode sombre" title="Mode sombre"></button><span class="chip" id="chip">…</span></span></div></header>
 <div class="chev" aria-hidden="true"></div>
 
@@ -447,6 +464,8 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
 </section>
 <section id="v-param" hidden>
   <h2>Paramètres</h2>
+  <div class="card pc" id="pAccess"><h3>⭐ Mon accès</h3><div id="accSt"></div>
+    <form id="fCode" class="inl" autocomplete="off" style="margin-top:10px"><input type="text" id="accCode" placeholder="J’ai un code (ex. MAKA-JULIE)" maxlength="30" autocapitalize="characters" aria-label="Code"><button class="btn hv" type="submit" style="flex:0 0 auto">Valider</button></form></div>
   <div class="card pc" id="pLang" data-notr><h3>🌍 Langue · Taal · Language</h3><select id="pLangS" aria-label="Langue"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="en">English</option></select></div>
   <div class="card pc"><h3>Modules</h3><p class="hint">Active seulement ce dont tu as besoin : un module désactivé disparaît de l'appli (tes données restent gardées).</p><div id="pMods" class="pmods"></div></div>
   <div class="card pc"><h3>Maison et travail</h3><p class="hint">Pour les boutons « Retour maison » et tes deux lieux de travail (nom au choix) de l’accueil, et le raccourci 🏠 des trajets.</p>
@@ -477,7 +496,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
       <button class="btn hv" type="submit" id="fbSendB">Envoyer au développeur</button>
     </form>
     <div id="fbMineL"></div>
-    <a class="btn" href="#admin" id="pAdm" hidden style="margin-top:10px">🛠 Messages reçus <span id="admN"></span></a>
+    <a class="btn" href="#admin" id="pAdm" hidden style="margin-top:10px">🛠 Admin : messages et codes promo <span id="admN"></span></a>
   </div>
   <div class="card pc" id="pThC"><h3>🎨 Mes thèmes et couleurs</h3><p class="hint">Crée tes propres thèmes (travail, sport, famille…) et choisis leur couleur. Ils sont personnels : chaque utilisateur a les siens.</p><div id="pThSlot"></div></div>
   <div id="pAcc"><details class="card" id="fbTools" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">⚙️ Compte et données</summary>
@@ -493,6 +512,15 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <div class="psave"><button class="btn hv" type="button" id="pSaveAll">✔ Enregistrer et revenir à l’accueil</button></div>
 </section>
 <section id="v-admin" hidden>
+  <h2>🎁 Codes promo</h2>
+  <div class="card" id="admPromo"><p class="hint" style="margin-top:0">Offre l’appli à tes proches : crée un code, envoie-le, ils le tapent dans Paramètres → Mon accès.</p>
+    <form id="fPromo" autocomplete="off" style="display:grid;gap:8px">
+      <div class="inl"><input type="text" id="prCode" placeholder="Code (ex. MAKA-JULIE)" maxlength="30" required autocapitalize="characters" aria-label="Code"><button type="button" class="btn" id="prGen" style="flex:0 0 auto">🎲 Générer</button></div>
+      <div class="inl"><select id="prDays" aria-label="Durée offerte"><option value="30">1 mois offert</option><option value="90">3 mois offerts</option><option value="182">6 mois offerts</option><option value="365">1 an offert</option><option value="0" selected>À vie</option></select>
+        <select id="prMax" aria-label="Nombre d’utilisations"><option value="1">1 personne</option><option value="2">2 personnes</option><option value="5">5 personnes</option><option value="10">10 personnes</option><option value="50">50 personnes</option></select></div>
+      <input type="text" id="prNote" placeholder="Pour qui ? (note pour toi, ex. Julie)" maxlength="60">
+      <button class="btn hv" type="submit">＋ Créer le code</button></form>
+    <div id="prList" style="margin-top:12px"></div></div>
   <h2>🛠 Messages reçus</h2>
   <div class="seg" id="admF" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">Tous</button><button type="button" data-f="nouveau" aria-pressed="false">Nouveaux</button><button type="button" data-f="encours" aria-pressed="false">En cours</button><button type="button" data-f="fait" aria-pressed="false">Faits</button><button type="button" data-f="refuse" aria-pressed="false">Refusés</button></div>
   <div id="admL"></div>
@@ -564,6 +592,11 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:5px;left:calc(50% + 7px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:18px}.badge:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--on-navy);padding:12px 18px;border-radius:14px;font-weight:600;max-width:90vw;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+#accSt .acs{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel2)}#accSt .acs b{display:block}#accSt .acs small{color:var(--mute)}
+#accSt .acs.ok{background:light-dark(#dcfce7,#0f2e1c)}#accSt .acs.warn{background:light-dark(#fef3c7,#3a2a07)}#accSt .acs.ro{background:light-dark(#fee2e2,#3a1010)}
+.prc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}.prc.off{opacity:.55}.prc .prh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.prc .prh b{font-family:ui-monospace,monospace;font-size:17px;letter-spacing:.5px}
+.prc .prm{color:var(--mute);font-size:13px;margin-top:2px}.prc .pra{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.prc .pra button{background:none;border:0;color:var(--brand-d);font:inherit;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:underline}.prc .prby{font-size:13px;margin-top:6px}
+#roBar{position:sticky;top:0;z-index:60;background:#dc2626;color:#fff;padding:8px 12px;text-align:center;font-weight:600;font-size:14px}#roBar a{color:#fff;text-decoration:underline;margin-left:6px}
 #today{color:#ff6347!important;font-weight:600}
 #depCard{margin-top:12px;padding:12px 14px;display:grid;gap:6px;border-left:6px solid #e8743b}
 #depCard .dh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#depCard .dh b{font-size:22px}#depCard .dh span{color:var(--mute);font-size:15px}
@@ -671,8 +704,8 @@ function savePend(){try{localStorage.setItem(PKEY,JSON.stringify(PEND))}catch(e)
 function offBadge(){const n=Object.keys(PEND).length,el=document.getElementById('offB');if(!el)return;el.hidden=navigator.onLine&&(!n||!db);el.textContent=!navigator.onLine?(n?`Hors connexion · ${n} modif. en attente`:'Hors connexion'):`Synchronisation… (${n})`}
 let flushing=false;
 async function flush(){if(!db||flushing)return;flushing=true;try{for(const id of Object.keys(PEND)){const o=PEND[id];try{if(o.op==='del')await db.doc('items/'+id).delete();else await db.doc('items/'+id).set(o.data);if(PEND[id]===o)delete PEND[id];savePend()}catch(e){break}}}finally{flushing=false;offBadge()}}
-async function save(it){if(it.team){teamSave(it);return}items[it.id]=it;cache();render();PEND[it.id]={op:'set',data:it};savePend();flush()}
-async function del(id){if(String(id).startsWith('T:')){teamDel(id);return}delete items[id];cache();render();PEND[id]={op:'del'};savePend();flush()}
+async function save(it){if(it&&it.id!=='settings'&&accBlock())return;if(it.team){teamSave(it);return}items[it.id]=it;cache();render();PEND[it.id]={op:'set',data:it};savePend();flush()}
+async function del(id){if(id!=='settings'&&accBlock())return;if(String(id).startsWith('T:')){teamDel(id);return}delete items[id];cache();render();PEND[id]={op:'del'};savePend();flush()}
 addEventListener('online',()=>{offBadge();flush()});addEventListener('offline',offBadge);setInterval(flush,30000);
 
 const list=()=>Object.values(items);
@@ -1485,6 +1518,65 @@ function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
     L.innerHTML=`✅ « ${esc(t)} »<br><small>${R.date?esc(fmtDay(R.date)):'Date à choisir'}${R.time?' · '+R.time+(R.end?'–'+R.end:''):''}${R.place?' · 📍 '+esc($('#fNew').place.value):''} — vérifie puis appuie sur Ajouter.</small>`;setTimeout(()=>{$('#fTitle').scrollIntoView({block:'center',behavior:'smooth'})},50)};
   try{r.start()}catch(e){vRec=null;toast('Impossible de démarrer le micro')}}
 $('#vMic').addEventListener('click',vStart);$('#vQuick').addEventListener('click',()=>{if(location.hash!=='#jour'&&location.hash!=='')location.hash='#jour';setTimeout(vStart,60)});
+
+/* ---------- Accès : essai, codes promo, lecture seule ---------- */
+var TRIAL_DAYS=7,ENT=undefined,APPCFG={},accSubE=null,accSubC=null,PROMOS=[],prSub=null;
+function accState(){const now=Date.now();
+  if(fbIsAdm())return{k:'admin'};
+  const e=ENT||{},pr=e.promo&&(e.promo.until===0||e.promo.until>now)?e.promo:null,sub=e.sub&&e.sub.until>now?e.sub:null;
+  if(!APPCFG.pay)return{k:'free',pr,sub};
+  if(sub)return{k:'sub',sub,pr};if(pr)return{k:'promo',pr};
+  if(!ENT)return{k:'wait'};
+  const end=Math.max(e.trialStart||now,APPCFG.payStart||0)+TRIAL_DAYS*86400000;
+  return end>now?{k:'trial',left:Math.ceil((end-now)/86400000),end}:{k:'ro'}}
+function accBlock(){const st=accState();if(st.k!=='ro')return false;setTimeout(()=>toast('Lecture seule : abonne-toi ou entre un code pour modifier ton agenda'),30);return true}
+document.addEventListener('submit',e=>{if(accState().k!=='ro'||e.target.closest('#v-param,#v-admin,#fbLogin'))return;e.preventDefault();e.stopImmediatePropagation();accBlock()},true);
+const fmtD=t=>new Date(t).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'});
+function renderAcc(){const st=accState(),H=$('#accSt');document.body.classList.toggle('ro',st.k==='ro');const rb=$('#roBar');if(rb)rb.hidden=st.k!=='ro';if(!H)return;
+  const prTxt=p=>p?(p.until===0?`🎁 Accès offert <b style="display:inline">à vie</b> (code ${esc(p.code)})`:`🎁 Accès offert jusqu’au ${fmtD(p.until)} (code ${esc(p.code)})`):'';
+  let h;
+  if(st.k==='admin')h=`<div class="acs ok"><span>🛠</span><div><b>Compte administrateur</b><small>Accès complet, toujours.</small></div></div>`;
+  else if(st.k==='free')h=`<div class="acs ok"><span>✅</span><div><b>Accès complet</b><small>${st.pr?prTxt(st.pr)+' — il restera valable après le lancement.':'Gratuit pendant la phase de lancement.'}</small></div></div>`;
+  else if(st.k==='sub')h=`<div class="acs ok"><span>✅</span><div><b>Abonnement actif</b><small>Jusqu’au ${fmtD(st.sub.until)}</small></div></div>`;
+  else if(st.k==='promo')h=`<div class="acs ok"><span>🎁</span><div><b>Accès offert</b><small>${prTxt(st.pr)}</small></div></div>`;
+  else if(st.k==='trial')h=`<div class="acs warn"><span>⏳</span><div><b>Essai gratuit : encore ${st.left} jour${st.left>1?'s':''}</b><small>Ensuite 9,95 €/mois ou 99 €/an. Ton agenda reste consultable même sans abonnement.</small></div></div>`;
+  else if(st.k==='ro')h=`<div class="acs ro"><span>🔒</span><div><b>Lecture seule</b><small>Ton essai est terminé. Tes données sont gardées : abonne-toi ou entre un code pour tout débloquer.</small></div></div>`;
+  else h=`<div class="acs"><span>…</span><div><b>Vérification…</b></div></div>`;
+  H.innerHTML=h}
+function accStart(){const P=window.fbPub;if(!P||!P.entWatch||accSubE)return;
+  accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc()});
+  accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined)ENT=e;renderAcc()});
+  if(fbIsAdm()&&!prSub)prSub=P.promoAll(L=>{PROMOS=L.sort((a,b)=>(b.created||0)-(a.created||0));renderPromos()})}
+addEventListener('fbpub',accStart);if(window.fbPub)setTimeout(accStart,0);
+const normCode=v=>(v||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9-]/g,'').slice(0,30);
+$('#fCode').addEventListener('submit',async e=>{e.preventDefault();const P=window.fbPub;const c=normCode($('#accCode').value);if(!c){toast('Tape ton code');return}if(!P){toast('Connecte-toi d’abord');return}
+  const b=e.target.querySelector('button');b.disabled=true;
+  try{if(!ENT)await P.entInit();const r=await P.redeem(c);
+    if(r.ok){$('#accCode').value='';toast(r.days?'🎁 Code accepté : '+r.days+' jours offerts !':'🎁 Code accepté : accès offert à vie !')}
+    else toast({inconnu:'Code inconnu, vérifie l’orthographe',off:'Ce code n’est plus actif',plein:'Ce code a déjà été utilisé le nombre de fois prévu',deja:'Tu as déjà utilisé ce code',refus:'Le code n’a pas pu être validé, réessaie'}[r.err]||'Code refusé')}
+  finally{b.disabled=false}});
+$('#accCode').addEventListener('input',e=>{const v=normCode(e.target.value);if(v!==e.target.value)e.target.value=v});
+document.addEventListener('click',e=>{if(e.target.closest('[data-acc]'))setTimeout(()=>{const c=$('#pAccess');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},120)});
+/* admin : codes */
+function prDur(d){return d>0?(d%365===0?(d/365)+' an'+(d>365?'s':''):d>=28&&d%30<3?Math.round(d/30)+' mois':d+' jours')+' offert'+(d>=28?'':'s'):'à vie'}
+function renderPromos(){const H=$('#prList');if(!H)return;if(!PROMOS.length){H.innerHTML='<p class="empty">Aucun code pour l’instant.</p>';return}
+  H.innerHTML=PROMOS.map(p=>`<div class="prc${p.on?'':' off'}" data-pc="${esc(p.code)}"><div class="prh"><b>${esc(p.code)}</b><span class="pill" style="background:${p.on?'#16a34a':'#6b7280'};color:#fff">${p.on?'Actif':'Désactivé'}</span></div>
+    <div class="prm">${prDur(p.days||0)} · utilisé ${p.used||0}/${p.max||1}${p.note?' · pour '+esc(p.note):''}</div>
+    <div class="pra"><button type="button" data-pa="share">Partager</button><button type="button" data-pa="who">Qui l’a utilisé ?</button><button type="button" data-pa="tog">${p.on?'Désactiver':'Réactiver'}</button><button type="button" data-pa="del">Supprimer</button></div><div class="prby" hidden></div></div>`).join('')}
+$('#prGen').addEventListener('click',()=>{const n=normCode($('#prNote').value).replace(/-/g,'').slice(0,10);const r=Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');$('#prCode').value='MAKA-'+(n?n+'-':'')+r});
+$('#prCode').addEventListener('input',e=>{const v=normCode(e.target.value);if(v!==e.target.value)e.target.value=v});
+$('#fPromo').addEventListener('submit',async e=>{e.preventDefault();const P=window.fbPub;if(!P||!fbIsAdm())return;const code=normCode($('#prCode').value);if(code.length<4){toast('Code trop court (4 caractères minimum)');return}
+  if(PROMOS.some(p=>p.code===code)){toast('Ce code existe déjà');return}
+  try{await P.promoCreate(code,{days:+$('#prDays').value,max:+$('#prMax').value,note:$('#prNote').value.trim().slice(0,60)});$('#prCode').value='';$('#prNote').value='';toast('Code '+code+' créé')}catch(x){console.warn(x);toast('Création impossible')}});
+$('#prList').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const c=b.closest('[data-pc]'),code=c.dataset.pc,p=PROMOS.find(x=>x.code===code),P=window.fbPub;if(!p||!P)return;
+  const a=b.dataset.pa;
+  if(a==='tog')P.promoUpd(code,{on:!p.on}).catch(()=>toast('Modification impossible'));
+  else if(a==='del'){P.promoDel(code).then(()=>toast('Code supprimé (les accès déjà offerts restent valables)')).catch(()=>toast('Suppression impossible'))}
+  else if(a==='who'){const box=c.querySelector('.prby');if(!box.hidden){box.hidden=true;return}box.hidden=false;box.textContent='Chargement…';
+    const L=await P.promoBy(code).catch(()=>[]);box.innerHTML=L.length?L.sort((x,y)=>x.at-y.at).map(x=>`• ${esc(x.name||x.email||'?')} <span class="hint">${esc(x.email||'')} · ${fmtD(x.at)}</span>`).join('<br>'):'Personne pour l’instant.'}
+  else if(a==='share'){const u=new URL('./#parametres',location.href).href,txt=`Je t’offre MakAgenda (${prDur(p.days||0)}) 🎁\n1. Ouvre ${u}\n2. Connecte-toi\n3. Dans Paramètres → Mon accès, entre le code : ${code}`;
+    if(navigator.share){try{await navigator.share({title:'MakAgenda offert',text:txt});return}catch(x){if(x&&x.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(txt);toast('Message copié : colle-le à ton proche')}catch(x){prompt('Message à envoyer :',txt)}}});
 
 /* ---------- Heure de départ ---------- */
 const ORS_KEY='';
