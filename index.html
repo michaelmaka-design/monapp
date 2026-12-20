@@ -1280,7 +1280,7 @@ function renderAdmPay(){const h=$('#admPay');if(!h)return;const on=!!APPCFG.pay;
 document.addEventListener('click',async e=>{const t=e.target.closest('#admPayAsk,#admPayNo,#admPayGo');if(!t)return;
   if(t.id==='admPayAsk'){admPayAsk=true;renderAdmPay();return}
   if(t.id==='admPayNo'){admPayAsk=false;renderAdmPay();return}
-  const P=window.fbPub;if(!P||!fbIsAdm())return;t.disabled=true;
+  const P=window.fbPub;if(!P||!fbIsAdm())return;t.disabled=true;admPayAsk=false;
   try{await P.cfgSet(t.dataset.v==='on'?{pay:true,payStart:Date.now()}:{pay:false});admPayAsk=false;toast(t.dataset.v==='on'?'Paiement activé':'Paiement désactivé')}catch(err){t.disabled=false;toast('Impossible d’enregistrer : '+(err&&err.code||err))}
 });
 function renderAdm(){const h=$('#admL');if(!h)return;if(h.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;const L=FBA.filter(m=>!admF||m.status===admF);
