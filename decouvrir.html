@@ -353,5 +353,19 @@ if(/^AMI-[A-Z0-9]{5}$/.test(RF)){document.querySelectorAll('a[href="/"]').forEac
  document.querySelector('header').after(b);T.nl.rb='Een vriend schenkt je je 2e maand! Code';T.nl.rb2='wordt automatisch toegepast bij je inschrijving.';T.en.rb='A friend is giving you your 2nd month free! Code';T.en.rb2='is applied automatically when you sign up.';FR.rb=b.querySelector('[data-i=rb]').textContent;FR.rb2=b.querySelector('[data-i=rb2]').textContent}
 let L=new URLSearchParams(location.search).get('lang');try{L=L||localStorage.getItem('agenda.lang')}catch(e){}L=L||(navigator.language||'fr').slice(0,2);setL(L);
 </script>
+<script type="module">
+// Statistiques anonymes de la page (aucun cookie, aucune donnée personnelle) : 1 fois par visite et par compteur
+const once=k=>{try{if(sessionStorage.getItem('st.'+k))return false;sessionStorage.setItem('st.'+k,'1');return true}catch(e){return true}};
+let dbP=null;
+const db=()=>dbP||(dbP=Promise.all([import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js')]).then(([A,F])=>{
+  const app=A.initializeApp({apiKey:"AIzaSyD0ncCME4642gUHj8V55NakPwZsJX5WEJE",authDomain:"monapp-a8f53.firebaseapp.com",projectId:"monapp-a8f53",appId:"1:34781039311:web:7cfb753b0bf078569705ba"},'stats');
+  return {F,ref:F.doc(F.getFirestore(app),'stats','promo')}}));
+const bump=k=>{if(!once(k))return;db().then(({F,ref})=>F.updateDoc(ref,{[k]:F.increment(1)})).catch(()=>{})};
+addEventListener('load',()=>setTimeout(()=>bump('visits'),1500));
+const v=document.querySelector('.vbox video');
+if(v){v.addEventListener('play',()=>bump('plays'));
+  v.addEventListener('timeupdate',()=>{if(v.duration&&v.currentTime/v.duration>=.5)bump('half')});
+  v.addEventListener('ended',()=>bump('ends'))}
+</script>
 </body>
 </html>

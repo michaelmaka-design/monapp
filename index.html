@@ -94,6 +94,8 @@ onAuthStateChanged(auth,u=>{
     promoDel:async code=>{const sn=await getDocs(collection(fs,'promo',code,'by'));for(const d of sn.docs)await deleteDoc(d.ref);await deleteDoc(doc(fs,'promo',code))},
     promoBy:code=>getDocs(collection(fs,'promo',code,'by')).then(sn=>sn.docs.map(d=>({uid:d.id,...d.data()}))),
     promoGet:code=>getDoc(doc(fs,'promo',code)).then(d=>d.exists()?d.data():null),
+    statsGet:()=>getDoc(doc(fs,'stats','promo')).then(d=>d.exists()?d.data():null),
+    statsInit:()=>setDoc(doc(fs,'stats','promo'),{visits:0,plays:0,half:0,ends:0,since:Date.now()}),
     refMine:()=>getDocs(query(collection(fs,'ref'),where('uid','==',u.uid))).then(sn=>sn.empty?null:sn.docs[0].id),
     refCreate:code=>setDoc(doc(fs,'ref',code),{uid:u.uid,created:Date.now()}),
     refGet:code=>getDoc(doc(fs,'ref',code)).then(d=>d.exists()?d.data():null),
@@ -153,6 +155,7 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-hei
 .onbf{display:flex;gap:10px;align-items:center}.onbf .btn{margin-left:auto;min-width:130px}
 .ulk{color:#2563eb;font-weight:600;text-decoration:underline;word-break:break-all}
 .refc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(232,116,59,.08);border-radius:12px;padding:8px 8px 8px 12px}.refc b{letter-spacing:.06em}
+.stg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stg div{background:rgba(232,116,59,.08);border-radius:12px;padding:10px}.stg b{display:block;font-size:26px;line-height:1.1}.stg small{color:var(--tc,#667085)}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -525,6 +528,8 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <div class="psave"><button class="btn hv" type="button" id="pSaveAll">✔ Enregistrer et revenir à l’accueil</button></div>
 </section>
 <section id="v-admin" hidden>
+  <h2>📊 Page de vente</h2>
+  <div class="card" id="admStats"><p class="hint" style="margin:0">Chargement…</p></div>
   <h2>💳 Paiement</h2>
   <div class="card" id="admPay"></div>
   <h2>🎁 Codes promo</h2>
@@ -1280,6 +1285,12 @@ function fbStart(){const P=window.fbPub;if(!P||fbSubM)return;fbSubM=P.fbMine(L=>
 addEventListener('fbpub',fbStart);if(window.fbPub)setTimeout(fbStart,0);
 function renderFbMine(){const h=$('#fbMineL');if(!h)return;h.innerHTML=FBM.length?'<h4 style="margin:14px 0 6px">Mes messages</h4>'+FBM.map(m=>`<div class="fbm"><div class="fbh"><b>${FBT[m.type]||''}</b>${fbPill(m.status)}<small>${fbDate(m.created)}</small></div><p>${esc(m.text)}</p>${m.reply?`<div class="fbr"><b>Réponse du développeur :</b><br>${esc(m.reply)}</div>`:''}</div>`).join(''):''}
 function renderAdmN(){const a=$('#pAdm');if(!a)return;a.hidden=!fbIsAdm();const n=FBA.filter(m=>m.status==='nouveau').length;$('#admN').textContent=n?'('+n+' nouveau'+(n>1?'x':'')+')':''}
+async function renderStats(){const h=$('#admStats'),P=window.fbPub;if(!h||!P||!P.statsGet||!fbIsAdm())return;
+  try{let d=await P.statsGet();if(!d){await P.statsInit();d=await P.statsGet()}
+    const n=k=>(d&&d[k])||0,pc=(a,b)=>b?Math.round(a*100/b)+' %':'–';
+    h.innerHTML=`<div class="stg"><div><b>${n('visits')}</b><small>visites de la page</small></div><div><b>${n('plays')}</b><small>vidéo lancée (${pc(n('plays'),n('visits'))})</small></div><div><b>${n('half')}</b><small>vue à moitié</small></div><div><b>${n('ends')}</b><small>vue jusqu’au bout (${pc(n('ends'),n('plays'))})</small></div></div><p class="hint" style="margin:8px 0 0">Depuis le ${new Date(d.since||Date.now()).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'})} · 1 fois par visite · <a href="#" id="stRef">Actualiser</a> · <a href="decouvrir" target="_blank">Voir la page</a></p>`}
+  catch(e){console.warn('stats',e);h.innerHTML='<p class="hint" style="margin:0">Statistiques indisponibles pour le moment.</p>'}}
+document.addEventListener('click',e=>{if(e.target.closest('#stRef')){e.preventDefault();renderStats()}});
 var admPayAsk=false;
 function renderAdmPay(){const h=$('#admPay');if(!h)return;const on=!!APPCFG.pay;const d=APPCFG.payStart?new Date(APPCFG.payStart).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):'';
   if(on)h.innerHTML=`<p style="margin:0 0 6px"><b>✅ Paiement activé</b>${d?` depuis le ${d}`:''}.</p><p class="hint" style="margin:0 0 10px">Les nouveaux utilisateurs ont 7 jours d’essai, puis lecture seule sans abonnement ou code promo.</p>`+(admPayAsk?`<p class="hint" style="margin:0 0 8px;color:#b42318">Désactiver rend l’appli gratuite pour tout le monde (les abonnements Stripe continuent d’être prélevés).</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="admPayGo" data-v="off" style="background:#b42318;color:#fff">Oui, désactiver</button><button type="button" class="btn" id="admPayNo">Annuler</button></div>`:`<button type="button" class="btn" id="admPayAsk">Désactiver le paiement…</button>`);
@@ -1582,6 +1593,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]
 (function(){const q=new URLSearchParams(location.search).get('pay');if(!q)return;setTimeout(()=>toast(q==='ok'?'🎉 Merci ! Ton abonnement est en cours d’activation…':'Paiement annulé'),800);history.replaceState(null,'',location.pathname+location.hash)})();
 function accStart(){const P=window.fbPub;if(!P||!P.entWatch||accSubE)return;
   accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc();renderAdmPay()});
+  if(fbIsAdm())renderStats();
   if(P.subWatch)accSubS=P.subWatch(L=>{const had=SUBS.length;SUBS=L||[];renderAcc();if(SUBS.length&&!had&&P.refreshClaims){[2000,10000,30000].forEach(t=>setTimeout(()=>P.refreshClaims().catch(()=>{}),t))}});
   accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined){ENT=e;refPendingTry()}renderAcc();renderRef()});
   refEnsure();
