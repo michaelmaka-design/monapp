@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif}
 header{background:var(--panel);border-bottom:3px solid var(--brand);padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 header img{width:40px;height:40px;border-radius:10px}
-header a.back{margin-left:auto;color:var(--brand);font-weight:700;text-decoration:none}
+header .lg{margin-left:auto;display:flex;gap:4px}header .lg button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 8px;font:inherit;font-weight:700;cursor:pointer}header .lg button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}header a.back{color:var(--brand);font-weight:700;text-decoration:none}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.15}
 header h1{margin:0;font-size:26px}
 nav.toc{display:flex;gap:8px;flex-wrap:wrap;max-width:860px;margin:18px auto 0;padding:0 16px}
@@ -31,13 +31,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 th{background:light-dark(#f9fafb,#20242d)}
 a{color:var(--brand)}
-footer{text-align:center;color:var(--mute);font-size:14px;padding:20px}
+@media(max-width:520px){header a.back{font-size:0}header a.back::before{content:"✕";font-size:22px}header h1{font-size:22px}}footer{text-align:center;color:var(--mute);font-size:14px;padding:20px}
 </style>
 </head>
 <body>
-<header><img src="icon-192.png" alt=""><h1>MakAgenda</h1><a class="back" href="./">← Retour à l’appli</a></header>
-<nav class="toc"><a href="#mentions">Mentions légales</a><a href="#conditions">Conditions générales</a><a href="#confidentialite">Confidentialité</a></nav>
-<main>
+<header><img src="icon-192.png" alt=""><h1>MakAgenda</h1><span class="lg"><button data-sl="fr">FR</button><button data-sl="nl">NL</button><button data-sl="en">EN</button></span><a class="back" href="./" id="bk">← Retour à l’appli</a></header>
+<nav class="toc"><a href="#mentions" id="t1">Mentions légales</a><a href="#conditions" id="t2">Conditions générales</a><a href="#confidentialite" id="t3">Confidentialité</a></nav>
+<main lang="fr" data-l="fr">
 
 <section id="mentions">
 <h2>Mentions légales</h2>
@@ -157,6 +157,205 @@ Nom de domaine et messagerie : OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.
 <p>Cette politique peut évoluer ; la date de mise à jour figure en haut. En cas de changement important, tu en seras informé dans l’application.</p>
 </section>
 </main>
+<main lang="nl" data-l="nl">
+<section id="mentions">
+<h2>Wettelijke vermeldingen</h2>
+<p class="maj">Laatst bijgewerkt: 20 december 2026</p>
+<h3>Uitgever</h3>
+<p>MakAgenda wordt uitgegeven door <b>Michaël Maka</b>, onderneming natuurlijk persoon (zelfstandige in bijberoep).<br>
+Rue Chantraine 162/12, 4420 Saint-Nicolas, België<br>
+Ondernemingsnummer (KBO): <b>0603.968.916</b><br>
+Btw-nummer: <b>BE0603968916</b><br>
+Contact: <a href="mailto:contact@makagenda.com">contact@makagenda.com</a></p>
+<h3>Hosting</h3>
+<p>Website en applicatie: GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Verenigde Staten.<br>
+Accounts en gegevens: Google Firebase, Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland.<br>
+Domeinnaam en e-mail: OVH SAS, 2 rue Kellermann, 59100 Roubaix, Frankrijk.</p>
+<h3>Intellectuele eigendom</h3>
+<p>De naam MakAgenda, het logo, de applicatie, de teksten en de vormgeving zijn eigendom van de uitgever. Elke reproductie zonder toestemming is verboden.</p>
+</section>
+
+<section id="conditions">
+<h2>Algemene gebruiks- en verkoopvoorwaarden</h2>
+<p class="maj">Laatst bijgewerkt: 20 december 2026</p>
+<h3>1. Voorwerp</h3>
+<p>Deze voorwaarden regelen het gebruik van de applicatie MakAgenda, beschikbaar op <a href="https://makagenda.com">makagenda.com</a> en te installeren op telefoon of computer, en het afsluiten van het abonnement. Door een account aan te maken, aanvaard je deze voorwaarden.</p>
+<h3>2. De dienst</h3>
+<p>MakAgenda is een persoonlijke online agenda. Afhankelijk van de geactiveerde modules kun je onder meer afspraken, taken, spraaknotities, ritten en uitgaven beheren, een online boekingspagina aanbieden, vergaderingen met datumpeiling organiseren, een teamagenda delen en een Google-agenda importeren. Functies kunnen evolueren; de uitgever zorgt ervoor dat een essentiële functie niet zonder verwittiging verdwijnt.</p>
+<h3>3. Account</h3>
+<p>Je meldt je aan met een Google-account. Je bent verantwoordelijk voor de beveiliging van dat account en voor wat je in MakAgenda publiceert (bijvoorbeeld je boekingspagina of uitnodigingen). Het gebruik is voorbehouden aan personen van 16 jaar of ouder.</p>
+<h3>4. Gratis proefperiode</h3>
+<p>Elk nieuw account krijgt een <b>gratis proefperiode van 7 dagen</b>, zonder bankkaart en zonder verplichting. Tijdens de lanceringsfase kan de toegang voor iedereen volledig gratis zijn; de proefperiode van 7 dagen start dan op het moment dat het betalende abonnement wordt ingevoerd, en je wordt daarvan in de applicatie op de hoogte gebracht.</p>
+<h3>5. Abonnement en prijzen</h3>
+<ul><li>Maandformule: <b>€ 9,95 per maand</b>.</li><li>Jaarformule: <b>€ 99 per jaar</b>.</li></ul>
+<p>De prijzen zijn <b>inclusief Belgische btw</b> (21 %). De betaling wordt verwerkt door onze beveiligde betaaldienst (Stripe); MakAgenda heeft nooit toegang tot je kaartgegevens. Het abonnement wordt vooraf betaald en <b>automatisch verlengd</b> aan het einde van elke periode, tegen dezelfde prijs, tenzij je opzegt. Voor elke betaling is een factuur beschikbaar.</p>
+<p>Bij een prijswijziging word je minstens 30 dagen vooraf verwittigd; de nieuwe prijs geldt pas vanaf de volgende periode en je kunt vóór die datum opzeggen.</p>
+<h3>6. Opzegging</h3>
+<p>Je kunt op elk moment opzeggen via de applicatie of per e-mail naar <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>. De opzegging gaat in aan het einde van de reeds betaalde periode; daarna wordt niets meer aangerekend.</p>
+<h3>7. Einde van de proefperiode of het abonnement</h3>
+<p>Zonder actief abonnement (of aangeboden toegangscode) wordt je agenda <b>alleen-lezen</b>: je kunt je gegevens nog bekijken en exporteren, maar niet meer toevoegen of wijzigen. Je gegevens worden niet verwijderd; alles wordt opnieuw ontgrendeld zodra je een abonnement neemt.</p>
+<h3>8. Herroepingsrecht</h3>
+<p>Als consument heb je <b>14 dagen</b> vanaf het afsluiten van het abonnement om zonder opgave van reden af te zien van de overeenkomst, door te schrijven naar <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>. Omdat de dienst op jouw uitdrukkelijk verzoek onmiddellijk start, krijg je bij herroeping het betaalde bedrag terug, verminderd met het deel dat overeenstemt met de reeds gebruikte periode. De terugbetaling gebeurt uiterlijk 14 dagen na je verzoek, via hetzelfde betaalmiddel.</p>
+<h3>9. Aangeboden toegangscodes</h3>
+<p>De uitgever kan codes aanbieden die gratis toegang tot MakAgenda geven voor een bepaalde of onbeperkte duur. Een code is persoonlijk, mag niet worden doorverkocht of ingeruild voor geld, en kan beperkt zijn in aantal gebruiken. Toegang die via een code werd verleend, blijft geldig voor de voorziene duur.</p>
+<h3>10. Correct gebruik</h3>
+<p>Je verbindt je ertoe MakAgenda niet te gebruiken om onwettige, misleidende of beledigende inhoud te verspreiden, om gegevens van derden zonder rechtsgrond te verzamelen of om de dienst te verstoren. De uitgever kan een account opschorten bij ernstig misbruik, na waarschuwing behalve in dringende gevallen.</p>
+<h3>11. Aansprakelijkheid</h3>
+<p>MakAgenda wordt met zorg aangeboden, maar zonder garantie dat er nooit een fout of onderbreking optreedt. Berekende informatie (zoals het vertrekuur en de reistijd, geschat zonder verkeer) is <b>indicatief</b>: controleer ze voor belangrijke afspraken. De uitgever is niet aansprakelijk voor indirecte schade (vertraging, omzetverlies…). Exporteer je gegevens regelmatig (Instellingen → Account en gegevens). Niets in deze voorwaarden beperkt de rechten die de wet je als consument waarborgt.</p>
+<h3>12. Persoonsgegevens</h3>
+<p>De verwerking van je gegevens wordt beschreven in het <a href="#confidentialite">privacybeleid</a> hieronder.</p>
+<h3>13. Wijziging van de voorwaarden</h3>
+<p>Deze voorwaarden kunnen worden bijgewerkt. Bij een belangrijke wijziging word je minstens 30 dagen vooraf in de applicatie verwittigd; ben je het er niet mee eens, dan kun je vóór de inwerkingtreding opzeggen.</p>
+<h3>14. Toepasselijk recht en geschillen</h3>
+<p>Deze voorwaarden vallen onder het Belgisch recht. Bij een probleem schrijf je eerst naar <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>: we zoeken samen een minnelijke oplossing. Als consument kun je ook gratis terecht bij de <b>Consumentenombudsdienst</b> (North Gate II, Koning Albert II-laan 8, 1000 Brussel – <a href="https://consumentenombudsdienst.be" target="_blank" rel="noopener">consumentenombudsdienst.be</a>). Bij gebrek aan akkoord zijn de door de wet aangewezen rechtbanken bevoegd; voor professionelen die van het arrondissement Luik.</p>
+</section>
+
+<section id="confidentialite">
+<h2>Privacybeleid</h2>
+<p class="maj">Laatst bijgewerkt: 20 december 2026</p>
+<div class="box"><b>Kort samengevat:</b> je gegevens dienen enkel om je agenda te laten werken. Geen reclame, geen doorverkoop, geen tracking. Je kunt ze op elk moment exporteren of laten verwijderen.</div>
+<h3>1. Verwerkingsverantwoordelijke</h3>
+<p>Michaël Maka, Rue Chantraine 162/12, 4420 Saint-Nicolas, België – KBO 0603.968.916 – <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>.</p>
+<h3>2. Welke gegevens en waarom</h3>
+<table>
+<tr><th>Gegevens</th><th>Waarom</th><th>Rechtsgrond</th></tr>
+<tr><td>Account: naam, e-mailadres en ID van je Google-account</td><td>Je aanmelden en je agenda op al je toestellen terugvinden</td><td>Overeenkomst</td></tr>
+<tr><td>Inhoud van je agenda: afspraken, taken, notities, thema's, adressen, ritten, uitgaven, autogegevens, instellingen</td><td>De dienst leveren</td><td>Overeenkomst</td></tr>
+<tr><td>Online boeken: naam, contact en bericht van wie bij jou boekt</td><td>Hun boekingen in je agenda registreren</td><td>Overeenkomst (voor jou); voor die personen ben jij verantwoordelijk voor hun gegevens en handelt MakAgenda in jouw naam</td></tr>
+<tr><td>Uitnodigingen, datumpeilingen, teamagenda: namen en antwoorden van deelnemers</td><td>Vergaderingen en de gedeelde agenda organiseren</td><td>Overeenkomst / gerechtvaardigd belang</td></tr>
+<tr><td>Toegang: startdatum van de proefperiode, gebruikte toegangscode, status van het abonnement</td><td>De proefperiode, aangeboden codes en het abonnement beheren</td><td>Overeenkomst</td></tr>
+<tr><td>Betaling: klant-ID en facturen (nooit je kaartgegevens)</td><td>Het abonnement factureren</td><td>Overeenkomst en boekhoudkundige verplichtingen</td></tr>
+<tr><td>Berichten aan de ontwikkelaar, met eventuele schermafbeelding</td><td>Je vragen beantwoorden en problemen oplossen</td><td>Gerechtvaardigd belang</td></tr>
+</table>
+<h3>3. Wat op je toestel blijft</h3>
+<p>Sommige gegevens verlaten je toestel niet en worden niet bij ons opgeslagen: de gekozen taal, weergavevoorkeuren, de vertrekmarge en je <b>locatie</b>. De locatie wordt enkel met jouw toestemming gebruikt, wanneer de app open is, om het vertrekuur te berekenen; ze wordt dan naar de routedienst gestuurd (zie hieronder) zonder door MakAgenda bewaard te worden. De applicatie gebruikt de lokale opslag van de browser enkel om te werken (geen reclame- of meetcookies).</p>
+<h3>4. Gebruikte diensten</h3>
+<ul>
+<li><b>Google Firebase</b> (Google Ireland Ltd): aanmelding en opslag van je accountgegevens.</li>
+<li><b>Google Agenda</b>: enkel als je ervoor kiest je Google-agenda te importeren; de toegang is alleen-lezen en enkel de geïmporteerde afspraken worden in MakAgenda bewaard.</li>
+<li><b>Dicteren</b>: de spraakherkenning gebeurt door je browser (bijvoorbeeld Google voor Chrome, Apple voor Safari), volgens hun eigen voorwaarden. MakAgenda bewaart enkel de verkregen tekst, nooit de audio.</li>
+<li><b>OpenStreetMap (Nominatim) en routedienst</b>: het adres van de afspraak en het vertrekpunt worden verstuurd om de rit te berekenen.</li>
+<li><b>Stripe</b> (Stripe Payments Europe Ltd): betaling van het abonnement.</li>
+<li><b>GitHub Pages</b>: hosting van de website; zoals elke host registreert het technisch het IP-adres van bezoekers.</li>
+<li><b>OVH</b>: e-mail contact@makagenda.com.</li>
+</ul>
+<p>Sommige van deze dienstverleners kunnen gegevens buiten de Europese Unie verwerken (met name in de Verenigde Staten). Deze doorgiften worden omkaderd door de waarborgen van de AVG (adequaatheidsbesluit voor het EU-VS-gegevensbeschermingskader of standaardcontractbepalingen van de Europese Commissie).</p>
+<h3>5. Bewaartermijn</h3>
+<p>Je gegevens worden bewaard zolang je account bestaat. Vraag je de verwijdering van je account, dan worden ze binnen 30 dagen gewist (technische back-ups binnen een redelijke termijn). Facturen worden bewaard gedurende de termijn die de Belgische boekhoud- en fiscale wetgeving oplegt. Berichten aan de ontwikkelaar worden uiterlijk 2 jaar na behandeling verwijderd.</p>
+<h3>6. Je rechten</h3>
+<p>Je kunt op elk moment <b>inzage</b> in je gegevens vragen, <b>verbetering</b>, <b>wissing</b>, <b>beperking</b> van de verwerking, <b>bezwaar</b> maken of je gegevens <b>overdragen</b> (Instellingen → Account en gegevens → Mijn gegevens exporteren). Je kunt je toestemming (locatie, microfoon, Google-import) op elk moment intrekken in je browser of in de applicatie. Om je rechten uit te oefenen: <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>; antwoord binnen een maand.</p>
+<p>Meen je dat je rechten niet worden gerespecteerd, dan kun je klacht indienen bij de <b>Gegevensbeschermingsautoriteit</b>, Drukpersstraat 35, 1000 Brussel – <a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank" rel="noopener">gegevensbeschermingsautoriteit.be</a>.</p>
+<h3>7. Beveiliging</h3>
+<p>De uitwisselingen zijn versleuteld (HTTPS). De toegang tot gegevens is beveiligd met regels: elke gebruiker heeft enkel toegang tot zijn eigen gegevens, behalve wat hij zelf deelt (boekingspagina, uitnodigingen, teamagenda).</p>
+<h3>8. Wijzigingen</h3>
+<p>Dit beleid kan evolueren; de datum van de laatste wijziging staat bovenaan. Bij een belangrijke wijziging word je in de applicatie verwittigd.</p>
+</section>
+</main>
+<main lang="en" data-l="en">
+<section id="mentions">
+<h2>Legal notice</h2>
+<p class="maj">Last updated: 20 December 2026</p>
+<h3>Publisher</h3>
+<p>MakAgenda is published by <b>Michaël Maka</b>, sole trader (self-employed on a secondary basis).<br>
+Rue Chantraine 162/12, 4420 Saint-Nicolas, Belgium<br>
+Company number (CBE): <b>0603.968.916</b><br>
+VAT number: <b>BE0603968916</b><br>
+Contact: <a href="mailto:contact@makagenda.com">contact@makagenda.com</a></p>
+<h3>Hosting</h3>
+<p>Website and app: GitHub Pages, GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.<br>
+Accounts and data: Google Firebase, Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland.<br>
+Domain name and e-mail: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.</p>
+<h3>Intellectual property</h3>
+<p>The MakAgenda name, logo, app, texts and design belong to the publisher. Any reproduction without permission is prohibited.</p>
+</section>
+
+<section id="conditions">
+<h2>Terms of use and sale</h2>
+<p class="maj">Last updated: 20 December 2026</p>
+<h3>1. Purpose</h3>
+<p>These terms govern the use of the MakAgenda app, available at <a href="https://makagenda.com">makagenda.com</a> and installable on phone or computer, and the subscription. By creating an account, you accept these terms.</p>
+<h3>2. The service</h3>
+<p>MakAgenda is a personal online calendar. Depending on the modules enabled, it lets you manage appointments, tasks, voice notes, trips and expenses, offer an online booking page, organise meetings with a date poll, share a team calendar and import a Google calendar. Features may evolve; the publisher makes sure not to remove an essential feature without notice.</p>
+<h3>3. Account</h3>
+<p>You sign in with a Google account. You are responsible for the security of that account and for what you publish in MakAgenda (for example your booking page or invitations). Use is restricted to people aged 16 or over.</p>
+<h3>4. Free trial</h3>
+<p>Every new account gets a <b>7-day free trial</b>, with no card and no commitment. During the launch phase access may be completely free for everyone; the 7-day trial then starts when the paid subscription is introduced, and you will be informed in the app.</p>
+<h3>5. Subscription and prices</h3>
+<ul><li>Monthly plan: <b>€9.95 per month</b>.</li><li>Yearly plan: <b>€99 per year</b>.</li></ul>
+<p>Prices <b>include Belgian VAT</b> (21%). Payment is processed by our secure payment provider (Stripe); MakAgenda never has access to your card details. The subscription is paid in advance and <b>renews automatically</b> at the end of each period at the same price, unless cancelled. An invoice is available for each payment.</p>
+<p>If the price changes, you will be notified at least 30 days in advance; the new price only applies from the next period and you may cancel before then.</p>
+<h3>6. Cancellation</h3>
+<p>You can cancel at any time from the app or by e-mail to <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>. Cancellation takes effect at the end of the period already paid; nothing is charged afterwards.</p>
+<h3>7. End of trial or subscription</h3>
+<p>Without an active subscription (or a gift access code), your calendar becomes <b>read-only</b>: you can still view and export your data, but no longer add or change anything. Your data is not deleted; everything unlocks again as soon as you subscribe.</p>
+<h3>8. Right of withdrawal</h3>
+<p>If you are a consumer, you have <b>14 days</b> from subscribing to withdraw without giving a reason, by writing to <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>. Because the service starts immediately at your express request, if you withdraw you will be refunded the amount paid minus the share corresponding to the period already used. The refund is made no later than 14 days after your request, using the same payment method.</p>
+<h3>9. Gift access codes</h3>
+<p>The publisher may offer codes giving free access to MakAgenda for a fixed or unlimited period. A code is personal, may not be resold or exchanged for money, and may be limited in number of uses. Access already granted by a code remains valid for the period stated.</p>
+<h3>10. Acceptable use</h3>
+<p>You agree not to use MakAgenda to send illegal, misleading or abusive content, to collect third-party data without a legal basis, or to disrupt the service. The publisher may suspend an account in case of serious abuse, after a warning except in urgent cases.</p>
+<h3>11. Liability</h3>
+<p>MakAgenda is provided with care but without any guarantee that it will be free of errors or interruptions. Calculated information (such as departure time and travel time, estimated without traffic) is <b>indicative</b>: check it for important appointments. The publisher is not liable for indirect damage (delays, loss of revenue…). Remember to export your data regularly (Settings → Account and data). Nothing in these terms limits the rights the law grants you as a consumer.</p>
+<h3>12. Personal data</h3>
+<p>How your data is processed is described in the <a href="#confidentialite">privacy policy</a> below.</p>
+<h3>13. Changes to these terms</h3>
+<p>These terms may be updated. For any significant change, you will be notified in the app at least 30 days in advance; if you disagree, you may cancel before they take effect.</p>
+<h3>14. Governing law and disputes</h3>
+<p>These terms are governed by Belgian law. If there is a problem, please write first to <a href="mailto:contact@makagenda.com">contact@makagenda.com</a> so we can find an amicable solution. Consumers may also contact the <b>Consumer Mediation Service</b> free of charge (North Gate II, Boulevard du Roi Albert II 8, 1000 Brussels – <a href="https://mediationconsumer.be" target="_blank" rel="noopener">mediationconsumer.be</a>). Failing agreement, the courts designated by law have jurisdiction; for business customers, those of the judicial district of Liège.</p>
+</section>
+
+<section id="confidentialite">
+<h2>Privacy policy</h2>
+<p class="maj">Last updated: 20 December 2026</p>
+<div class="box"><b>In short:</b> your data is only used to run your calendar. No advertising, no resale, no tracking. You can export it or ask for its deletion at any time.</div>
+<h3>1. Data controller</h3>
+<p>Michaël Maka, Rue Chantraine 162/12, 4420 Saint-Nicolas, Belgium – CBE 0603.968.916 – <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>.</p>
+<h3>2. What data and why</h3>
+<table>
+<tr><th>Data</th><th>Why</th><th>Legal basis</th></tr>
+<tr><td>Account: name, e-mail address and ID of your Google account</td><td>Sign you in and sync your calendar across devices</td><td>Contract</td></tr>
+<tr><td>Calendar content: appointments, tasks, notes, themes, addresses, trips, expenses, car data, settings</td><td>Provide the service</td><td>Contract</td></tr>
+<tr><td>Online booking: name, contact and message of people booking with you</td><td>Record their bookings in your calendar</td><td>Contract (for you); for those people you are responsible for their data and MakAgenda acts on your behalf</td></tr>
+<tr><td>Invitations, date polls, team calendar: names and answers of participants</td><td>Organise meetings and the shared calendar</td><td>Contract / legitimate interest</td></tr>
+<tr><td>Access: trial start date, access code used, subscription status</td><td>Manage the trial, gift codes and subscription</td><td>Contract</td></tr>
+<tr><td>Payment: customer ID and invoices (never your card details)</td><td>Bill the subscription</td><td>Contract and accounting obligations</td></tr>
+<tr><td>Messages to the developer, with any screenshot you attach</td><td>Answer your questions and fix problems</td><td>Legitimate interest</td></tr>
+</table>
+<h3>3. What stays on your device</h3>
+<p>Some data never leaves your device and is not stored by us: your chosen language, display preferences, departure buffer and your <b>location</b>. Location is only used with your permission, while the app is open, to calculate the departure time; it is then sent to the routing service (see below) without being kept by MakAgenda. The app only uses the browser's local storage to work (no advertising or analytics cookies).</p>
+<h3>4. Services used</h3>
+<ul>
+<li><b>Google Firebase</b> (Google Ireland Ltd): sign-in and storage of your account data.</li>
+<li><b>Google Calendar</b>: only if you choose to import your Google calendar; access is read-only and only the imported events are stored in MakAgenda.</li>
+<li><b>Voice dictation</b>: speech recognition is provided by your browser (for example Google for Chrome, Apple for Safari) under their own terms. MakAgenda only stores the resulting text, never the audio.</li>
+<li><b>OpenStreetMap (Nominatim) and routing service</b>: the appointment address and starting point are sent to calculate the trip.</li>
+<li><b>Stripe</b> (Stripe Payments Europe Ltd): subscription payments.</li>
+<li><b>GitHub Pages</b>: website hosting; like any host, it technically logs visitors' IP addresses.</li>
+<li><b>OVH</b>: contact@makagenda.com e-mail.</li>
+</ul>
+<p>Some of these providers may process data outside the European Union (notably in the United States). These transfers are covered by the safeguards provided by the GDPR (adequacy decision for the EU–US Data Privacy Framework or the European Commission's standard contractual clauses).</p>
+<h3>5. Retention</h3>
+<p>Your data is kept as long as your account exists. If you ask for your account to be deleted, it is erased within 30 days (technical backups within a reasonable period). Invoices are kept for the period required by Belgian accounting and tax law. Messages to the developer are deleted no later than 2 years after being handled.</p>
+<h3>6. Your rights</h3>
+<p>You can at any time request <b>access</b> to your data, its <b>rectification</b> or <b>erasure</b>, <b>restriction</b> of processing, <b>object</b> to it, or obtain its <b>portability</b> (Settings → Account and data → Export my data). You can withdraw your consent (location, microphone, Google import) at any time in your browser or in the app. To exercise your rights: <a href="mailto:contact@makagenda.com">contact@makagenda.com</a>; reply within one month.</p>
+<p>If you believe your rights are not respected, you can lodge a complaint with the <b>Data Protection Authority</b>, Rue de la Presse 35, 1000 Brussels – <a href="https://www.dataprotectionauthority.be" target="_blank" rel="noopener">dataprotectionauthority.be</a>.</p>
+<h3>7. Security</h3>
+<p>Exchanges are encrypted (HTTPS). Access to data is protected by security rules: each user only accesses their own data, except what they choose to share (booking page, invitations, team calendar).</p>
+<h3>8. Changes</h3>
+<p>This policy may change; the date of the last update is shown at the top. You will be informed in the app of any significant change.</p>
+</section>
+</main>
+
 <footer>© 2026 MakAgenda – Michaël Maka – BCE 0603.968.916</footer>
+<script>
+(function(){const T={fr:['Mentions légales','Conditions générales','Confidentialité','← Retour à l’appli','MakAgenda – Informations légales'],nl:['Wettelijke vermeldingen','Algemene voorwaarden','Privacy','← Terug naar de app','MakAgenda – Juridische informatie'],en:['Legal notice','Terms','Privacy','← Back to the app','MakAgenda – Legal information']};
+ const all=[...document.querySelectorAll('main[data-l]')].map(m=>({l:m.dataset.l,m}));const parent=all[0].m.parentNode,anchor=document.querySelector('footer');
+ function pick(){const q=new URLSearchParams(location.search).get('lang');let st='';try{st=localStorage.getItem('agenda.lang')||''}catch(e){}const nav=(navigator.language||'fr').slice(0,2).toLowerCase();return [q,st,nav,'fr'].find(x=>T[x])}
+ function show(l){all.forEach(o=>{if(o.l===l){if(!o.m.isConnected)parent.insertBefore(o.m,anchor)}else if(o.m.isConnected)o.m.remove()});
+   const t=T[l];['t1','t2','t3','bk'].forEach((id,i)=>document.getElementById(id).textContent=t[i]);document.title=t[4];document.documentElement.lang=l;
+   document.querySelectorAll('[data-sl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sl===l)));
+   if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}}
+ document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{show(b.dataset.sl)});show(pick())})();
+</script>
 </body>
 </html>
