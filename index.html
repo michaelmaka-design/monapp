@@ -1526,7 +1526,7 @@ function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
 $('#vMic').addEventListener('click',vStart);$('#vQuick').addEventListener('click',()=>{if(location.hash!=='#jour'&&location.hash!=='')location.hash='#jour';setTimeout(vStart,60)});
 
 /* ---------- Accès : essai, codes promo, lecture seule ---------- */
-var STRIPE_PRICES={m:'price_1UolusA8233si33W284DXM4q',y:'price_1UolusA8233si33Wbt0t000L'},SUBS=[],accSubS=null,TRIAL_DAYS=7,ENT=undefined,APPCFG={},accSubE=null,accSubC=null,PROMOS=[],prSub=null;
+var STRIPE_PRICES={m:'price_1UonziA5cRSgL4JENgH6dbBL',y:'price_1UonzhA5cRSgL4JEIKUOzlC0'},SUBS=[],accSubS=null,TRIAL_DAYS=7,ENT=undefined,APPCFG={},accSubE=null,accSubC=null,PROMOS=[],prSub=null;
 function accState(){const now=Date.now();
   if(fbIsAdm())return{k:'admin'};
   const e=ENT||{},pr=e.promo&&(e.promo.until===0||e.promo.until>now)?e.promo:null,ss=SUBS.find(x=>['active','trialing','past_due'].includes(x.status)),sub=ss?{until:(ss.current_period_end&&ss.current_period_end.seconds?ss.current_period_end.seconds*1000:now+864e5),cancel:!!ss.cancel_at_period_end,yearly:!!(ss.items&&ss.items[0]&&ss.items[0].plan&&ss.items[0].plan.interval==='year')||(ss.price&&ss.price.id===STRIPE_PRICES.y)}:(e.sub&&e.sub.until>now?e.sub:null);
@@ -1549,9 +1549,9 @@ function renderAcc(){const st=accState(),H=$('#accSt');document.body.classList.t
   else if(st.k==='ro')h=`<div class="acs ro"><span>🔒</span><div><b>Lecture seule</b><small>Ton essai est terminé. Tes données sont gardées : abonne-toi ou entre un code pour tout débloquer.</small></div></div>`;
   else h=`<div class="acs"><span>…</span><div><b>Vérification…</b></div></div>`;
   const showPay=(APPCFG.pay||fbIsAdm())&&st.k!=='promo'&&!(st.pr&&st.k==='free'),hasSub=st.k==='sub'||(st.sub&&st.k!=='ro')||SUBS.some(x=>['active','trialing','past_due'].includes(x.status));
-  if(st.k==='admin'&&SUBS.length)h+=`<p class="hint" style="margin:8px 0 0">🧪 Abonnement de test : ${esc(SUBS[0].status)}</p>`;
+  if(st.k==='admin'&&SUBS.length)h+=`<p class="hint" style="margin:8px 0 0">🧪 Abonnement (admin) : ${esc(SUBS[0].status)}</p>`;
   if(hasSub)h+=`<div class="pay"><button type="button" class="btn" data-pay="portal">⚙️ Gérer mon abonnement / mes factures</button></div>`;
-  else if(showPay)h+=`<div class="pay">${fbIsAdm()&&!APPCFG.pay?'<p class="hint" style="margin:0 0 6px">🛠 Visible pour toi seulement (mode test Stripe).</p>':''}<button type="button" class="btn hv" data-pay="m">S’abonner – 9,95 €/mois</button><button type="button" class="btn hv" data-pay="y">S’abonner – 99 €/an <small>(2 mois offerts)</small></button><p class="hint" style="margin:6px 0 0;font-size:12px">Paiement sécurisé par Stripe. Résiliable à tout moment. En t’abonnant, tu acceptes les <a href="legal.html#conditions" target="_blank">conditions</a>.</p></div>`;
+  else if(showPay)h+=`<div class="pay">${fbIsAdm()&&!APPCFG.pay?'<p class="hint" style="margin:0 0 6px">🛠 Visible pour toi seulement tant que le paiement n’est pas activé.</p>':''}<button type="button" class="btn hv" data-pay="m">S’abonner – 9,95 €/mois</button><button type="button" class="btn hv" data-pay="y">S’abonner – 99 €/an <small>(2 mois offerts)</small></button><p class="hint" style="margin:6px 0 0;font-size:12px">Paiement sécurisé par Stripe. Résiliable à tout moment. En t’abonnant, tu acceptes les <a href="legal.html#conditions" target="_blank">conditions</a>.</p></div>`;
   H.innerHTML=h}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const P=window.fbPub;if(!P){toast('Connecte-toi d’abord');return}
   const k=b.dataset.pay;document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);const old=b.innerHTML;b.textContent='⏳ Ouverture du paiement…';
