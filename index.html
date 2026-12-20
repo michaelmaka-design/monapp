@@ -518,6 +518,8 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <div class="psave"><button class="btn hv" type="button" id="pSaveAll">✔ Enregistrer et revenir à l’accueil</button></div>
 </section>
 <section id="v-admin" hidden>
+  <h2>💳 Paiement</h2>
+  <div class="card" id="admPay"></div>
   <h2>🎁 Codes promo</h2>
   <div class="card" id="admPromo"><p class="hint" style="margin-top:0">Offre l’appli à tes proches : crée un code, envoie-le, ils le tapent dans Paramètres → Mon accès.</p>
     <form id="fPromo" autocomplete="off" style="display:grid;gap:8px">
@@ -1270,6 +1272,17 @@ function fbStart(){const P=window.fbPub;if(!P||fbSubM)return;fbSubM=P.fbMine(L=>
 addEventListener('fbpub',fbStart);if(window.fbPub)setTimeout(fbStart,0);
 function renderFbMine(){const h=$('#fbMineL');if(!h)return;h.innerHTML=FBM.length?'<h4 style="margin:14px 0 6px">Mes messages</h4>'+FBM.map(m=>`<div class="fbm"><div class="fbh"><b>${FBT[m.type]||''}</b>${fbPill(m.status)}<small>${fbDate(m.created)}</small></div><p>${esc(m.text)}</p>${m.reply?`<div class="fbr"><b>Réponse du développeur :</b><br>${esc(m.reply)}</div>`:''}</div>`).join(''):''}
 function renderAdmN(){const a=$('#pAdm');if(!a)return;a.hidden=!fbIsAdm();const n=FBA.filter(m=>m.status==='nouveau').length;$('#admN').textContent=n?'('+n+' nouveau'+(n>1?'x':'')+')':''}
+var admPayAsk=false;
+function renderAdmPay(){const h=$('#admPay');if(!h)return;const on=!!APPCFG.pay;const d=APPCFG.payStart?new Date(APPCFG.payStart).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):'';
+  if(on)h.innerHTML=`<p style="margin:0 0 6px"><b>✅ Paiement activé</b>${d?` depuis le ${d}`:''}.</p><p class="hint" style="margin:0 0 10px">Les nouveaux utilisateurs ont 7 jours d’essai, puis lecture seule sans abonnement ou code promo.</p>`+(admPayAsk?`<p class="hint" style="margin:0 0 8px;color:#b42318">Désactiver rend l’appli gratuite pour tout le monde (les abonnements Stripe continuent d’être prélevés).</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="admPayGo" data-v="off" style="background:#b42318;color:#fff">Oui, désactiver</button><button type="button" class="btn" id="admPayNo">Annuler</button></div>`:`<button type="button" class="btn" id="admPayAsk">Désactiver le paiement…</button>`);
+  else h.innerHTML=`<p style="margin:0 0 6px"><b>⏸ Paiement désactivé</b> : l’appli est gratuite pour tout le monde.</p><p class="hint" style="margin:0 0 10px">En activant, chaque utilisateur reçoit 7 jours d’essai à partir de maintenant, puis doit s’abonner (ou avoir un code promo) pour continuer à modifier son agenda.</p>`+(admPayAsk?`<p class="hint" style="margin:0 0 8px"><b>Sûr ?</b> L’essai de 7 jours démarre tout de suite pour tous les utilisateurs.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn hv" id="admPayGo" data-v="on">Oui, activer le paiement</button><button type="button" class="btn" id="admPayNo">Annuler</button></div>`:`<button type="button" class="btn hv" id="admPayAsk">Activer le paiement…</button>`);
+}
+document.addEventListener('click',async e=>{const t=e.target.closest('#admPayAsk,#admPayNo,#admPayGo');if(!t)return;
+  if(t.id==='admPayAsk'){admPayAsk=true;renderAdmPay();return}
+  if(t.id==='admPayNo'){admPayAsk=false;renderAdmPay();return}
+  const P=window.fbPub;if(!P||!fbIsAdm())return;t.disabled=true;
+  try{await P.cfgSet(t.dataset.v==='on'?{pay:true,payStart:Date.now()}:{pay:false});admPayAsk=false;toast(t.dataset.v==='on'?'Paiement activé':'Paiement désactivé')}catch(err){t.disabled=false;toast('Impossible d’enregistrer : '+(err&&err.code||err))}
+});
 function renderAdm(){const h=$('#admL');if(!h)return;if(h.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;const L=FBA.filter(m=>!admF||m.status===admF);
   document.querySelectorAll('#admF button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===admF)));
   h.innerHTML=L.length?L.map(m=>`<div class="card fbm" data-fid="${esc(m.id)}"><div class="fbh"><b>${FBT[m.type]||''}</b>${fbPill(m.status)}<small>${fbDate(m.created)}</small></div><p class="hint" style="margin:0">De : ${esc(m.email||'?')}</p><p>${esc(m.text)}</p>${m.img?`<a href="${m.img}" target="_blank" rel="noopener"><img src="${m.img}" alt="Capture" style="max-width:220px;border-radius:10px;border:1px solid var(--line)"></a>`:''}
@@ -1516,7 +1529,7 @@ function vFill(txt){const r=LANG==='fr'?parseVoice(txt):{kind:'',title:txt.charA
   if(r.place){const n=r.place.toLowerCase(),pl=Object.values(items).find(i=>i.kind==='place'&&((i.name||'').toLowerCase()===n||(i.name||'').toLowerCase().includes(n)));f.place.value=pl?pl.address:r.place}
   return r}
 function vStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('La dictée n’est pas disponible sur ce navigateur (utilise Chrome)');return}
-  if(vRec){try{vRec.stop()}catch(e){}return}$('#newBox').open=true;const L=$('#vLive');L.hidden=false;L.innerHTML='🎤 <b>Je t’écoute…</b> ex. « réunion jeudi 19 h au PMG »';$('#vMic').classList.add('on');
+  if(vRec){try{vRec.stop()}catch(e){}return}$('#newBox').open=true;const L=$('#vLive');L.hidden=false;L.innerHTML='🎤 <b>Je t’écoute…</b> ex. « réunion jeudi 19 h au bureau »';$('#vMic').classList.add('on');
   const r=new SR();vRec=r;r.lang=LANG==='nl'?'nl-BE':LANG==='en'?'en-GB':'fr-BE';r.interimResults=true;r.maxAlternatives=1;let fin='';
   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}L.innerHTML='🎤 '+esc((fin+it).trim()||'…')};
   r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Autorise le micro pour MakAgenda dans le navigateur':e.error==='no-speech'?'Je n’ai rien entendu, réessaie':'Dictée interrompue')};
@@ -1559,7 +1572,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]
   catch(x){console.warn(x);toast('Le paiement n’a pas pu s’ouvrir, réessaie dans un instant');b.innerHTML=old;document.querySelectorAll('[data-pay]').forEach(y=>y.disabled=false)}});
 (function(){const q=new URLSearchParams(location.search).get('pay');if(!q)return;setTimeout(()=>toast(q==='ok'?'🎉 Merci ! Ton abonnement est en cours d’activation…':'Paiement annulé'),800);history.replaceState(null,'',location.pathname+location.hash)})();
 function accStart(){const P=window.fbPub;if(!P||!P.entWatch||accSubE)return;
-  accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc()});
+  accSubC=P.cfgWatch(c=>{APPCFG=c||{};renderAcc();renderAdmPay()});
   if(P.subWatch)accSubS=P.subWatch(L=>{SUBS=L||[];renderAcc()});
   accSubE=P.entWatch(e=>{if(e===null){ENT=null;P.entInit();}else if(e!==undefined)ENT=e;renderAcc()});
   if(fbIsAdm()&&!prSub)prSub=P.promoAll(L=>{PROMOS=L.sort((a,b)=>(b.created||0)-(a.created||0));renderPromos()})}
