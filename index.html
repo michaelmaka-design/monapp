@@ -184,6 +184,8 @@ input,select,textarea{min-width:0;max-width:100%}
 .bdacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bdacts .btn{min-height:34px;padding:0 10px;font-size:14px}
 .ctok{display:flex;align-items:center;justify-content:center;width:30px;height:38px;margin:-6px -4px -6px -4px;flex:none;cursor:pointer}.ctok input{width:22px;height:22px;accent-color:var(--acc,#e8743b);cursor:pointer;margin:0}
 .ctfs{display:flex;gap:6px;margin:0 0 8px}.seg.ctfs button{flex:1 1 0;min-height:36px;font-size:15px;padding:0 4px;white-space:nowrap}
+#rzHint{display:none}#fNew.rzm #rzHint{display:block}
+#fNew.rzm #partBox,#fNew.rzm #invBox,#fNew.rzm #pollBox,#fNew.rzm #remBox,#fNew.rzm #fPlace,#fNew.rzm #plSug,#fNew.rzm #urgBox,#fNew.rzm #adBox,#fNew.rzm #thChips,#fNew.rzm label:has(+#thChips),#fNew.rzm textarea[name=note],#fNew.rzm #nsBox,#fNew.rzm #fTitle,#fNew.rzm #vMic{display:none!important}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -377,7 +379,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
     <form id="fNew" autocomplete="off" style="display:grid;gap:10px;margin-top:8px">
       <div class="seg" id="kindSeg"><button type="button" data-k="rdv" aria-pressed="true">Rendez-vous</button><button type="button" data-k="tache" aria-pressed="false">Tâche</button><button type="button" data-k="anniv" aria-pressed="false">Anniversaire</button></div>
       <div class="vrow"><input type="text" name="title" id="fTitle" placeholder="Titre : dentiste, réunion, appeler Marc…" required><button type="button" class="vmic" id="vMic" aria-label="Dicter le rendez-vous" title="Dicter le rendez-vous"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="vLive" class="vlive" hidden></div>
-      <div id="calBox" hidden><label for="fCal">Dans quel agenda ?</label><select id="fCal"><option value="">👤 Mon agenda personnel</option></select></div>
+      <div id="calBox" hidden><label for="fCal">Dans quel agenda ?</label><select id="fCal"><option value="">👤 Mon agenda personnel</option></select><p class="hint" id="rzHint" style="margin:6px 0 0">🔗 Tes clients pourront réserver dans cette plage (en dehors de tes autres rendez-vous). Indique la date, l’heure de début et de fin ; répétition possible : chaque semaine, du lundi au vendredi, ou tous les jours jusqu’à une date.</p></div>
       <div class="inl" id="dateRow"><div><label for="fDate">Date</label><input type="date" name="date" id="fDate"><small class="meta" id="fDay" style="display:block;font-weight:600;color:var(--brand-d)"></small></div><label class="tog" id="adBox" style="flex:0 0 100%"><input type="checkbox" name="allday" id="fAllDay" style="accent-color:var(--brand)"> Toute la journée</label><div id="timeBox"><label for="fTime">Heure</label><input type="time" name="time" id="fTime"></div><div id="endBox"><label for="fEnd">Fin</label><input type="time" name="end" id="fEnd"></div></div>
       <div class="inl" id="remBox"><div><label for="fRem">Rappel</label><select name="rem" id="fRem"><option value="">Pas de rappel</option><option value="0">À l’heure de début</option><option value="5">5 min avant</option><option value="15">15 min avant</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="1440">La veille (même heure)</option><option value="at">À une heure précise…</option></select></div><div id="remAtBox" hidden><label for="fRemAt">Heure du rappel</label><input type="time" name="remat" id="fRemAt"></div></div>
       <div class="inl" id="recBox"><div><label for="fRec">Répétition</label><select name="rec" id="fRec"><option value="">Ne se répète pas</option><option value="day">Tous les jours</option><option value="wd">Du lundi au vendredi</option><option value="week">Toutes les semaines</option><option value="2week">Toutes les 2 semaines</option><option value="month">Tous les mois</option><option value="mlast">Tous les mois, le dernier jour</option><option value="year">Tous les ans</option></select></div><div id="untilBox" hidden><label for="fUntil">Jusqu'au (facultatif)</label><input type="date" name="until" id="fUntil"></div></div>
@@ -917,7 +919,7 @@ function renderWeek(){if(drag)return;$('#monthV').hidden=!mView;$('#week').hidde
     evs.forEach(v=>{if(v.s>=end&&grp.length){groups.push(grp);grp=[]}grp.push(v);end=Math.max(end,v.e)});if(grp.length)groups.push(grp);
     groups.forEach(g=>{const lanes=[];g.forEach(v=>{let l=lanes.findIndex(x=>x<=v.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=v.e;v.l=l});g.forEach(v=>v.n=lanes.length)});
     const I2=dayInfo(d);
-    return `<div class="gday${d===t?' tod':''}${I2.hol?' fer':I2.sch?' vac':''}" data-d="${d}">${bkDay(d).map(([x,y])=>`<i class="gav" style="top:${x/60*HP}px;height:${(y-x)/60*HP}px" title="Disponible pour les rendez-vous en ligne ${bkHM(x)}–${bkHM(y)}"><span data-bkshare title="Partager mon lien de réservation">🔗 Dispo RDV en ligne</span></i>`).join('')}${evs.map(v=>`<button class="gev${v.e-v.s<45?' sh':''}${(v.e-v.s)/60*HP<36?' tiny':''}${cls(v.i)}${v.i.urgent?' urg':''}" data-s="${v.s}" data-re="${v.i.kind==='rdv'&&v.i.end?tmin(v.i.end):''}"${v.c||(v.i.end&&v.i.end<v.i.time)?' data-nod="1"':''} style="${evStyle(v.i)};top:${v.s/60*HP}px;height:${(v.e-v.s)/60*HP-2}px;left:calc(${v.l/v.n*100}% + 1px);width:calc(${100/v.n}% - 3px)" data-act="peek" data-id="${esc(v.i.id)}"><b>${v.i.kind==='tache'?(v.i.status==='done'?'✓ ':'☐ '):''}${esc(v.i.title)}</b><small>${esc(v.i.time)}${v.i.end?' – '+esc(v.i.end):''}</small>${v.i.place?`<i>${esc(v.i.place)}</i>`:''}${v.i.kind==='rdv'&&!v.c&&!(v.i.end&&v.i.end<v.i.time)?'<span class="rz"></span>':''}</button>`).join('')}${d===t?`<i class="gnow" style="top:${nowM/60*HP}px"></i>`:''}</div>`}).join('');
+    return `<div class="gday${d===t?' tod':''}${I2.hol?' fer':I2.sch?' vac':''}" data-d="${d}">${bkDay(d).map(([x,y,k])=>`<i class="gav" style="top:${x/60*HP}px;height:${(y-x)/60*HP}px" title="Disponible pour les rendez-vous en ligne ${bkHM(x)}–${bkHM(y)}"><span data-bkshare data-i="${k}" data-d="${d}" title="Voir cette disponibilité">🔗 Dispo RDV en ligne</span></i>`).join('')}${evs.map(v=>`<button class="gev${v.e-v.s<45?' sh':''}${(v.e-v.s)/60*HP<36?' tiny':''}${cls(v.i)}${v.i.urgent?' urg':''}" data-s="${v.s}" data-re="${v.i.kind==='rdv'&&v.i.end?tmin(v.i.end):''}"${v.c||(v.i.end&&v.i.end<v.i.time)?' data-nod="1"':''} style="${evStyle(v.i)};top:${v.s/60*HP}px;height:${(v.e-v.s)/60*HP-2}px;left:calc(${v.l/v.n*100}% + 1px);width:calc(${100/v.n}% - 3px)" data-act="peek" data-id="${esc(v.i.id)}"><b>${v.i.kind==='tache'?(v.i.status==='done'?'✓ ':'☐ '):''}${esc(v.i.title)}</b><small>${esc(v.i.time)}${v.i.end?' – '+esc(v.i.end):''}</small>${v.i.place?`<i>${esc(v.i.place)}</i>`:''}${v.i.kind==='rdv'&&!v.c&&!(v.i.end&&v.i.end<v.i.time)?'<span class="rz"></span>':''}</button>`).join('')}${d===t?`<i class="gnow" style="top:${nowM/60*HP}px"></i>`:''}</div>`}).join('');
   if(peekId){const el=[...document.querySelectorAll('[data-act="peek"]')].find(x=>x.dataset.id===peekId);if(el)peekEl=el;drawPeek()}
   if(!gScrolled&&!$('#v-semaine').hidden){gScrolled=true;$('#gBody').scrollTop=Math.max(0,((dSel?dSel!==t:wOff)?7:Math.min(now.getHours()-1,17))*HP)}
 }
@@ -1026,7 +1028,21 @@ $('#fRec').addEventListener('change',e=>{$('#untilBox').hidden=$('#nsBox').hidde
 $('#partSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setP(b.dataset.p)});
 $('#kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 $('#fCancel').addEventListener('click',()=>{resetForm();$('#newBox').open=false});
+function rzAdd(f){const from=f.time.value,to=f.end.value,date=f.date.value||today(),rec=f.rec.value,until=f.until.value;
+  if(!from||!to||to<=from){toast('Indique l’heure de début et une heure de fin après le début');return}
+  const add=[];if(!rec)add.push({date,dateTo:'',from,to});else if(rec==='week')add.push({wd:parse(date).getDay(),from,to});
+  else if(rec==='wd')[1,2,3,4,5].forEach(w=>add.push({wd:w,from,to}));
+  else if(rec==='day'){if(!until||until<=date){toast('Indique « Jusqu’au » pour une disponibilité tous les jours');return}add.push({date,dateTo:until,from,to})}
+  else{toast('Pour une disponibilité : ne se répète pas, tous les jours, du lundi au vendredi ou toutes les semaines');return}
+  const c=CFG(),b=c.bk;b.avail=(b.avail||[]).concat(add);saveCfg({bk:b});
+  const w=rec==='week'?'chaque '+WDN[parse(date).getDay()].toLowerCase():rec==='wd'?'du lundi au vendredi':rec==='day'?'tous les jours jusqu’au '+fmtDay(until):fmtDay(date);
+  toast('🔗 Disponibilité ajoutée : '+w+', '+from+' – '+to+(b.types&&b.types.length?'':' · ajoute un type de RDV dans Paramètres'));resetForm();calUI();$('#newBox').open=false}
+document.addEventListener('click',e=>{const b=e.target.closest('#pop [data-rz]');if(!b)return;
+  if(b.dataset.rz==='del'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;drawPeek()}},3000);return}
+    const c=CFG(),bk=c.bk;bk.avail.splice(+b.dataset.i,1);saveCfg({bk});closePeek();toast('Disponibilité supprimée')}
+  else{closePeek();location.hash='#param';setTimeout(()=>{try{pOpen('pBk')}catch(x){}const h=$('#pBk');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},250)}});
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old=editId&&items[editId];
+  if(!old&&kind==='rdv'&&$('#fCal').value==='@resa'){rzAdd(f);return}
   if(!old&&kind==='rdv'&&f.invite.checked&&$('#fPoll').checked){pollCreate(f);return}
   const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
   if(!it.title)return;
@@ -1052,6 +1068,11 @@ let peekId=null,peekEl=null;
 function getInst(id){if(!id)return null;if(id.includes('@')){const[sr,d]=id.split('@'),it=items[sr];if(!it)return null;const o=(it.occ||{})[d];if(o&&o.skip)return null;return inst(it,d)}return items[id]||null}
 function closePeek(){peekId=null;$('#pop').hidden=true}
 function drawPeek(){const P=$('#pop');if(!peekId)return;
+  if(peekId.startsWith('bkav|')){const[,k,d]=peekId.split('|'),a=(CFG().bk.avail||[])[+k];if(!a){closePeek();return}
+    const when=a.date?(a.dateTo&&a.dateTo>a.date?'Du '+fmtDay(a.date)+' au '+fmtDay(a.dateTo):fmtDay(a.date)):'Chaque '+WDN[+a.wd].toLowerCase();
+    P.style.setProperty('--pc','#0ea5e9');
+    P.innerHTML=`<div class="ph"><h3>🔗 Disponibilité RDV en ligne</h3><button class="px" data-act="peekX" aria-label="Fermer">×</button></div><p class="pm">${esc(when.charAt(0).toUpperCase()+when.slice(1))} · ${esc(a.from)} – ${esc(a.to)}</p><p class="pm hint" style="margin-top:2px">Tes clients peuvent réserver dans cette plage, en dehors de tes autres rendez-vous.</p><div class="pa"><button class="btn hv" type="button" data-bkshare>Partager mon lien</button><button class="lnk" type="button" data-rz="edit">Modifier</button><button class="lnk" type="button" data-rz="del" data-i="${k}">${a.date?'Supprimer':'Supprimer (chaque '+esc(WDN[+a.wd].toLowerCase())+')'}</button></div>`;
+    P.hidden=false;if(innerWidth>600&&peekEl&&peekEl.isConnected){const r0=peekEl.getBoundingClientRect(),w=P.offsetWidth;let x=r0.right+8;if(x+w>innerWidth-8)x=Math.max(8,r0.left-w-8);P.style.left=x+'px';P.style.top=Math.max(70,r0.top)+'px'}return}
   if(peekId.startsWith('bd|')){const[,bid,d]=peekId.split('|'),b=items[bid];if(!b){closePeek();return}const dl=fmtDay(d),a=ageTxt(b,d);
     P.style.setProperty('--pc','#db2777');
     P.innerHTML=`<div class="ph"><h3>${ico(b)} ${esc(b.title)}</h3><button class="px" data-act="peekX" aria-label="Fermer">×</button></div><p class="pm">${b.memo?'Anniversaire de décès':'Anniversaire'} · ${esc(dl.charAt(0).toUpperCase()+dl.slice(1))}${a?' · '+esc(a):''}</p>${b.noYear?'':`<p class="pm">${b.memo?'Décédé le':'Né(e) le'} ${esc(parse(b.date).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}))}</p>`}${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:''}<div class="pb"><button class="lnk" data-act="edit" data-id="${esc(b.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(b.id)}">Supprimer</button></div>`;
@@ -1348,7 +1369,7 @@ function renderParam(force){const host=$('#v-param');if(!host||host.hidden)retur
 
 
 /* ---------- Rendez-vous en ligne ---------- */
-function bkDay(d){try{const c=CFG();if(c.mods.resa!==true||SHOW.resa===false)return[];const w=parse(d).getDay();return c.bk.avail.filter(a=>a.to>a.from&&(a.date?(d>=a.date&&d<=(a.dateTo||a.date)):+a.wd===w)).map(a=>[tmin(a.from),tmin(a.to)])}catch(e){return[]}}
+function bkDay(d){try{const c=CFG();if(c.mods.resa!==true||SHOW.resa===false)return[];const w=parse(d).getDay();return c.bk.avail.map((a,i)=>[a,i]).filter(([a])=>a.to>a.from&&(a.date?(d>=a.date&&d<=(a.dateTo||a.date)):+a.wd===w)).map(([a,i])=>[tmin(a.from),tmin(a.to),i])}catch(e){return[]}}
 const WDN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function bkHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}const hm=bkHM;
 const BK_URL=()=>window.fbPub?new URL('rdv.html?u='+window.fbPub.uid,location.href).href:'';
@@ -1420,7 +1441,7 @@ function shareMenu(u,txt,name,stxt,head){const E=encodeURIComponent;
     else if(e.target.closest('[data-sys]')){try{await navigator.share({title:name,text:stxt,url:u})}catch(x){}close()}
     else if(e.target.closest('a.shi'))setTimeout(close,300)});}
 document.addEventListener('click',e=>{if(e.target.closest('[data-bkshare]')&&!e.target.closest('.gav'))bkShare()});
-['pointerdown','mousedown','touchstart','pointerup','mouseup','click'].forEach(ev=>$('#gDays').addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('.gav [data-bkshare]');if(!z)return;e.stopPropagation();if(ev==='click'){e.preventDefault();bkShare()}},{capture:true,passive:false}));
+['pointerdown','mousedown','touchstart','pointerup','mouseup','click'].forEach(ev=>$('#gDays').addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('.gav [data-bkshare]');if(!z)return;e.stopPropagation();if(ev==='click'){e.preventDefault();peekId='bkav|'+z.dataset.i+'|'+z.dataset.d;peekEl=z;drawPeek()}},{capture:true,passive:false}));
 function renderBkNew(){const h=$('#bkNew');if(!h)return;const L=Object.values(items).filter(i=>i.booking&&i.seen===false).sort(sortT);
   h.innerHTML=L.map(i=>`<div class="card bkn"><b>📅 Nouvelle réservation</b><div>${esc(i.booking.type||i.title)} – <b>${esc(i.booking.name)}</b></div><div class="hint">${esc(parse(i.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))} · ${esc(i.time)}${i.end?' – '+esc(i.end):''}</div>${i.booking.contact?`<div>${esc(i.booking.contact)}</div>`:''}${i.booking.msg?`<div class="hint">« ${esc(i.booking.msg)} »</div>`:''}<div class="bkb"><button class="btn hv" type="button" data-bkseen="${esc(i.id)}">OK, vu</button></div></div>`).join('')}
 $('#bkNew').addEventListener('click',e=>{const b=e.target.closest('[data-bkseen]');if(!b)return;const it=items[b.dataset.bkseen];if(it)save({...it,seen:true})});
@@ -1545,8 +1566,10 @@ function teamSave(it){const P=window.fbPub,tid=it.team;if(!P){toast('Connecte-to
   const T=TEAMS[tid];if(T){T.ev=(T.ev||[]).filter(e=>e.eid!==eid).concat([{...d,eid}])}render();P.teamEvSet(tid,eid,d)}
 function teamDel(id){const P=window.fbPub,m=String(id).match(/^T:([^:]+):(.+)$/);if(!m||m[1]==='th')return;const[,tid,eid]=m;delete TEAMEV[id];delete items[id];const T=TEAMS[tid];if(T)T.ev=(T.ev||[]).filter(e=>e.eid!==eid);render();if(P)P.teamEvDel(tid,eid)}
 function calUI(){const sel=$('#fCal');if(!sel)return;const L=teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone),cur=sel.value;
-  sel.innerHTML='<option value="">👤 Mon agenda personnel</option>'+L.map(i=>`<option value="${esc(i.tid)}">👥 ${esc((TEAMS[i.tid]||{}).name||i.name)}</option>`).join('');sel.value=L.some(i=>i.tid===cur)?cur:'';
-  $('#calBox').hidden=kind!=='rdv'||!L.length;const tm=kind==='rdv'&&!!sel.value;sel.disabled=!!editId;
+  const R=(()=>{try{return CFG().mods.resa===true}catch(e){return false}})()&&!editId;
+  sel.innerHTML='<option value="">👤 Mon agenda personnel</option>'+L.map(i=>`<option value="${esc(i.tid)}">👥 ${esc((TEAMS[i.tid]||{}).name||i.name)}</option>`).join('')+(R?'<option value="@resa">🔗 Disponibilités réservation en ligne</option>':'');sel.value=L.some(i=>i.tid===cur)||(R&&cur==='@resa')?cur:'';
+  $('#calBox').hidden=kind!=='rdv'||(!L.length&&!R);const rz=kind==='rdv'&&sel.value==='@resa';$('#fNew').classList.toggle('rzm',rz);$('#fTitle').required=!rz;const tm=kind==='rdv'&&!!sel.value&&!rz;sel.disabled=!!editId;
+  if(rz){if(!$('#fTime').value)$('#fTime').value='18:00';if(!$('#fEnd').value)$('#fEnd').value='20:00';$('#fAllDay').checked=false;try{applyAD()}catch(e){}}
   if(kind==='rdv'){$('#partBox').hidden=tm;$('#invBox').hidden=tm||!!(editId&&(items[editId]||{}).poll)}if(tm){$('#fInv').checked=false;try{pollUI()}catch(e){}}}
 $('#fCal').addEventListener('change',calUI);
 const TM_URL=code=>new URL('index.html#rejoindre='+code,location.href).href;
