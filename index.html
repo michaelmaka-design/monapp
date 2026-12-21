@@ -182,6 +182,8 @@ input,select,textarea{min-width:0;max-width:100%}
 }
 .ctbd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.ctbd>label:first-child{font-weight:600}.ctbd input[type=date]{flex:1 1 150px}.ctbd .ckl{font-size:14px}
 .bdacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bdacts .btn{min-height:34px;padding:0 10px;font-size:14px}
+.ctok{display:flex;align-items:center;justify-content:center;width:30px;height:38px;margin:-6px -4px -6px -4px;flex:none;cursor:pointer}.ctok input{width:22px;height:22px;accent-color:var(--acc,#e8743b);cursor:pointer;margin:0}
+.ctfs{display:flex;gap:6px;margin:0 0 8px}.seg.ctfs button{flex:1 1 0;min-height:36px;font-size:15px;padding:0 4px;white-space:nowrap}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -1225,8 +1227,9 @@ function ctActs(c){const T=(c.tels||[]).filter(Boolean),t0=T[0],E=encodeURICompo
   h+=`<button class="lnk" type="button" data-act="ctFav" data-id="${esc(c.id)}">${c.fav?'☆ Retirer des favoris':'⭐ Favori'}</button><button class="lnk" type="button" data-act="ctEdit" data-id="${esc(c.id)}">Modifier</button><button class="lnk" type="button" data-act="ctDel" data-id="${esc(c.id)}">Suppr.</button>`;
   if(c.note)h+=`<p class="hint" style="flex-basis:100%;margin:2px 0 0">${esc(c.note)}</p>`;return h}
 function ctRow(c,sec){sec=sec||'a';const sub=[(c.tels||[])[0],c.address?c.address.split(',').pop().trim():''].filter(Boolean).join(' · ')||c.email||'';const o=ctOpen===c.id+'|'+sec;
-  return `<div class="ctc${o?' open':''}" data-ct="${esc(c.id)}"><div class="ctm" data-act="ctTog" data-id="${esc(c.id)}" data-sec="${sec}"><span class="cta">${esc(ctInit(c.name))}</span><div class="plh"><b>${esc(c.name)}${c.fav?' ⭐':''}</b><small>${esc(sub)}</small></div><span class="ctq">⌄</span></div>${o?`<div class="ctx">${ctActs(c)}</div>`:''}</div>`}
+  return `<div class="ctc${o?' open':''}" data-ct="${esc(c.id)}"><div class="ctm" data-act="ctTog" data-id="${esc(c.id)}" data-sec="${sec}"><label class="ctok" title="Contact vérifié" onclick="event.stopPropagation()"><input type="checkbox" data-ctok="${esc(c.id)}"${c.ok?' checked':''} aria-label="Contact vérifié"></label><span class="cta">${esc(ctInit(c.name))}</span><div class="plh"><b>${esc(c.name)}${c.fav?' ⭐':''}</b><small>${esc(sub)}</small></div><span class="ctq">⌄</span></div>${o?`<div class="ctx">${ctActs(c)}</div>`:''}</div>`}
 function plRow(p){const T=thAttr(p);return `<div class="plc${T.cls}"${T.st}><div class="plh"><b>${esc(p.name)}${plFav(p)?' ⭐':''}</b><small>${esc(p.address)}${p.note?' · '+esc(p.note):''}</small></div><div class="plb">${navBtns(p.address)}</div><div class="plm"><button class="lnk" data-act="plEdit" data-id="${esc(p.id)}">Modifier</button><button class="lnk" data-act="plDel" data-id="${esc(p.id)}">Suppr.</button></div></div>`}
+let CTF=(()=>{try{return localStorage.getItem('agenda.ctf')||'all'}catch(e){return'all'}})();
 function renderPlaces(){
   const sel=$('#plT'),cv=sel.value;sel.innerHTML='<option value="">Sans thème</option>'+themes().map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');sel.value=cv;
   const q=($('#plQ').value||'').toLowerCase().trim(),cmp=(a,b)=>(a.name||'').localeCompare(b.name||'','fr',{sensitivity:'base'});
@@ -1239,10 +1242,14 @@ function renderPlaces(){
     if(FP.length)h+=box('⭐ Adresses favorites',FP.map(plRow).join(''));
     if(FC.length)h+=box('⭐ Contacts favoris',FC.map(c=>ctRow(c,'f')).join(''));
     if(RP.length)h+=box('📍 Mes adresses',RP.map(plRow).join(''));
-    if(C.length){let last='',rows='';C.forEach(c=>{const L=((c.name||'#').normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();const k=/[A-Z]/.test(L)?L:'#';if(k!==last){rows+=`<p class="ctl">${k}</p>`;last=k}rows+=ctRow(c)});h+=`<p class="plsep">Tous mes contacts (${C.length})</p><div class="plw" style="padding-bottom:4px">${rows}</div>`}
+    const nOk=C.filter(c=>c.ok).length,CF=CTF==='ok'?C.filter(c=>c.ok):CTF==='todo'?C.filter(c=>!c.ok):C;
+    if(C.length){let last='',rows='';CF.forEach(c=>{const L=((c.name||'#').normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();const k=/[A-Z]/.test(L)?L:'#';if(k!==last){rows+=`<p class="ctl">${k}</p>`;last=k}rows+=ctRow(c)});if(!CF.length)rows=`<p class="empty" style="margin:12px">${CTF==='todo'?'🎉 Tous tes contacts sont vérifiés.':'Aucun contact vérifié pour l’instant : coche la case à gauche d’un contact.'}</p>`;
+      h+=`<p class="plsep">Tous mes contacts (${C.length})</p><div class="seg ctfs" role="group" aria-label="Filtrer les contacts"><button type="button" data-ctf="all" aria-pressed="${CTF==='all'}">Tous ${C.length}</button><button type="button" data-ctf="todo" aria-pressed="${CTF==='todo'}">À trier ${C.length-nOk}</button><button type="button" data-ctf="ok" aria-pressed="${CTF==='ok'}">✓ Vérifiés ${nOk}</button></div><div class="plw" style="padding-bottom:4px">${rows}</div>`}
     if(!h)h=`<p class="empty">Aucun contact pour l’instant. Ajoute-en un, ou importe ceux de ton téléphone.</p>`}
   $('#plList').innerHTML=h}
 $('#plQ').addEventListener('input',renderPlaces);
+$('#plList').addEventListener('change',e=>{const k=e.target.closest('[data-ctok]');if(!k)return;const c=items[k.dataset.ctok];if(!c)return;if(accBlock&&accBlock()){k.checked=!!c.ok;return}save({...c,ok:k.checked});toast(k.checked?'✓ '+c.name+' vérifié':c.name+' : à trier')});
+$('#plList').addEventListener('click',e=>{const f=e.target.closest('[data-ctf]');if(!f)return;CTF=f.dataset.ctf;try{localStorage.setItem('agenda.ctf',CTF)}catch(x){}renderPlaces()});
 $('#fAddr').addEventListener('submit',e=>{e.preventDefault();const old=plEdit&&items[plEdit];let fav=$('#plF').checked;
   let lim=false;if(fav&&!(old&&plFav(old))&&carAll('place').filter(plFav).length>=5){fav=false;lim=true}
   save({...(old||{id:'pl-'+nid(),kind:'place',order:99}),name:$('#plN').value.trim(),address:$('#plA').value.trim(),theme:$('#plT').value,note:$('#plNo').value.trim(),fav});
