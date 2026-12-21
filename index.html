@@ -1197,8 +1197,8 @@ function renderPlaces(){
   else{const FP=P.filter(plFav),FC=C.filter(c=>c.fav),RP=P.filter(p=>!plFav(p));
     if(FP.length)h+=box('⭐ Adresses favorites',FP.map(plRow).join(''));
     if(FC.length)h+=box('⭐ Contacts favoris',FC.map(c=>ctRow(c,'f')).join(''));
-    if(C.length){let last='',rows='';C.forEach(c=>{const L=((c.name||'#').normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();const k=/[A-Z]/.test(L)?L:'#';if(k!==last){rows+=`<p class="ctl">${k}</p>`;last=k}rows+=ctRow(c)});h+=`<p class="plsep">Tous mes contacts (${C.length})</p><div class="plw" style="padding-bottom:4px">${rows}</div>`}
     if(RP.length)h+=box('📍 Mes adresses',RP.map(plRow).join(''));
+    if(C.length){let last='',rows='';C.forEach(c=>{const L=((c.name||'#').normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();const k=/[A-Z]/.test(L)?L:'#';if(k!==last){rows+=`<p class="ctl">${k}</p>`;last=k}rows+=ctRow(c)});h+=`<p class="plsep">Tous mes contacts (${C.length})</p><div class="plw" style="padding-bottom:4px">${rows}</div>`}
     if(!h)h=`<p class="empty">Aucun contact pour l’instant. Ajoute-en un, ou importe ceux de ton téléphone.</p>`}
   $('#plList').innerHTML=h}
 $('#plQ').addEventListener('input',renderPlaces);
