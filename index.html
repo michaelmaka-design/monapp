@@ -835,6 +835,7 @@ function render(){try{applyCfg()}catch(e){console.error(e)}try{renderDep()}catch
   for(let k=tasks.length-1;k>=0;k--)if(!vis(tasks[k]))tasks.splice(k,1);
   tasks.sort(sortT);
   const open=tasks.filter(i=>i.status!=='done');
+  rollTasks(t);
   const going=rdv.find(i=>i.status==='go');
   $('#chip').textContent=going?'En cours':tod.length?tod.length+' aujourd’hui':'Journée libre';
   {const I=dayInfo(t),nx=[];for(let k=1;k<=14;k++){const d=ymd(addD(new Date(),k)),J=dayInfo(d);if(J.hol)nx.push(fmtDay(d)+' : '+J.hol)}
@@ -853,7 +854,7 @@ function render(){try{applyCfg()}catch(e){console.error(e)}try{renderDep()}catch
   const done=tasks.filter(i=>i.status==='done');
   $('#tkTitle').textContent=tasks.length?done.length+' sur '+tasks.length+' faites':'Aucune tâche pour l’instant';
   $('#tkBar').style.width=tasks.length?(done.length/tasks.length*100)+'%':'0';
-  const row=i=>{const over=i.status!=='done'&&i.date&&i.date<t,T=thAttr(i);return `<div class="chk${T.cls}${i.status==='done'?' on':''}${i.urgent?' urg':''}"${T.st}><button class="box" data-act="tick" data-id="${esc(i.id)}" aria-label="Fait"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button><span class="lab"><b>${lk(i.title)}</b>${T.pill}${i.place?`<small><b style="display:inline;color:var(--ink);text-decoration:none">${esc(i.place)}</b> · <a href="${gm(i.place)}" target="_blank" rel="noopener">Maps</a> · <a href="${wz(i.place)}" target="_blank" rel="noopener">Waze</a></small>`:''}${i.src&&items[i.src]?`<small>↻ ${esc(REC[items[i.src].rec]||'')}</small>`:''}${i.date||i.note?`<small${over?' style="color:var(--red)"':''}>${i.date?(over?'En retard · ':'Pour le ')+esc(fmtDay(i.date))+(i.time?' à '+esc(i.time):''):''}${i.date&&i.note?' · ':''}${esc(i.note||'')}</small>`:''}</span><span class="rt"><button class="clo" data-act="tick" data-id="${esc(i.id)}">${i.status==='done'?'Rouvrir':'Clôturer'}</button><button class="lnk" data-act="edit" data-id="${esc(i.id)}">Modifier</button></span></div>`};
+  const row=i=>{const over=i.status!=='done'&&i.date&&i.date<t,T=thAttr(i);return `<div class="chk${T.cls}${i.status==='done'?' on':''}${i.urgent?' urg':''}"${T.st}><button class="box" data-act="tick" data-id="${esc(i.id)}" aria-label="Fait"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button><span class="lab"><b>${lk(i.title)}</b>${T.pill}${i.place?`<small><b style="display:inline;color:var(--ink);text-decoration:none">${esc(i.place)}</b> · <a href="${gm(i.place)}" target="_blank" rel="noopener">Maps</a> · <a href="${wz(i.place)}" target="_blank" rel="noopener">Waze</a></small>`:''}${i.src&&items[i.src]?`<small>↻ ${esc(REC[items[i.src].rec]||'')}</small>`:''}${i.date||i.note?`<small${over?' style="color:var(--red)"':''}>${i.date?(over?'En retard · ':i.late0&&i.date===t&&i.status!=='done'?'↪ Reportée · prévue le ':'Pour le ')+esc(fmtDay(i.late0&&i.date===t&&!over&&i.status!=='done'?i.late0:i.date))+(i.time?' à '+esc(i.time):''):''}${i.date&&i.note?' · ':''}${esc(i.note||'')}</small>`:''}</span><span class="rt"><button class="clo" data-act="tick" data-id="${esc(i.id)}">${i.status==='done'?'Rouvrir':'Clôturer'}</button><button class="lnk" data-act="edit" data-id="${esc(i.id)}">Modifier</button></span></div>`};
   $('#tasks').innerHTML=(open.length?open.map(row).join(''):'<p class="empty">Tout est fait.</p>')+done.slice().reverse().map(row).join('');
   $('#tkClear').hidden=!done.some(i=>!i.src);
   {const yd=ymd(addD(parse(t),-1)),old=Object.values(items).filter(i=>i.kind==='countdown'&&i.date<yd);if(old.length)setTimeout(()=>old.forEach(o=>items[o.id]&&del(o.id)),0);const cds=Object.values(items).filter(i=>i.kind==='countdown'&&i.date>=yd).sort((a,b)=>a.date.localeCompare(b.date));
@@ -870,6 +871,10 @@ function hsTog(x){const k=x.dataset.hk;HFOLD.has(k)?HFOLD.delete(k):HFOLD.add(k)
 document.addEventListener('click',e=>{const h=e.target.closest('#v-jour .hsh');if(!h||e.target.closest('button,a'))return;hsTog(h.closest('.hs'))});
 document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('#v-jour .hsh');if(h&&(e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();hsTog(h.closest('.hs'))}});
 setTimeout(hsApply,0);
+let rollDay='';
+function rollTasks(t){if(rollDay===t)return;let ok=true;try{ok=CFG().roll!==false}catch(e){}if(!ok)return;
+  const L=Object.values(items).filter(i=>i.kind==='tache'&&i.status!=='done'&&i.date&&i.date<t&&!i.rec&&!i.src&&!i.tid);
+  rollDay=t;if(L.length)setTimeout(()=>{L.forEach(i=>{const c=items[i.id];if(c&&c.status!=='done'&&c.date<t)save({...c,date:t,late0:c.late0||c.date})})},50)}
 function renderThemes(){
   const ts=myThemes();
   $('#thChips').innerHTML=`<button type="button" class="thc" data-th="" aria-pressed="${!selTh}" style="--tc:#667085"><i></i>Aucun</button>`+ts.map(t=>`<button type="button" class="thc" data-th="${esc(t.id)}" aria-pressed="${selTh===t.id}" style="--tc:${okC(t.color)}"><i></i>${esc(t.name)}</button>`).join('');
@@ -1058,7 +1063,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#pop [data-rz]')
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old=editId&&items[editId];
   if(!old&&kind==='rdv'&&$('#fCal').value==='@resa'){rzAdd(f);return}
   if(!old&&kind==='rdv'&&f.invite.checked&&$('#fPoll').checked){pollCreate(f);return}
-  const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
+  const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(old&&old.date!==it.date)delete it.late0;if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
   if(!it.title)return;
   if(!old&&kind==='rdv'&&$('#fCal').value){it.team=$('#fCal').value;it.part='oui';delete it.inv;f.invite.checked=false}
   {const wantInv=kind==='rdv'&&f.invite.checked;if(wantInv){if(!it.inv)it.inv=invNewId()}else if(it.inv){if(!(old&&editOcc&&scope==='one'))invGone(it.inv);delete it.inv}}
