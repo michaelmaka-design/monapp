@@ -400,6 +400,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
       <div id="pollBox" hidden><label class="tog"><input type="checkbox" id="fPoll"> 🗳️ Proposer plusieurs dates (les invités cochent celles qui leur conviennent)</label><div id="pollOpts" hidden><div id="pollL" class="bkl"></div><button type="button" class="btn" id="pollAdd" style="min-height:44px;font-size:17px">＋ Ajouter une date</button></div></div>
       <div class="sugw"><input type="text" name="place" id="fPlace" placeholder="Lieu ou adresse (facultatif)" autocomplete="off"><div id="plSug" class="sug" hidden></div></div>
       <textarea name="note" rows="2" placeholder="Remarque : à apporter, code porte, numéro…"></textarea>
+      <label class="tog" id="freeBox" hidden><input type="checkbox" name="free"> 🔗 Je reste disponible pour les RDV en ligne pendant ce rendez-vous</label>
       <div class="inl"><label class="tog" id="urgBox"><input type="checkbox" name="urgent"> Important</label><button class="btn hv" type="submit" id="fBtn">Ajouter</button></div>
       <button type="button" class="lnk" id="fCancel" hidden>Annuler la modification</button>
     </form>
@@ -1036,7 +1037,7 @@ function resetForm(){const f=$('#fNew');f.reset();try{$('#vLive').hidden=true}ca
 let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 function openEdit(id){const R=id&&id.includes('@')?id.split('@'):null,src=R?items[R[0]]:items[id];if(!src)return;const it=R?inst(src,R[1]):src;location.hash='#jour';const f=$('#fNew');editId=R?R[0]:id;editOcc=R?R[1]:null;setKind(it.kind);
-  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;$('#fPoll').checked=false;$('#fCal').value=it.team||'';calUI();pollUI();if(it.poll||it.team)$('#invBox').hidden=true;selTh=it.theme||'';renderThemes();
+  f.noyear.checked=!!it.noYear;f.allday.checked=it.kind!=='anniv'&&!it.time&&!!it.id;f.title.value=it.title;f.date.value=it.date||'';showDay();f.time.value=it.time||'';f.end.value=it.end||'';f.place.value=it.place||'';f.note.value=it.note||'';f.rec.value=it.rec||'';f.until.value=it.until||'';$('#untilBox').hidden=$('#nsBox').hidden=!it.rec;f.noschool.checked=!!it.noSchool;$('#recHint').hidden=!it.rec;f.urgent.checked=!!it.urgent;f.free.checked=!!it.free;f.rem.value=it.rem||'';f.remat.value=it.remAt||'';$('#remAtBox').hidden=it.rem!=='at';setP(it.part||'');f.invite.checked=!!it.inv;$('#fPoll').checked=false;$('#fCal').value=it.team||'';calUI();pollUI();if(it.poll||it.team)$('#invBox').hidden=true;selTh=it.theme||'';renderThemes();
   applyAD();$('#scopeBox').hidden=!editOcc;if(editOcc)setScope('one');
   $('#fBtn').textContent='Enregistrer';$('#fCancel').hidden=false;$('#newBox').open=true;$('#newBox').scrollIntoView({behavior:'smooth',block:'start'});$('#fTitle').focus()}
 
@@ -1063,7 +1064,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#pop [data-rz]')
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old=editId&&items[editId];
   if(!old&&kind==='rdv'&&$('#fCal').value==='@resa'){rzAdd(f);return}
   if(!old&&kind==='rdv'&&f.invite.checked&&$('#fPoll').checked){pollCreate(f);return}
-  const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked};if(old&&old.date!==it.date)delete it.late0;if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
+  const it={...(old||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),status:'todo',created:Date.now()}),kind,title:f.title.value.trim(),date:f.date.value,time:f.time.value,end:kind==='rdv'?f.end.value:'',place:f.place.value.trim(),note:f.note.value.trim(),urgent:f.urgent.checked,theme:selTh,part:kind==='rdv'?selP:'',rec:f.rec.value,until:f.rec.value?f.until.value:'',noSchool:!!(f.rec.value&&f.noschool.checked),rem:kind==='anniv'?'':f.rem.value,remAt:f.rem.value==='at'?f.remat.value:'',...(f.allday.checked?{time:'',end:''}:{}),noYear:kind==='anniv'&&f.noyear.checked,free:kind==='rdv'&&f.free.checked&&!$('#freeBox').hidden};if(old&&old.date!==it.date)delete it.late0;if(kind==='anniv'){Object.assign(it,{time:'',rec:'',until:'',place:'',urgent:false});if(!it.date){toast('Indiquez la date de naissance');return}}if(it.rec&&!it.date)it.date=today();
   if(!it.title)return;
   if(!old&&kind==='rdv'&&$('#fCal').value){it.team=$('#fCal').value;it.part='oui';delete it.inv;f.invite.checked=false}
   {const wantInv=kind==='rdv'&&f.invite.checked;if(wantInv){if(!it.inv)it.inv=invNewId()}else if(it.inv){if(!(old&&editOcc&&scope==='one'))invGone(it.inv);delete it.inv}}
@@ -1435,7 +1436,7 @@ function renderBk(force){const host=$('#pBk');if(!host||host.offsetParent===null
   else return;saveCfg({bk:b});setTimeout(()=>renderBk(true),50)});}
 let bkPubAt=0,bkTimer=null,bkSig=null,bkSub=null;
 function bkBusy(days){const t=today(),end=ymd(addD(parse(t),days+1)),out=[];
-  expand(t,end).filter(i=>i.time&&i.part!=='non'&&i.status!=='done'&&!i.team).forEach(i=>{const s=tmin(i.time);let e=i.end?tmin(i.end):s+60;
+  expand(t,end).filter(i=>i.time&&i.part!=='non'&&i.status!=='done'&&!i.team&&!i.free).forEach(i=>{const s=tmin(i.time);let e=i.end?tmin(i.end):s+60;
     if(e<=s){out.push([i.date,i.time,'24:00']);if(e>0)out.push([ymd(addD(parse(i.date),1)),'00:00',hm(e)])}else out.push([i.date,i.time,hm(Math.min(e,1440))])});
   return out.sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1]))}
 function bkAvail(b){const t=today();return b.avail.filter(a=>a.to>a.from&&(!a.date||(a.dateTo||a.date)>=t)).map(a=>a.date?{date:a.date,dateTo:a.dateTo&&a.dateTo>a.date?a.dateTo:a.date,from:a.from,to:a.to}:{wd:+a.wd,from:a.from,to:a.to})}
@@ -1602,7 +1603,7 @@ function teamDel(id){const P=window.fbPub,m=String(id).match(/^T:([^:]+):(.+)$/)
 function calUI(){const sel=$('#fCal');if(!sel)return;const L=teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone),cur=sel.value;
   const R=(()=>{try{return CFG().mods.resa===true}catch(e){return false}})()&&!editId;
   sel.innerHTML='<option value="">👤 Mon agenda personnel</option>'+L.map(i=>`<option value="${esc(i.tid)}">👥 ${esc((TEAMS[i.tid]||{}).name||i.name)}</option>`).join('')+(R?'<option value="@resa">🔗 Disponibilités réservation en ligne</option>':'');sel.value=L.some(i=>i.tid===cur)||(R&&cur==='@resa')?cur:'';
-  $('#calBox').hidden=kind!=='rdv'||(!L.length&&!R);const rz=kind==='rdv'&&sel.value==='@resa';$('#fNew').classList.toggle('rzm',rz);$('#fTitle').required=!rz;const tm=kind==='rdv'&&!!sel.value&&!rz;sel.disabled=!!editId;
+  $('#calBox').hidden=kind!=='rdv'||(!L.length&&!R);const rz=kind==='rdv'&&sel.value==='@resa';{let R0=false;try{R0=CFG().mods.resa===true}catch(e){}$('#freeBox').hidden=!(kind==='rdv'&&R0&&!rz&&!sel.value)}$('#fNew').classList.toggle('rzm',rz);$('#fTitle').required=!rz;const tm=kind==='rdv'&&!!sel.value&&!rz;sel.disabled=!!editId;
   if(rz){if(!$('#fTime').value)$('#fTime').value='18:00';if(!$('#fEnd').value)$('#fEnd').value='20:00';$('#fAllDay').checked=false;try{applyAD()}catch(e){}}
   if(kind==='rdv'){$('#partBox').hidden=tm;$('#invBox').hidden=tm||!!(editId&&(items[editId]||{}).poll)}if(tm){$('#fInv').checked=false;try{pollUI()}catch(e){}}}
 $('#fCal').addEventListener('change',calUI);
