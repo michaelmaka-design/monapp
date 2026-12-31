@@ -201,6 +201,7 @@ body .qrow:has(#trK)>#newBox:not([open]),body .qrow:has(#tripCard.on)>#newBox:no
 .bkph{font:800 18px Barlow,sans-serif;color:#0284c7;display:flex;align-items:center;gap:8px}.bkpn{font:800 26px Barlow,sans-serif;line-height:1.15;overflow-wrap:anywhere}.bkpt{font-size:16px;color:var(--mute);margin-top:-6px}
 .bkpd{font-size:18px;font-weight:700;background:#e0f2fe;color:#075985;border-radius:12px;padding:10px 12px;line-height:1.5}:root[data-theme=dark] .bkpd{background:#0c3a52;color:#bae6fd}
 .bkpx{font-size:15px;overflow-wrap:anywhere}.bkpa{display:flex;flex-wrap:wrap;gap:8px}.bkpa .btn{flex:1 1 auto;min-height:42px;font-size:15px}.bkpb{display:flex;gap:8px}.bkpb .btn{flex:1}
+.pop .pct{flex-wrap:wrap;gap:6px}.pop .pct .btn{flex:1 1 auto;min-height:40px;font-size:14.5px;padding:0 10px}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -1135,7 +1136,7 @@ function drawPeek(){const P=$('#pop');if(!peekId)return;
     P.hidden=false;if(innerWidth>600&&peekEl&&peekEl.isConnected){const r0=peekEl.getBoundingClientRect(),w=P.offsetWidth;let x=r0.right+8;if(x+w>innerWidth-8)x=Math.max(8,r0.left-w-8);P.style.left=x+'px';P.style.top=Math.max(70,r0.top)+'px'}return}
   if(peekId.startsWith('bd|')){const[,bid,d]=peekId.split('|'),b=items[bid];if(!b){closePeek();return}const dl=fmtDay(d),a=ageTxt(b,d);
     P.style.setProperty('--pc','#db2777');
-    P.innerHTML=`<div class="ph"><h3>${ico(b)} ${esc(b.title)}</h3><button class="px" data-act="peekX" aria-label="Fermer">×</button></div><p class="pm">${b.memo?'Anniversaire de décès':'Anniversaire'} · ${esc(dl.charAt(0).toUpperCase()+dl.slice(1))}${a?' · '+esc(a):''}</p>${b.noYear?'':`<p class="pm">${b.memo?'Décédé le':'Né(e) le'} ${esc(parse(b.date).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}))}</p>`}${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:''}<div class="pb"><button class="lnk" data-act="edit" data-id="${esc(b.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(b.id)}">Supprimer</button></div>`;
+    P.innerHTML=`<div class="ph"><h3>${ico(b)} ${esc(b.title)}</h3><button class="px" data-act="peekX" aria-label="Fermer">×</button></div><p class="pm">${b.memo?'Anniversaire de décès':'Anniversaire'} · ${esc(dl.charAt(0).toUpperCase()+dl.slice(1))}${a?' · '+esc(a):''}</p>${b.noYear?'':`<p class="pm">${b.memo?'Décédé le':'Né(e) le'} ${esc(parse(b.date).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}))}</p>`}${b.note?`<p style="white-space:pre-wrap">${esc(b.note)}</p>`:''}${(()=>{try{return bdActs(b)}catch(e){return''}})()}<div class="pb"><button class="lnk" data-act="edit" data-id="${esc(b.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(b.id)}">Supprimer</button></div>`;
     P.hidden=false;if(innerWidth>600&&peekEl&&peekEl.isConnected){const r0=peekEl.getBoundingClientRect(),w=P.offsetWidth;let x=r0.right+8;if(x+w>innerWidth-8)x=Math.max(8,r0.left-w-8);P.style.left=x+'px';P.style.top=Math.max(70,r0.top)+'px'}return}const i=getInst(peekId);if(!i){closePeek();return}
   const th=thOf(i),RS=i.src?items[i.src]:null,id=esc(i.id);
   P.style.setProperty('--pc',th?okC(th.color):'#e8743b');
@@ -1149,6 +1150,7 @@ function drawPeek(){const P=$('#pop');if(!peekId)return;
     ${th?`<p><span class="pill tp" style="--tc:${okC(th.color)}"><i></i>${esc(th.name)}</span>${i.urgent?' <span class="tag">IMPORTANT</span>':''}</p>`:i.urgent?'<p><span class="tag">IMPORTANT</span></p>':''}
     ${i.rem?`<p class="pm">🔔 Rappel : ${esc(remTxt(i))}</p>`:''}${i.place?`${isUrl(i.place)?'':`<p><b>${lk(i.place)}</b></p>`}<div class="pa">${navBtns(i.place)}</div>`:''}
     ${i.note?`<p style="white-space:pre-wrap">${lk(i.note)}</p>`:''}${i.poll?pollBlock(i,true):i.inv?invBlock(i.inv,true):''}
+    ${(()=>{try{return rdvCtBtns(i)}catch(e){return''}})()}
     <div class="pa">${acts}</div>
     <div class="pb"><button class="lnk" data-act="edit" data-id="${id}">Modifier</button><button class="lnk" data-act="del" data-id="${id}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${id}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div>`;
   P.hidden=false;
@@ -1312,6 +1314,16 @@ function ctBdSave(c,date,noYear,clear){const L=ctBd(c);
 function bdActs(b){const c=bdCt(b);if(!c)return '';const t0=(c.tels||[]).filter(Boolean)[0];if(!t0&&!c.msgr)return '';let h='';
   if(t0)h+=`<a class="btn hv" href="tel:${esc(telIntl(t0))}">📞 Appeler</a><a class="btn" href="sms:${esc(telIntl(t0))}">💬 SMS</a><a class="btn" href="https://wa.me/${esc(telIntl(t0).replace('+',''))}" target="_blank" rel="noopener">🟢 WhatsApp</a>`;
   if(c.msgr)h+=`<a class="btn" href="${esc(msgrUrl(c.msgr))}" target="_blank" rel="noopener">💙 Messenger</a>`;return `<div class="bdacts">${h}</div>`}
+function rdvCt(i){const txt=[i.title,i.note,i.place].filter(Boolean).join(' '),W=new Set(nNorm(txt).split(' '));let best=null,bl=0;
+  carAll('contact').forEach(c=>{const T=nNorm(c.name).split(' ').filter(Boolean);if(T.length<2&&!(i.booking&&nNorm(c.name)===nNorm(i.booking.name)))return;if(T.every(t=>W.has(t))||(i.booking&&nNorm(c.name)===nNorm(i.booking.name))){const l=T.join('').length;if(l>bl){bl=l;best=c}}});return best}
+function rdvCtBtns(i){if(i.kind!=='rdv')return'';const c=rdvCt(i),src=[i.booking&&i.booking.contact,i.note].filter(Boolean).join(' ');
+  const ph=src.match(/\+?\d[\d .\/-]{7,}\d/),em=src.match(/[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i);
+  const tel=(c&&(c.tels||[]).filter(Boolean)[0])||(ph?ph[0]:''),mail=(c&&c.email)||(em?em[0]:''),msgr=c&&c.msgr;if(!tel&&!mail&&!msgr)return'';
+  const T=tel?telIntl(tel):'';let h='';
+  if(T)h+=`<a class="btn hv" href="tel:${esc(T)}">📞 Appeler</a><a class="btn hv" href="sms:${esc(T)}">💬 SMS</a><a class="btn hv" href="https://wa.me/${esc(T.replace('+',''))}" target="_blank" rel="noopener">🟢 WhatsApp</a>`;
+  if(msgr)h+=`<a class="btn hv" href="${esc(msgrUrl(msgr))}" target="_blank" rel="noopener">💙 Messenger</a>`;
+  if(mail)h+=`<a class="btn hv" href="mailto:${esc(mail)}">✉️ E-mail</a>`;
+  return `${c?`<p class="pm" style="margin-top:2px">📇 ${esc(c.name)}</p>`:''}<div class="pa pct">${h}</div>`}
 function ctActs(c){const T=(c.tels||[]).filter(Boolean),t0=T[0],E=encodeURIComponent;let h='';
   const inf=[c.address?'📍 '+esc(c.address):'',T.length?'📞 '+T.map(esc).join(' · '):'',c.email?'✉️ '+esc(c.email):'',(()=>{const b=ctBd(c);return b?'🎂 '+esc(bdTxt(b)):''})()].filter(Boolean);if(inf.length)h+=`<div class="cti">${inf.join('<br>')}</div>`;
   T.forEach((t,i)=>{h+=`<a class="btn hv" href="tel:${esc(telIntl(t))}">📞 ${T.length>1?esc(t):'Appeler'}</a>`});
