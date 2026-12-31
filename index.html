@@ -193,6 +193,8 @@ input,select,textarea{min-width:0;max-width:100%}
 body .qrow:has(#trK)>*,body .qrow:has(#tripCard.on)>*{flex-basis:auto}body .qrow:has(#trK)>#tripSlotJ,body .qrow:has(#tripCard.on)>#tripSlotJ,body .qrow:has(#newBox[open])>*{flex-basis:100%}
 @media(max-width:440px){.qrow>.newbox:not([open])>summary{font-size:17px;line-height:1.2}.qrow>.newbox:not([open]){padding-left:12px;padding-right:12px;display:flex;align-items:center}.qrow>.newbox:not([open])>summary{flex:1;min-width:0}}
 body .qrow:has(#trK)>#newBox:not([open]),body .qrow:has(#tripCard.on)>#newBox:not([open]){flex:1 1 55%}
+.hlg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}#fHl label{display:grid;gap:4px;font-size:14px;font-weight:600}#fHl input{min-width:0;width:100%}
+.hlt td:not(:first-child),.hlt th:not(:first-child){text-align:center}.hlt tr.hltot td{font-weight:700;background:var(--panel2)}.hlt tr.trrow{cursor:pointer}@media(max-width:440px){.hlt{font-size:12.5px}.hlt th,.hlt td{padding-left:5px!important;padding-right:5px!important}}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -615,6 +617,17 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <input type="search" id="nQ" placeholder="🔍 Chercher dans mes notes" hidden>
   <div id="nList"></div>
 </section>
+<section id="v-hlf" hidden>
+  <h2>📈 Mon suivi Herbalife <small style="font:500 13px Barlow,sans-serif;color:var(--mute)">· visible pour toi seulement</small></h2>
+  <details class="card" id="hlBox"><summary style="font:700 18px Barlow,sans-serif;color:var(--brand-d)">＋ Ajouter une période</summary>
+    <form id="fHl" autocomplete="off" style="display:grid;gap:10px;margin-top:10px">
+      <div class="hlg2"><label>Du<input type="date" id="hlFrom" required></label><label>Au<input type="date" id="hlTo" required></label></div>
+      <div class="hlg"><label>Nouveaux contacts<input type="number" min="0" inputmode="numeric" id="hlC"></label><label>RDV placés<input type="number" min="0" inputmode="numeric" id="hlR"></label><label>Nouveaux EBE<input type="number" min="0" inputmode="numeric" id="hlE"></label><label>Nouveaux clients<input type="number" min="0" inputmode="numeric" id="hlK"></label><label>Nouveaux distri<input type="number" min="0" inputmode="numeric" id="hlD"></label></div>
+      <input type="text" id="hlN" placeholder="Remarque (facultatif)">
+      <div class="inl"><button class="btn" type="submit" id="hlBtn">Ajouter</button><button class="btn hv" type="button" id="hlCancel" hidden>Annuler</button></div>
+    </form></details>
+  <div class="card" style="padding:6px 14px"><div class="tscroll"><table class="ttab hlt"><thead><tr><th>Période</th><th>Contacts</th><th>RDV</th><th>EBE</th><th>Clients</th><th>Distri</th><th></th></tr></thead><tbody id="hlList"></tbody></table></div></div>
+</section>
 <section id="v-adresses" hidden>
 <style>
 #plBox{padding:4px 14px;margin-bottom:10px}#plBox>summary{font-size:16px}#plQ{min-height:42px;padding:8px 12px}
@@ -704,6 +717,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <a href="#notes"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Notes</a>
   <a href="#euro"><svg viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h10M4 14h10"/></svg>€</a><a href="#voiture"><svg viewBox="0 0 24 24"><path d="M3 13l2-6h14l2 6v5h-3M3 13v5h3M3 13h18"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/></svg>Voiture</a>
   <a href="#adresses"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Contacts</a>
+  <a href="#hlf" id="tabHlf" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Suivi</a>
 </nav>
 <div class="pop" id="pop" hidden role="dialog" aria-label="Détails"></div>
 <style>
@@ -820,7 +834,7 @@ function card(it){
     <div class="minor">${P&&!it.team?`<button class="lnk" data-act="part" data-v="" data-id="${esc(it.id)}">Changer ma réponse</button>`:''}<button class="lnk" data-act="edit" data-id="${esc(it.id)}">Modifier</button><button class="lnk" data-act="del" data-id="${esc(it.id)}">${RS?'Supprimer ce jour':'Supprimer'}</button>${RS?`<button class="lnk" data-act="delFrom" data-id="${esc(it.id)}">Supprimer ce jour et les suivants</button><button class="lnk" data-act="delSer" data-id="${esc(RS.id)}">Supprimer toute la série</button>`:''}</div></article>`;
 }
 
-function render(){try{applyCfg()}catch(e){console.error(e)}try{renderDep()}catch(e){console.error(e)}try{renderNotes()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();renderBkToday();bkPublish();invSync();teamWatch()}catch(e){console.error(e)}
+function render(){try{applyCfg()}catch(e){console.error(e)}try{if(!$('#v-hlf').hidden)renderHlf()}catch(e){console.error(e)}try{renderDep()}catch(e){console.error(e)}try{renderNotes()}catch(e){console.error(e)}try{renderFin()}catch(e){console.error(e)}try{renderParam()}catch(e){}try{renderBk();renderBkNew();renderBkToday();bkPublish();invSync();teamWatch()}catch(e){console.error(e)}
   const t=today(),all=list();
   {const x=new Date().toLocaleDateString('fr-BE',innerWidth<480?{weekday:'short',day:'numeric',month:'short'}:{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#today').textContent=x.charAt(0).toUpperCase()+x.slice(1)}
   const rdv=expand(ymd(addD(new Date(),-14)),ymd(addD(new Date(),120))).filter(vis).sort(sortT);
@@ -1037,6 +1051,21 @@ function resetForm(){const back=editFrom;editFrom=null;if(back)setTimeout(()=>{l
 let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 let editFrom=null;
+let hlEd=null;
+function hlWeek(){const d=parse(today()),w=(d.getDay()+6)%7,m=addD(d,-w);return[ymd(m),ymd(addD(m,6))]}
+function hlReset(){hlEd=null;$('#fHl').reset();const[a,b]=hlWeek();$('#hlFrom').value=a;$('#hlTo').value=b;$('#hlBtn').textContent='Ajouter';$('#hlCancel').hidden=true}
+const HLK=[['contacts','hlC'],['rdv','hlR'],['ebe','hlE'],['clients','hlK'],['distri','hlD']];
+function renderHlf(){const L=Object.values(items).filter(i=>i.kind==='hlf').sort((a,b)=>(b.from||'').localeCompare(a.from||''));if(!hlEd&&!$('#hlFrom').value)hlReset();
+  const f=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';const y=today().slice(0,4),sum=(A,k)=>A.reduce((n,i)=>n+(+i[k]||0),0);
+  const YA=L.filter(i=>(i.from||'').slice(0,4)===y),MA=L.filter(i=>(i.from||'').slice(0,7)===today().slice(0,7));
+  const tot=(lab,A)=>A.length?`<tr class="hltot"><td>${lab}</td>${HLK.map(([k])=>`<td>${sum(A,k)}</td>`).join('')}<td></td></tr>`:'';
+  $('#hlList').innerHTML=L.length?tot('Ce mois',MA)+tot('Total '+y,YA)+L.map(i=>`<tr class="trrow" data-hled="${esc(i.id)}" title="Toucher pour modifier"><td>${f(i.from)} – ${f(i.to)}${i.note?`<br><small style="color:var(--mute);white-space:normal">${esc(i.note)}</small>`:''}</td>${HLK.map(([k])=>`<td>${+i[k]||0}</td>`).join('')}<td class="tact"><button class="lnk tdel" data-hldel="${esc(i.id)}" aria-label="Supprimer">✕</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty" style="white-space:normal;padding:14px">Aucune période encore. Touche « ＋ Ajouter une période ».</td></tr>`}
+$('#fHl').addEventListener('submit',e=>{e.preventDefault();const from=$('#hlFrom').value,to=$('#hlTo').value;if(!from||!to||to<from){toast('Vérifie les dates (du ≤ au)');return}
+  const it={...(hlEd&&items[hlEd]||{id:'hl-'+nid(),kind:'hlf',created:Date.now()}),from,to,note:$('#hlN').value.trim()};HLK.forEach(([k,id])=>it[k]=Math.max(0,+$('#'+id).value||0));
+  save(it);toast(hlEd?'Période modifiée':'Période ajoutée');hlReset();$('#hlBox').open=false});
+$('#hlCancel').addEventListener('click',()=>{hlReset();$('#hlBox').open=false});
+$('#hlList').addEventListener('click',e=>{const d=e.target.closest('[data-hldel]');if(d){e.stopPropagation();if(!d.dataset.armed){d.dataset.armed=1;d.textContent='Suppr. ?';setTimeout(()=>{if(d.isConnected){delete d.dataset.armed;d.textContent='✕'}},3000);return}del(d.dataset.hldel);toast('Période supprimée');return}
+  const r=e.target.closest('[data-hled]');if(!r)return;const i=items[r.dataset.hled];if(!i)return;hlEd=i.id;$('#hlFrom').value=i.from||'';$('#hlTo').value=i.to||'';$('#hlN').value=i.note||'';HLK.forEach(([k,id])=>$('#'+id).value=+i[k]||0);$('#hlBtn').textContent='Enregistrer';$('#hlCancel').hidden=false;$('#hlBox').open=true;$('#hlBox').scrollIntoView({behavior:'smooth',block:'start'})});
 function markFrom(){const h=location.hash;editFrom=(h&&h!=='#jour')?{hash:h,y:scrollY}:null}
 addEventListener('hashchange',()=>{if(location.hash!=='#jour'&&location.hash!=='')editFrom=null});
 function openEdit(id){const R=id&&id.includes('@')?id.split('@'):null,src=R?items[R[0]]:items[id];if(!src)return;const it=R?inst(src,R[1]):src;markFrom();location.hash='#jour';const f=$('#fNew');editId=R?R[0]:id;editOcc=R?R[1]:null;setKind(it.kind);
@@ -1374,7 +1403,7 @@ function CFG(){const c=items.settings||{};const mods={};MODS.forEach(([k])=>mods
 function saveCfg(patch){const c=CFG();save({id:'settings',kind:'settings',mods:c.mods,home:c.home,reasons:c.reasons,finBoxes:c.finBoxes,bk:c.bk,gcal:c.gcal,...patch})}
 const MODON=k=>CFG().mods[k]!==false;
 const HOMEC=()=>CFG().home.commune||'';
-function applyCfg(){const c=CFG();MODS.forEach(([k])=>document.body.classList.toggle('no-'+k,c.mods[k]===false));REASONS=c.reasons;
+function applyCfg(){const c=CFG();{const th=$('#tabHlf');if(th)th.style.display=fbIsAdm()?'':'none'}MODS.forEach(([k])=>document.body.classList.toggle('no-'+k,c.mods[k]===false));REASONS=c.reasons;
   const vis=[...document.querySelectorAll('.tabs a')].filter(a=>getComputedStyle(a).display!=='none').length;document.querySelector('.tabs').style.gridTemplateColumns=`repeat(${vis},minmax(0,1fr))`;
   const HSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>',WSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const hcard=(el,adr,ico,lab)=>{if(!el)return;const q=encodeURIComponent(adr);el.hidden=!adr;el.innerHTML=adr?`<div class="hh">${ico}<span><b>${lab}</b><small>${esc(adr)}</small></span></div><div class="hb"><a class="btn nav" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Maps</a><a class="btn wz" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a></div>`:''};
@@ -2015,8 +2044,8 @@ $('#fFin').addEventListener('submit',e=>{e.preventDefault();const [cat,sub='']=$
   const bx=CFG().finBoxes.find(b=>b.id===finWho);save({id:'fo-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'finop',group:finWho,date:$('#fnD').value||today(),cat,sub,amount:Math.round(a*100)/100,note:$('#fnN').value.trim(),created:Date.now()});$('#fnA').value='';$('#fnN').value='';toast('Montant enregistré · '+(bx?bx.title:''))});
 $('#finList').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Suppr. ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕'}},3000);return}del(b.dataset.fdel);toast('Montant supprimé')});
 
-function route(){closePeek();let h=(location.hash||'#jour').slice(1);const wantFs=h==='semaine-plein';if(wantFs)h='semaine';let v=['jour','semaine','taches','notes','voiture','adresses','euro','param','admin'].includes(h==='parametres'?'param':h)?(h==='parametres'?'param':h):'jour';if(MODVIEW[v]&&!CFG().mods[MODVIEW[v]])v='jour';
-  if(v==='admin'&&!fbIsAdm())v='param';['jour','semaine','taches','notes','voiture','adresses','euro','param','admin'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='param'){renderParam(true);try{renderBk(true);renderG()}catch(e){}}{const tm=$('#thMgr'),dst=v==='param'?$('#pThSlot'):$('#thHome');if(tm&&dst&&tm.parentElement!==dst)dst.appendChild(tm);if(tm)tm.open=v==='param'}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
+function route(){closePeek();let h=(location.hash||'#jour').slice(1);const wantFs=h==='semaine-plein';if(wantFs)h='semaine';let v=['jour','semaine','taches','notes','voiture','adresses','euro','param','admin','hlf'].includes(h==='parametres'?'param':h)?(h==='parametres'?'param':h):'jour';if(MODVIEW[v]&&!CFG().mods[MODVIEW[v]])v='jour';
+  if(v==='admin'&&!fbIsAdm())v='param';if(v==='hlf'&&!fbIsAdm())v='jour';['jour','semaine','taches','notes','voiture','adresses','euro','param','admin','hlf'].forEach(n=>$('#v-'+n).hidden=n!==v);if(v==='admin')renderAdm();if(v==='hlf')renderHlf();if(v==='param'){renderParam(true);try{renderBk(true);renderG()}catch(e){}}{const tm=$('#thMgr'),dst=v==='param'?$('#pThSlot'):$('#thHome');if(tm&&dst&&tm.parentElement!==dst)dst.appendChild(tm);if(tm)tm.open=v==='param'}{const sl=v==='jour'?$('#tripSlotJ'):$('#tripSlotV'),tc=$('#tripCard');if(tc.parentElement!==sl)sl.appendChild(tc)}
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);document.body.classList.toggle('wide',v==='semaine');if(v!=='semaine'&&document.body.classList.contains('fs'))setFs(false);if(v==='semaine'){gScrolled=false;renderWeek();if(wantFs)setFs(true)}}
 addEventListener('hashchange',route);
 
