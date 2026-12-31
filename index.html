@@ -1052,6 +1052,7 @@ let editOcc=null,scope='one';
 function setScope(v){scope=v;document.querySelectorAll('#scopeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===v));const one=v==='one'&&editOcc;$('#recBox').hidden=!!one||kind==='anniv';$('#recHint').hidden=!!one||!(items[editId]||{}).rec;if(editOcc)$('#fDate').value=one?editOcc:(items[editId]||{}).date||'';showDay()}
 let editFrom=null;
 let hlEd=null;
+addEventListener('fbpub',()=>setTimeout(()=>{try{applyCfg()}catch(e){}if(location.hash==='#hlf'||location.hash==='#admin')route()},300));
 function hlWeek(){const d=parse(today()),w=(d.getDay()+6)%7,m=addD(d,-w);return[ymd(m),ymd(addD(m,6))]}
 function hlReset(){hlEd=null;$('#fHl').reset();const[a,b]=hlWeek();$('#hlFrom').value=a;$('#hlTo').value=b;$('#hlBtn').textContent='Ajouter';$('#hlCancel').hidden=true}
 const HLK=[['contacts','hlC'],['rdv','hlR'],['ebe','hlE'],['clients','hlK'],['distri','hlD']];
