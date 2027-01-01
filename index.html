@@ -207,6 +207,9 @@ body .qrow:has(#trK)>#newBox:not([open]),body .qrow:has(#tripCard.on)>#newBox:no
 .vgy>summary b{font:800 19px Barlow,sans-serif}.vgm>summary b{font:700 16px Barlow,sans-serif}.vgy>summary span,.vgm>summary span{margin-left:auto;font-size:13.5px;color:var(--mute);text-align:right}.vgm{margin-left:14px}.vgm:last-child{border-bottom:0}.vgm>summary{padding:9px 2px}
 .dsec>summary{list-style:none;cursor:pointer}.dsec>summary::-webkit-details-marker{display:none}.dsec>summary h2{display:flex;align-items:center;gap:10px}.dsec>summary h2::before{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);opacity:.6;transition:transform .15s;margin:0 2px 0 4px}.dsec[open]>summary h2::before{transform:rotate(45deg);margin-bottom:4px}
 .dsb{font:700 13px Barlow,sans-serif;border-radius:999px;padding:3px 10px;background:#dcfce7;color:#166534}.dsb.soon{background:#fef3c7;color:#92400e}.dsb.over{background:#fee2e2;color:#b91c1c}
+.gdh.vac,.gdh.fer{border-radius:10px 10px 0 0;padding:4px 2px 5px;color:#fff}.gdh.vac{background:#0f9f7f}.gdh.fer{background:#dc2626}
+.gdh.vac b,.gdh.fer b{color:#fff!important;opacity:.95}.gdh.vac span,.gdh.fer span{color:#fff}.gdh.vac.tod span,.gdh.fer.tod span{background:#fff;color:var(--brand-d)}
+.gdh em{font:700 10.5px Barlow,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;line-height:1}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -333,7 +336,7 @@ body.fs .pop{bottom:calc(12px + env(safe-area-inset-bottom))}
 .gev.car{background:#fde68a;color:#78350f;font-weight:500;text-decoration:none}
 .ibar.carb{display:block;border-left:6px solid #f59e0b;background:light-dark(#fff7e6,#2b2210);color:var(--ink);text-decoration:none}
 .gev.hol{background:var(--red-soft);color:var(--red);cursor:default;font-weight:500}.gev.sch{background:light-dark(#ccfbf1,#0f2e2b);color:light-dark(#0f766e,#5eead4);cursor:default}
-.gday.vac{background:repeating-linear-gradient(135deg,light-dark(rgba(13,148,136,.06),rgba(94,234,212,.06)) 0 8px,transparent 8px 16px)}.gday.fer{background:light-dark(rgba(217,45,32,.06),rgba(255,107,94,.07))}
+.gday.vac{background:none}.gday.fer{background:none}
 .ibar{padding:10px 14px;font-size:16px;margin-bottom:10px}.ibar.hol{border-left:6px solid var(--red);background:var(--red-soft)}.ibar.sch{border-left:6px solid #0d9488;background:light-dark(#f0fdfa,#0f2e2b)}
 .wk{display:grid;gap:14px}.fpan{display:grid;gap:2px;align-content:start;padding:12px 14px;margin:0}
 .fpan h3{font-size:20px;margin:0 0 4px}.fpan small{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px;font-weight:700}
@@ -951,7 +954,7 @@ function renderWeek(){if(drag)return;$('#monthV').hidden=!mView;$('#week').hidde
   const evStyle=i=>{const c=col(i),fg=lum(c)>.45?'#1b2232':'#fff';return `--ec:${c};--ef:${fg}`};
   const nowS=ymd(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes()),endS=i=>{if(!i.time)return i.date+' 24:00';const e=i.end||i.time;return(e<i.time?ymd(addD(parse(i.date),1)):i.date)+' '+e};
   const cls=i=>(i.kind==='rdv'?(i.part==='non'?' nope':i.part==='oui'?'':' pend')+(i.status!=='done'&&endS(i)<nowS?' past':''):' tk')+(i.status==='done'?' done':'');
-  $('#gHead').innerHTML='<div></div>'+days.map(d=>{const dd=parse(d);return `<div class="gdh${d===t?' tod':''}" data-d="${d}" title="${dSel&&dMode==='d'?'Voir la semaine':'Voir ce jour en grand'}"><b>${dd.toLocaleDateString('fr-BE',{weekday:dSel&&dMode==='d'?'long':'short'}).replace('.','')}</b><span>${dd.getDate()}</span></div>`}).join('');
+  $('#gHead').innerHTML='<div></div>'+days.map(d=>{const dd=parse(d),IH=dayInfo(d),hc=IH.hol?' fer':IH.sch?' vac':'';return `<div class="gdh${d===t?' tod':''}${hc}" data-d="${d}" title="${dSel&&dMode==='d'?'Voir la semaine':'Voir ce jour en grand'}"><b>${dd.toLocaleDateString('fr-BE',{weekday:dSel&&dMode==='d'?'long':'short'}).replace('.','')}</b><span>${dd.getDate()}</span>${hc?`<em>${IH.hol?'Férié':'Congé'}</em>`:''}</div>`}).join('');
   {const runs=[];days.forEach((d,k)=>{const n=dayInfo(d).sch;if(!n)return;const L=runs[runs.length-1];if(L&&L.n===n&&L.e===k-1)L.e=k;else runs.push({n,s:k,e:k})});
    const g=$('#gSch');g.hidden=!runs.length;g.innerHTML=runs.map(R=>`<span class="schb" style="grid-column:${R.s+2}/${R.e+3}" title="${esc(R.n)}">${esc(R.n)}</span>`).join('')}
   $('#gAll').innerHTML='<div class="gal">jour</div>'+days.map(d=>{const its=all.filter(i=>i.date===d&&(i.kind==='tache'||i.kind==='rdv')&&!i.time).sort(sortT);
