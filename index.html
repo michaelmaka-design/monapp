@@ -205,6 +205,8 @@ body .qrow:has(#trK)>#newBox:not([open]),body .qrow:has(#tripCard.on)>#newBox:no
 .vgy,.vgm{border-bottom:1px solid var(--line)}.vgy:last-child{border-bottom:0}.vgy>summary,.vgm>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:11px 2px}.vgy>summary::-webkit-details-marker,.vgm>summary::-webkit-details-marker{display:none}
 .vgy>summary::before,.vgm>summary::before{content:'';width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);opacity:.6;transition:transform .15s;flex:none}.vgy[open]>summary::before,.vgm[open]>summary::before{transform:rotate(45deg)}
 .vgy>summary b{font:800 19px Barlow,sans-serif}.vgm>summary b{font:700 16px Barlow,sans-serif}.vgy>summary span,.vgm>summary span{margin-left:auto;font-size:13.5px;color:var(--mute);text-align:right}.vgm{margin-left:14px}.vgm:last-child{border-bottom:0}.vgm>summary{padding:9px 2px}
+.dsec>summary{list-style:none;cursor:pointer}.dsec>summary::-webkit-details-marker{display:none}.dsec>summary h2{display:flex;align-items:center;gap:10px}.dsec>summary h2::before{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);opacity:.6;transition:transform .15s;margin:0 2px 0 4px}.dsec[open]>summary h2::before{transform:rotate(45deg);margin-bottom:4px}
+.dsb{font:700 13px Barlow,sans-serif;border-radius:999px;padding:3px 10px;background:#dcfce7;color:#166534}.dsb.soon{background:#fef3c7;color:#92400e}.dsb.over{background:#fee2e2;color:#b91c1c}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -481,8 +483,8 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <div id="cDue"></div>
   <div id="tripSlotV"><section class="card trip" id="tripCard"></section></div>
 
-  <h2>Échéances</h2>
-  <div class="card" id="dues" style="padding:6px 14px"></div>
+  <details class="dsec" id="duesSec" data-vk="dues"><summary><h2>Échéances <span class="dsb" id="duesB"></span></h2></summary>
+  <div class="card" id="dues" style="padding:6px 14px"></div></details>
 
   <h2>Pleins de carburant</h2>
   <details class="card cf"><summary>＋ Encoder un plein</summary>
@@ -1230,7 +1232,9 @@ function communes(){const S=new Set();carAll('trip').forEach(t=>{if(t.c0)S.add(t
 function lastCommune(){const t=carAll('trip').filter(t=>t.d1&&t.c1).sort((a,b)=>(b.d1+b.t1).localeCompare(a.d1+a.t1))[0];return t?t.c1:''}
 const DUES=[['due-ct','Contrôle technique (autosécurité)'],['due-ass','Assurance'],['due-tax','Taxe de circulation'],['due-ext','Extincteur (contrôle / remplacement)']];
 const daysTo=d=>Math.round((parse(d)-parse(today()))/864e5);
-function renderDues(){const box=$('#dues');if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+function renderDues(){const box=$('#dues');{const sec=$('#duesSec');if(sec&&!sec.dataset.init){sec.dataset.init=1;sec.open='dues' in VOPEN?VOPEN.dues:false}
+    const nO=DUES.filter(([id])=>{const d=items[id];return d&&d.date&&daysTo(d.date)<0}).length,nS=DUES.filter(([id])=>{const d=items[id];if(!d||!d.date)return false;const n=daysTo(d.date);return n>=0&&n<=30}).length,b=$('#duesB');if(b){b.className='dsb'+(nO?' over':nS?' soon':'');b.textContent=nO?nO+' dépassée'+(nO>1?'s':''):nS?nS+' bientôt':'✓ à jour'}}
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   box.innerHTML=DUES.map(([id,lab])=>{const d=items[id]||{},n=d.date?daysTo(d.date):null,c=n==null?'':n<0?'over':n<=30?'soon':'ok',t=n==null?'à encoder':n<0?'dépassée de '+(-n)+' j':n===0?'aujourd’hui':n<=60?'dans '+n+' j':'dans '+Math.round(n/30)+' mois';
     return `<div class="dr"><div class="dh"><span><b>${esc(lab)}</b><small>${d.date?esc(parse(d.date).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'})):'Pas encore de date'}</small></span><span class="dp ${c}">${esc(t)}</span></div><div class="di"><input type="date" data-due="${id}" value="${esc(d.date||'')}" aria-label="Date ${esc(lab)}"><input type="text" data-duen="${id}" value="${esc(d.note||'')}" placeholder="Remarque (n° de police, garage…)" aria-label="Remarque ${esc(lab)}"></div></div>`}).join('')}
 {const dueSave=el=>{const id=el.dataset.due||el.dataset.duen;if(!id)return;const lab=(DUES.find(x=>x[0]===id)||[])[1];const cur=items[id]||{id,kind:'cardue',label:lab,date:'',note:''};const k=el.dataset.due?'date':'note',v=el.value.trim();
