@@ -507,7 +507,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
     </form></details>
   <div class="card" id="maintList" style="padding:4px 14px"></div>
 
-  <div id="kmThWrap"><h2>Km par thème</h2>
+  <div id="kmThWrap"><h2 id="kmThH">Km par thème</h2>
   <div class="card" id="kmTh" style="padding:10px 14px"></div></div>
 
   <h2>Trajets</h2>
@@ -1257,11 +1257,11 @@ function renderCar(){renderDues();
       <button class="btn step route" data-act="tripGo">Valider le départ</button><button class="lnk" data-act="tripCancel">Annuler</button>`:`<button class="btn step route" data-act="tripOpen" style="margin-top:0">Départ</button><p class="hint" style="text-align:center">Note l'heure, le compteur et la raison du trajet.</p>`}
     if(tripOpen)Object.entries(keep).forEach(([k,v])=>{const el=document.getElementById(k);if(el&&v!=='')el.value=v});
   }
-  {const tot={},mon={},yr={},yy=mo.slice(0,4);trips.filter(t=>t.d1&&t.km1).forEach(t=>{const k=(t.reason||'Autre').trim()||'Autre',d=Math.max(0,(+t.km1)-(+t.km0));tot[k]=(tot[k]||0)+d;if(t.d0.slice(0,7)===mo)mon[k]=(mon[k]||0)+d;if(t.d0.slice(0,4)===yy)yr[k]=(yr[k]||0)+d});
-   const L=Object.entries(tot).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,ts=themes();
+  {const tot={},mon={},yr={},py={},yy=mo.slice(0,4),pyy=String(+yy-1);trips.filter(t=>t.d1&&t.km1).forEach(t=>{const k=(t.reason||'Autre').trim()||'Autre',d=Math.max(0,(+t.km1)-(+t.km0));tot[k]=(tot[k]||0)+d;if(t.d0.slice(0,7)===mo)mon[k]=(mon[k]||0)+d;if(t.d0.slice(0,4)===yy)yr[k]=(yr[k]||0)+d;if(t.d0.slice(0,4)===pyy)py[k]=(py[k]||0)+d});
+   const L=Object.entries(yr).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,ts=themes(),hasAny=Object.keys(tot).length>0;{const h=$('#kmThH');if(h)h.textContent='Km par thème en '+yy}
    const col=rsCol;
-   $('#kmThWrap').hidden=!L.length;
-   $('#kmTh').innerHTML=L.map(([n,v])=>`<div class="kmr" style="--tc:${col(n)}"><b>${esc(n)}</b><div class="kb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${esc(fmtKm(v))}<small>${esc(fmtKm(mon[n]||0))} ce mois · ${esc(fmtKm(yr[n]||0))} en ${yy}</small></span></div>`).join('')+`<p class="hint" style="margin-top:6px">Total : <b>${esc(fmtKm(L.reduce((s,[,v])=>s+v,0)))}</b> · ce mois : <b>${esc(fmtKm(Object.values(mon).reduce((a,b)=>a+b,0)))}</b> · en ${yy} : <b>${esc(fmtKm(Object.values(yr).reduce((a,b)=>a+b,0)))}</b></p>`}
+   $('#kmThWrap').hidden=!hasAny;
+   $('#kmTh').innerHTML=(L.length?L.map(([n,v])=>`<div class="kmr" style="--tc:${col(n)}"><b>${esc(n)}</b><div class="kb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${esc(fmtKm(v))}<small>${esc(fmtKm(mon[n]||0))} ce mois${py[n]?' · '+esc(fmtKm(py[n]))+' en '+pyy:''}</small></span></div>`).join(''):`<p class="hint" style="margin:4px 0">Pas encore de km en ${yy} — les compteurs repartent à 0 chaque 1er janvier.</p>`)+`<p class="hint" style="margin-top:6px">Total ${yy} : <b>${esc(fmtKm(Object.values(yr).reduce((a,b)=>a+b,0)))}</b> · ce mois : <b>${esc(fmtKm(Object.values(mon).reduce((a,b)=>a+b,0)))}</b>${Object.keys(py).length?` · ${pyy} : <b>${esc(fmtKm(Object.values(py).reduce((a,b)=>a+b,0)))}</b>`:''}</p>`}
   {const trRow=t=>{const d=t.d1&&t.km1?Math.max(0,(+t.km1)-(+t.km0)):null,dd=x=>x?parse(x).toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';return `<tr class="trrow" data-act="trEd" data-id="${esc(t.id)}" title="Toucher pour modifier"><td>${esc(dd(t.d0))}</td><td>${esc(t.c0||'—')} <span>${esc(t.t0)}</span></td><td>${t.d1?esc(t.c1||'—')+' <span>'+esc(t.t1)+(t.d1!==t.d0?' ('+esc(dd(t.d1))+')':'')+'</span>':'<span>en cours</span>'}</td><td>${t.reason?`<i class="rsp" style="--tc:${rsCol(t.reason)}">${esc(t.reason)}</i>`:'—'}</td><td><span>${esc(String(t.km0||''))}${t.km1?' → '+esc(String(t.km1)):''}</span></td><td class="r"><b>${d!=null?esc(d.toLocaleString('fr-BE'))+' km':'—'}</b></td><td class="tact"><button class="lnk tdel" data-act="trEd" data-id="${esc(t.id)}" aria-label="Modifier" title="Modifier">✏️</button><button class="lnk tdel" data-act="carDel" data-id="${esc(t.id)}" aria-label="Supprimer">✕</button></td></tr>${t.id===trEdId?trEdRow(t):''}`};const TH='<thead><tr><th>Date</th><th>Départ</th><th>Arrivée</th><th>Raison</th><th>Compteur</th><th class="r">Km</th><th></th></tr></thead>';const kmOf=A=>A.reduce((n,t)=>n+(t.d1&&t.km1?Math.max(0,(+t.km1)-(+t.km0)):0),0);$('#tripList').innerHTML=trips.length?vGroups(trips,t=>t.d0,'t',(A)=>fmtKm(kmOf(A))+' · '+A.length+' trajet'+(A.length>1?'s':''),A=>`<div class="tscroll"><table class="ttab">${TH}<tbody>${A.map(trRow).join('')}</tbody></table></div>`):'<p class="hint" style="padding:12px 0">Aucun trajet pour l’instant.</p>';}
   // fuel list with consumption
   const rows=[];let prevFull=null,acc=0;
