@@ -541,6 +541,7 @@ details.cf>summary{font:700 19px Barlow,sans-serif;color:var(--brand-d)}
   <div class="card pc" data-mod="resa" id="pBk"><h3>Rendez-vous en ligne</h3><p class="hint">Tes clients choisissent un créneau libre via ton lien. Ils ne voient jamais le contenu de ton agenda, seulement les heures libres. La réservation est confirmée automatiquement et arrive dans ton agenda.</p>
     <div style="display:grid;gap:10px">
       <div><label for="bkName">Nom affiché aux clients</label><input type="text" id="bkName" placeholder="ex. Coaching Michaël"></div>
+      <div><label for="bkAddr">Adresse du rendez-vous</label><input type="text" id="bkAddr" placeholder="ex. Rue du Gosson 12, 4101 Seraing"><p class="hint" style="margin-top:4px">Affichée au client, dans sa confirmation et dans son agenda.</p></div>
       <div><label>Types de rendez-vous</label><div id="bkTypes" class="bkl"></div><button type="button" class="lnk" id="bkTAdd">＋ Ajouter un type</button></div>
       <div><label>Mes disponibilités</label><div id="bkAv" class="bkl"></div><div class="bkadd"><button type="button" class="btn" id="bkAAdd">＋ Chaque semaine</button><button type="button" class="btn hv" id="bkDAdd">＋ Date précise</button></div></div>
       <div class="inl"><div><label for="bkNot">Réserver au moins (heures avant)</label><input type="number" id="bkNot" min="0" max="336" step="1"></div><div><label for="bkDays">Plages hebdo : jusqu'à (jours à l'avance)</label><input type="number" id="bkDays" min="1" max="365" step="1"></div></div>
@@ -1117,7 +1118,7 @@ $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old
   if(old&&editOcc&&scope==='one'){const one={...it,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),rec:'',until:'',occ:undefined,from:old.id,status:((old.occ||{})[editOcc]||{}).status||'todo'};delete one.occ;if(one.inv)one.inv=invNewId();if(old.inv)it.inv=old.inv;else delete it.inv;
     setOcc(old.id,editOcc,{skip:true});save(one);toast('Modifié pour ce jour seulement');resetForm();$('#newBox').open=false;return}
   if(old&&editOcc&&scope==='all'){it.date=old.date;if(f.date.value!==old.date&&f.date.value!==editOcc)it.date=f.date.value}
-  save(it);toast(old?'Modifié':'Ajouté');resetForm();$('#newBox').open=false});
+  save(it);toast(old?'Modifié':'Ajouté');resetForm();$('#newBox').open=false;if(old&&old.booking&&(old.date!==it.date||old.time!==it.time||old.end!==it.end))setTimeout(()=>bkAsk(it,'modif',old),300)});
 $('#scopeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)setScope(b.dataset.sc)});
 $('#fTask').addEventListener('submit',e=>{e.preventDefault();const v=$('#tkIn').value.trim();if(!v)return;save({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'tache',title:v,date:'',time:'',end:'',place:'',note:'',urgent:false,theme:$('#tkTh').value,status:'todo',created:Date.now()});$('#tkIn').value=''});
 $('#tkClear').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toucher encore pour confirmer';setTimeout(()=>{delete b.dataset.armed;b.textContent='Effacer les tâches faites'},3000);return}
@@ -1207,7 +1208,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='part'&&it){save({...it,part:b.dataset.v});if(b.dataset.v)toast(b.dataset.v==='oui'?'Participation confirmée':'Noté : vous ne participez pas')}
   else if(a==='delTh'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer'}},3000);return}
     if(!Object.values(items).some(i=>i.kind==='theme'))DEF.filter(t=>t.id!==id).forEach(t=>save({...t}));else del(id);toast('Thème supprimé')}
-  else if(a==='del'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer'}},3000);return}del(id);toast('Supprimé')}
+  else if(a==='del'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer'}},3000);return}const gone=items[id]&&{...items[id]};del(id);toast('Supprimé');if(gone&&gone.booking&&gone.date>=today())setTimeout(()=>bkAsk(gone,'annul'),300)}
 });
 
 /* ---------- Voiture ---------- */
@@ -1477,7 +1478,7 @@ const WDN=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 function bkHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}const hm=bkHM;
 const BK_URL=()=>window.fbPub?new URL('rdv.html?u='+window.fbPub.uid,location.href).href:'';
 function renderBk(force){const host=$('#pBk');if(!host||host.offsetParent===null&&!force)return;const b=CFG().bk;
-  if(document.activeElement!==$('#bkName'))$('#bkName').value=b.name||'';
+  if(document.activeElement!==$('#bkName'))$('#bkName').value=b.name||'';if(document.activeElement!==$('#bkAddr'))$('#bkAddr').value=b.addr||'';
   if(document.activeElement!==$('#bkNot'))$('#bkNot').value=b.notice;if(document.activeElement!==$('#bkDays'))$('#bkDays').value=b.days;
   const act=document.activeElement;if(!force&&act&&(act.closest('#bkTypes')||act.closest('#bkAv')))return;
   $('#bkTypes').innerHTML=b.types.length?b.types.map((t,i)=>`<div class="bkr"><input class="bn" type="text" data-bkt="${i}" data-f="name" value="${esc(t.name)}" placeholder="Nom (ex. Bilan bien-être)" aria-label="Nom du type"><input class="bd" type="number" min="10" max="480" step="5" data-bkt="${i}" data-f="dur" value="${t.dur}" aria-label="Durée en minutes"><span class="hint">min</span><button type="button" class="lnk" data-bktdel="${i}" aria-label="Supprimer ce type">✕</button></div>`).join(''):'<p class="hint">Aucun type : ajoute-en au moins un.</p>';
@@ -1487,6 +1488,7 @@ function renderBk(force){const host=$('#pBk');if(!host||host.offsetParent===null
 {const H=$('#pBk');
  H.addEventListener('change',e=>{const t=e.target,c=CFG(),b=c.bk;
   if(t.id==='bkName')b.name=t.value.trim();
+  else if(t.id==='bkAddr')b.addr=t.value.trim().slice(0,160);
   else if(t.id==='bkNot')b.notice=Math.max(0,+t.value||0);
   else if(t.id==='bkDays')b.days=Math.min(365,Math.max(1,+t.value||30));
   else if(t.dataset.bkt!==undefined){const x=b.types[+t.dataset.bkt];if(!x)return;x[t.dataset.f]=t.dataset.f==='dur'?Math.max(10,+t.value||30):t.value.trim()}
@@ -1510,13 +1512,13 @@ function bkBusy(days){const t=today(),end=ymd(addD(parse(t),days+1)),out=[];
 function bkAvail(b){const t=today();return b.avail.filter(a=>a.to>a.from&&(!a.date||(a.dateTo||a.date)>=t)).map(a=>a.date?{date:a.date,dateTo:a.dateTo&&a.dateTo>a.date?a.dateTo:a.date,from:a.from,to:a.to}:{wd:+a.wd,from:a.from,to:a.to})}
 function bkSpan(b){const t=parse(today());let n=+b.days||30;bkAvail(b).forEach(a=>{if(a.dateTo){const k=Math.round((parse(a.dateTo)-t)/864e5);if(k>n)n=k}});return Math.min(n,400)}
 function bkPublish(){clearTimeout(bkTimer);bkTimer=setTimeout(async()=>{const P=window.fbPub;if(!P)return;const c=CFG(),on=c.mods.resa===true,b=c.bk;
-  const data=on?{on:true,name:b.name||'',types:b.types.filter(t=>t.name).map(t=>({id:t.id,name:t.name,dur:+t.dur||60})),avail:bkAvail(b),notice:+b.notice||0,days:+b.days||30,busy:bkBusy(bkSpan(b)).map(x=>x.join('|')),day:today()}:{on:false};
+  const data=on?{on:true,name:b.name||'',addr:b.addr||'',types:b.types.filter(t=>t.name).map(t=>({id:t.id,name:t.name,dur:+t.dur||60})),avail:bkAvail(b),notice:+b.notice||0,days:+b.days||30,busy:bkBusy(bkSpan(b)).map(x=>x.join('|')),day:today()}:{on:false};
   const sig=JSON.stringify(data);if(sig===bkSig)return;
   try{await P.setPublic({...data,upd:Date.now()});bkSig=sig;bkPubAt=Date.now();try{renderBk()}catch(e){}
     if(on){const sl=await P.listSlots(),t=today();sl.forEach(x=>{if(x.d<t||items['bk-'+x.key])P.delSlot(x.key)})}}catch(e){console.warn('publish',e)}},2500)}
 function bkImport(list){const P=window.fbPub;list.forEach(b=>{const id='bk-'+b.key;
   if(!items[id]&&b.d&&b.s){if(!themes().some(t=>t.id==='th-resa')){ensureThemes();save({id:'th-resa',kind:'theme',name:'Réservations en ligne',color:'#7dd3fc',order:99})}
-    save({id,kind:'rdv',title:(b.type||'Rendez-vous')+' – '+(b.name||''),date:b.d,time:b.s,end:b.e||'',place:'',note:[b.contact,b.msg].filter(Boolean).join('\n'),theme:'th-resa',part:'oui',status:'todo',created:Date.now(),booking:{key:b.key,name:b.name||'',contact:b.contact||'',msg:b.msg||'',type:b.type||'',at:b.created||Date.now()},seen:false})}
+    save({id,kind:'rdv',title:(b.type||'Rendez-vous')+' – '+(b.name||''),date:b.d,time:b.s,end:b.e||'',place:CFG().bk.addr||'',note:[b.contact,b.msg].filter(Boolean).join('\n'),theme:'th-resa',part:'oui',status:'todo',created:Date.now(),booking:{key:b.key,name:b.name||'',contact:b.contact||'',msg:b.msg||'',type:b.type||'',at:b.created||Date.now()},seen:false})}
   P.delBooking(b.key)})}
 function bkStart(){const P=window.fbPub;if(!P||bkSub)return;bkSub=P.onBookings(bkImport);bkPublish()}
 addEventListener('fbpub',bkStart);if(window.fbPub)setTimeout(bkStart,0);
@@ -1549,7 +1551,17 @@ function renderBkNew(){try{bkPopRender()}catch(e){console.error(e)}const h=$('#b
   h.innerHTML=L.map(i=>`<div class="card bkn"><b>📅 Nouvelle réservation</b><div>${esc(i.booking.type||i.title)} – <b>${esc(i.booking.name)}</b></div><div class="hint">${esc(parse(i.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'}))} · ${esc(i.time)}${i.end?' – '+esc(i.end):''}</div>${i.booking.contact?`<div>${esc(i.booking.contact)}</div>`:''}${i.booking.msg?`<div class="hint">« ${esc(i.booking.msg)} »</div>`:''}<div class="bkb"><button class="btn hv" type="button" data-bkseen="${esc(i.id)}">OK, vu</button></div></div>`).join('')}
 $('#bkNew').addEventListener('click',e=>{const b=e.target.closest('[data-bkseen]');if(!b)return;const it=items[b.dataset.bkseen];if(it)save({...it,seen:true})});
 const BKLATER=new Set(),BKNOTIF=new Set();
-function bkPopRender(){const P=$('#bkPop');if(!P)return;const L=Object.values(items).filter(i=>i.booking&&i.seen===false&&!BKLATER.has(i.id)).sort((a,b)=>(a.booking.at||0)-(b.booking.at||0));
+function bkEmail(i){const m=((i.booking&&i.booking.contact)||'').match(/[^\s@<>()·]+@[^\s@<>()·]+\.[a-z]{2,}/i);return m?m[0]:''}
+function bkMail(i,kind,old){const B=i.booking||{},em=bkEmail(i);if(!em)return'';const c=CFG().bk,who=c.name||'',addr=c.addr||i.place||'',first=(B.name||'').split(' ')[0]||'';
+  const fd=(d,t,e)=>{const x=parse(d).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return x.charAt(0).toUpperCase()+x.slice(1)+' de '+t+(e?' à '+e:'')};
+  const typ=B.type||'Rendez-vous';let sub,body;
+  if(kind==='conf'){sub='Confirmation de ton rendez-vous – '+fd(i.date,i.time,'').replace(/ de .*$/,'');body=`Bonjour ${first},\n\nJe te confirme ton rendez-vous :\n\n📋 ${typ}\n📅 ${fd(i.date,i.time,i.end)}\n📍 ${addr}\n\nEn cas d’empêchement, réponds simplement à cet e-mail.\n\nÀ bientôt !\n${who}`}
+  else if(kind==='modif'){sub='Changement de ton rendez-vous';body=`Bonjour ${first},\n\nTon rendez-vous a été modifié.\n\n❌ Ancien : ${fd(old.date,old.time,old.end)}\n✅ Nouveau : ${fd(i.date,i.time,i.end)}\n📋 ${typ}\n📍 ${addr}\n\nSi ce nouveau moment ne te convient pas, réponds simplement à cet e-mail.\n\nÀ bientôt !\n${who}`}
+  else{sub='Annulation de ton rendez-vous';body=`Bonjour ${first},\n\nJe suis désolé, je dois annuler ton rendez-vous :\n\n📋 ${typ}\n📅 ${fd(i.date,i.time,i.end)}\n\nRéponds-moi pour fixer un autre moment, ou reprends un rendez-vous en ligne :\n${location.origin}/rdv.html?u=${(window.fbPub&&window.fbPub.uid)||''}\n\n${who}`}
+  return 'mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
+function bkAsk(i,kind,old){const u=bkMail(i,kind,old),P=$('#bkPop');if(!u||!P)return;const B=i.booking||{};
+  P.innerHTML=`<div class="bkpc"><div class="bkph">✉️ Prévenir ${esc(B.name||'le client')} ?</div><p style="margin:0">${kind==='modif'?'Tu as modifié ce rendez-vous réservé en ligne.':'Tu as supprimé ce rendez-vous réservé en ligne.'} L’e-mail est prêt : tu n’as plus qu’à l’envoyer.</p><div class="bkpb"><a class="btn" href="${esc(u)}" data-bkp="close">✉️ Ouvrir l’e-mail</a><button class="btn hv" type="button" data-bkp="close">Non merci</button></div></div>`;P.hidden=false}
+function bkPopRender(){const P=$('#bkPop');if(!P)return;if(!P.hidden&&P.querySelector('[data-bkp=close]'))return;const L=Object.values(items).filter(i=>i.booking&&i.seen===false&&!BKLATER.has(i.id)).sort((a,b)=>(a.booking.at||0)-(b.booking.at||0));
   if(!L.length){P.hidden=true;P.innerHTML='';return}const i=L[0],B=i.booking,ph=(B.contact||'').match(/\+?\d[\d .\/-]{7,}\d/),em=(B.contact||'').match(/[^\s@]+@[^\s@]+\.[^\s@]+/);
   const tel=ph?ph[0].replace(/[^\d+]/g,'').replace(/^0/,'+32'):'';const day=parse(i.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'});
   P.innerHTML=`<div class="bkpc"><div class="bkph">📅 Nouvelle réservation en ligne${L.length>1?` <span class="hsc">${L.length}</span>`:''}</div>
@@ -1557,12 +1569,13 @@ function bkPopRender(){const P=$('#bkPop');if(!P)return;const L=Object.values(it
   <div class="bkpd">🗓️ ${esc(day.charAt(0).toUpperCase()+day.slice(1))}<br>🕒 ${esc(i.time)}${i.end?' – '+esc(i.end):''}</div>
   ${B.contact?`<div class="bkpx">📇 ${esc(B.contact)}</div>`:''}${B.msg?`<div class="bkpx">💬 « ${esc(B.msg)} »</div>`:''}
   ${tel||em?`<div class="bkpa">${tel?`<a class="btn hv" href="tel:${esc(tel)}">📞 Appeler</a><a class="btn hv" href="https://wa.me/${esc(tel.replace('+',''))}" target="_blank" rel="noopener">🟢 WhatsApp</a>`:''}${em?`<a class="btn hv" href="mailto:${esc(em[0])}">✉️ E-mail</a>`:''}</div>`:''}
-  <div class="bkpb"><button class="btn" type="button" data-bkp="ok" data-id="${esc(i.id)}">OK, vu</button><button class="btn hv" type="button" data-bkp="later" data-id="${esc(i.id)}">Plus tard</button></div>
+  ${bkMail(i,'conf')?`<a class="btn" style="background:#0ea5e9;border-color:#0ea5e9" href="${esc(bkMail(i,'conf'))}" data-bkp="ok" data-id="${esc(i.id)}">✉️ Envoyer la confirmation</a>`:''}<div class="bkpb"><button class="btn${bkMail(i,'conf')?' hv':''}" type="button" data-bkp="ok" data-id="${esc(i.id)}">OK, vu</button><button class="btn hv" type="button" data-bkp="later" data-id="${esc(i.id)}">Plus tard</button></div>
   ${'Notification' in window&&Notification.permission==='default'?`<button class="lnk" type="button" data-bkp="notif" style="justify-self:center;font-size:14px">🔔 Être prévenu aussi quand l’appli est en arrière-plan</button>`:''}</div>`;
   if(P.hidden){P.hidden=false;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   L.forEach(x=>{if(BKNOTIF.has(x.id))return;BKNOTIF.add(x.id);try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('📅 Nouvelle réservation',{body:(x.booking.name||'')+' – '+(x.booking.type||'')+'\n'+parse(x.date).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+x.time,tag:'bk-'+x.id,icon:'icon-192.png'}))}catch(e){}})}
+function P0hide(){const P=$('#bkPop');P.hidden=true;P.innerHTML='';setTimeout(()=>{try{bkPopRender()}catch(e){}},50)}
 $('#bkPop').addEventListener('click',e=>{const b=e.target.closest('[data-bkp]');if(!b)return;const a=b.dataset.bkp,it=items[b.dataset.id];
-  if(a==='ok'&&it)save({...it,seen:true});else if(a==='later'){BKLATER.add(b.dataset.id);bkPopRender()}else if(a==='notif'){try{Notification.requestPermission().then(()=>bkPopRender())}catch(x){}}});
+  if(a==='close'){P0hide();return}if(a==='ok'&&it)save({...it,seen:true});else if(a==='later'){BKLATER.add(b.dataset.id);bkPopRender()}else if(a==='notif'){try{Notification.requestPermission().then(()=>bkPopRender())}catch(x){}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){BKLATER.clear();try{bkPopRender()}catch(e){}}});
 
 /* ---------- Message au développeur ---------- */
