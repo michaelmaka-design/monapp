@@ -210,6 +210,7 @@ body .qrow:has(#trK)>#newBox:not([open]),body .qrow:has(#tripCard.on)>#newBox:no
 .gdh.vac,.gdh.fer{border-radius:10px 10px 0 0;padding:4px 2px 5px;color:#fff}.gdh.vac{background:#0f9f7f}.gdh.fer{background:#dc2626}
 .gdh.vac b,.gdh.fer b{color:#fff!important;opacity:.95}.gdh.vac span,.gdh.fer span{color:#fff}.gdh.vac.tod span,.gdh.fer.tod span{background:#fff;color:var(--brand-d)}
 .gdh em{font:700 10.5px Barlow,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.05em;line-height:1}
+.tmcol{position:relative;width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;cursor:pointer;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--line)}.tmcol input{position:absolute;inset:-8px;width:40px;height:40px;border:0;padding:0;cursor:pointer}
 </style></head><body>
 <div id="onb" hidden role="dialog" aria-label="Bienvenue"><div class="onbx">
   <div class="onbh"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Bienvenue dans MakAgenda</b><small id="onbStep">Étape 1 sur 3</small></div></div>
@@ -1687,7 +1688,7 @@ function pollSync(P,sig){const G={};Object.values(items).forEach(i=>{if(i.kind==
 const TEAMS={},TEAMEV={},TSUB={};
 function teamItems(){return Object.values(items).filter(i=>i.kind==='team'&&i.tid)}
 function mergeTeam(){for(const k in items)if(k.startsWith('T:'))delete items[k];Object.assign(items,TEAMEV)}
-function teamThemeItem(tid){const t=TEAMS[tid]||{},ti=items['team-'+tid]||{};return{id:'T:th:'+tid,kind:'theme',name:'👥 '+(t.name||ti.name||'Équipe'),color:okC(t.color||ti.color||'#0ea5e9'),order:900}}
+function teamThemeItem(tid){const t=TEAMS[tid]||{},ti=items['team-'+tid]||{};return{id:'T:th:'+tid,kind:'theme',name:'👥 '+(t.name||ti.name||'Équipe'),color:okC(ti.cc||t.color||ti.color||'#0ea5e9'),order:900}}
 function teamRebuild(tid){for(const k in TEAMEV)if(k.startsWith('T:'+tid+':')||k==='T:th:'+tid)delete TEAMEV[k];const T=TEAMS[tid];if(!T||T.gone)return;
   TEAMEV['T:th:'+tid]=teamThemeItem(tid);(T.ev||[]).forEach(e=>{const id='T:'+tid+':'+e.eid;TEAMEV[id]={...e,id,kind:'rdv',team:tid,theme:'T:th:'+tid,part:'oui',status:e.status||'todo'};delete TEAMEV[id].eid})}
 let tmRT=null;function teamRefresh(){clearTimeout(tmRT);tmRT=setTimeout(()=>{mergeTeam();try{render();drawPeek()}catch(e){}},120)}
@@ -1712,10 +1713,14 @@ function calUI(){const sel=$('#fCal');if(!sel)return;const L=teamItems().filter(
   if(kind==='rdv'){$('#partBox').hidden=tm;$('#invBox').hidden=tm||!!(editId&&(items[editId]||{}).poll)}if(tm){$('#fInv').checked=false;try{pollUI()}catch(e){}}}
 $('#fCal').addEventListener('change',calUI);
 const TM_URL=code=>new URL('index.html#rejoindre='+code,location.href).href;
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-tmcol]');if(!c)return;const tid=c.dataset.tmcol,col=okC(c.value),i=items['team-'+tid],P=window.fbPub,T=TEAMS[tid]||{};if(!i)return;
+  if(P&&T.owner===P.uid){P.teamUpd(tid,{color:col}).catch(er=>toast('Erreur : '+(er.code||er)));const n={...i,color:col};delete n.cc;save(n);toast('Couleur changée pour tous les membres')}
+  else{save({...i,cc:col});toast('Couleur changée (pour toi seulement)')}
+  if(T)T.color=P&&T.owner===P.uid?col:T.color;setTimeout(()=>{teamRebuild(tid);teamRefresh();renderTeams()},50)});
 function renderTeams(){const h=$('#tmList');if(!h)return;const P=window.fbPub,L=teamItems();
   h.innerHTML=L.length?L.map(i=>{const T=TEAMS[i.tid]||{},own=P&&T.owner===P.uid,M=T.members||[];
     if(T.gone)return `<div class="tmr"><div class="tmh"><i style="background:${okC(i.color)}"></i><b>${esc(i.name)}</b></div><p class="hint" style="margin:0">Tu n’as plus accès à cette équipe (supprimée ou tu as été retiré).</p><button type="button" class="lnk" data-tmforget="${esc(i.tid)}">Retirer de ma liste</button></div>`;
-    return `<div class="tmr"><div class="tmh"><i style="background:${okC(T.color||i.color)}"></i><b>${esc(T.name||i.name)}</b><small>${M.length} membre${M.length>1?'s':''}${own?' · tu es le créateur':''}</small></div>
+    return `<div class="tmr"><div class="tmh"><label class="tmcol" title="Changer la couleur"><input type="color" data-tmcol="${esc(i.tid)}" value="${okC(i.cc||T.color||i.color)}" aria-label="Couleur de l’agenda ${esc(T.name||i.name)}"></label><b>${esc(T.name||i.name)}</b><small>${M.length} membre${M.length>1?'s':''}${own?' · tu es le créateur':''}</small></div>
       <p class="hint" style="margin:0">${M.map(m=>esc(m.name||m.email)+(own&&m.uid!==P.uid?` <button type="button" class="lnk" data-tmkick="${esc(i.tid)}|${esc(m.uid)}" aria-label="Retirer ${esc(m.name)}">✕</button>`:'')).join(' · ')}</p>
       <div class="tmb">${own&&T.code?`<button type="button" class="btn hv" data-tminv="${esc(i.tid)}">🔗 Inviter des membres</button>`:''}<button type="button" class="lnk" data-tmout="${esc(i.tid)}">${own?'Supprimer l’équipe':'Quitter l’équipe'}</button></div></div>`}).join(''):'<p class="hint">Aucune équipe pour l’instant.</p>';
   renderJoin();calUI()}
