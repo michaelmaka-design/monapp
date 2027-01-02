@@ -1118,6 +1118,9 @@ $('#fNew').addEventListener('submit',e=>{e.preventDefault();const f=e.target,old
   if(!it.title)return;
   if(!old&&kind==='rdv'&&$('#fCal').value){it.team=$('#fCal').value;it.part='oui';delete it.inv;f.invite.checked=false}
   {const wantInv=kind==='rdv'&&f.invite.checked;if(wantInv){if(!it.inv)it.inv=invNewId()}else if(it.inv){if(!(old&&editOcc&&scope==='one'))invGone(it.inv);delete it.inv}}
+  if(old&&!editOcc&&kind==='rdv'&&!old.rec&&!$('#fCal').disabled){const nc=$('#fCal').value==='@resa'?'':$('#fCal').value,oc=old.team||'';
+    if(nc!==oc){const mv={...it,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};delete mv.inv;delete mv.occ;if(nc){mv.team=nc;mv.part='oui'}else{delete mv.team;if(String(mv.theme||'').startsWith('T:th:'))mv.theme=''}
+      if(old.inv)invGone(old.inv);save(mv);del(old.id);toast(nc?'Déplacé dans l’agenda d’équipe':'Déplacé dans ton agenda personnel');resetForm();$('#newBox').open=false;return}}
   if(old&&editOcc&&scope==='one'){const one={...it,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),rec:'',until:'',occ:undefined,from:old.id,status:((old.occ||{})[editOcc]||{}).status||'todo'};delete one.occ;if(one.inv)one.inv=invNewId();if(old.inv)it.inv=old.inv;else delete it.inv;
     setOcc(old.id,editOcc,{skip:true});save(one);toast('Modifié pour ce jour seulement');resetForm();$('#newBox').open=false;return}
   if(old&&editOcc&&scope==='all'){it.date=old.date;if(f.date.value!==old.date&&f.date.value!==editOcc)it.date=f.date.value}
@@ -1704,7 +1707,7 @@ function teamDel(id){const P=window.fbPub,m=String(id).match(/^T:([^:]+):(.+)$/)
 function calUI(){const sel=$('#fCal');if(!sel)return;const L=teamItems().filter(i=>TEAMS[i.tid]&&!TEAMS[i.tid].gone),cur=sel.value;
   const R=(()=>{try{return CFG().mods.resa===true}catch(e){return false}})()&&!editId;
   sel.innerHTML='<option value="">👤 Mon agenda personnel</option>'+L.map(i=>`<option value="${esc(i.tid)}">👥 ${esc((TEAMS[i.tid]||{}).name||i.name)}</option>`).join('')+(R?'<option value="@resa">🔗 Disponibilités réservation en ligne</option>':'');sel.value=L.some(i=>i.tid===cur)||(R&&cur==='@resa')?cur:'';
-  $('#calBox').hidden=kind!=='rdv'||(!L.length&&!R);const rz=kind==='rdv'&&sel.value==='@resa';{let R0=false;try{R0=CFG().mods.resa===true}catch(e){}$('#freeBox').hidden=!(kind==='rdv'&&R0&&!rz&&!sel.value)}$('#fNew').classList.toggle('rzm',rz);$('#fTitle').required=!rz;const tm=kind==='rdv'&&!!sel.value&&!rz;sel.disabled=!!editId;
+  $('#calBox').hidden=kind!=='rdv'||(!L.length&&!R);const rz=kind==='rdv'&&sel.value==='@resa';{let R0=false;try{R0=CFG().mods.resa===true}catch(e){}$('#freeBox').hidden=!(kind==='rdv'&&R0&&!rz&&!sel.value)}$('#fNew').classList.toggle('rzm',rz);$('#fTitle').required=!rz;const tm=kind==='rdv'&&!!sel.value&&!rz;sel.disabled=!!(editId&&(editOcc||(items[editId]&&items[editId].rec)));
   if(rz){if(!$('#fTime').value)$('#fTime').value='18:00';if(!$('#fEnd').value)$('#fEnd').value='20:00';$('#fAllDay').checked=false;try{applyAD()}catch(e){}}
   if(kind==='rdv'){$('#partBox').hidden=tm;$('#invBox').hidden=tm||!!(editId&&(items[editId]||{}).poll)}if(tm){$('#fInv').checked=false;try{pollUI()}catch(e){}}}
 $('#fCal').addEventListener('change',calUI);
